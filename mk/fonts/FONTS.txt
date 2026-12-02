@@ -1,0 +1,16 @@
+Fonts used by the making-of (mk/ink.py, mk/fontsheet.py), all from Google Fonts and all under the
+SIL Open Font License 1.1 (OFL.txt in this folder). Copyright lines as given in each font's name table.
+
+IM_Fell_Double_Pica_1.ttf    IM FELL Double Pica Italic   (c) 2007 Igino Marini (www.iginomarini.com), with Reserved Font Name IM FELL Double Pica Italic
+IM_Fell_Double_Pica_2.ttf    IM FELL Double Pica Roman    (c) 2007 Igino Marini (www.iginomarini.com), with Reserved Font Name IM FELL Double Pica Roman
+IM_Fell_English_SC_1.ttf     IM FELL English SC           (c) 2007 Igino Marini (www.iginomarini.com), with Reserved Font Name IM FELL English SC
+Old_Standard_TT_1.ttf        Old Standard TT Italic       Copyright 2011 The Old Standard Project Authors
+Old_Standard_TT_2.ttf        Old Standard TT Regular      Copyright 2011 The Old Standard Project Authors
+Old_Standard_TT_3.ttf        Old Standard TT Bold         Copyright 2011 The Old Standard Project Authors
+La_Belle_Aurore_1.ttf        La Belle Aurore              Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
+Nothing_You_Could_Do_1.ttf   Nothing You Could Do         Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
+Share_Tech_Mono_1.ttf        Share Tech Mono              Copyright (c) 2012, Carrois Type Design, Ralph du Carrois, with Reserved Font Name 'Share'
+
+The files are unmodified copies. am/font.ttf is Old Standard TT Bold (same copyright and licence, am/OFL.txt).
+am/web/fonts.css and site/fonts.css embed subsets of IM FELL Double Pica (Roman and Italic) and Old Standard TT
+(Regular, Italic, Bold) under the same licence (am/web/OFL.txt, site/OFL.txt).
