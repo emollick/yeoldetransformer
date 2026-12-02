@@ -1,0 +1,1 @@
+--res 1920x804 --spp 8 --chunk 6 --mb 1 --todo todo.json --outdir /mnt/project-files/answering-machine/frames_v3

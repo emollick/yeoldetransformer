@@ -1,0 +1,20 @@
+STATION A interface (settled; tell A's owner if you need something else). World coords, metres.
+A -> B   14 push rods, plain steel r=.006, axis x. Upper k=0..6 (K0,K1,P,V0..V3) y=-.62+.05k z=1.72 ; lower k=7..13 (Q0..2,R0..3) y=-.62+.05(k-7) z=.88.
+         A's rod ends as a plain butt face at x=-4.25+.04*v (v = S.fK,S.fP,S.fV / S.fQ,S.fR clamped >=-3.2). Range of v: upper -3..1.6 (P +-.5), lower -1.6..1 (rest height of the riser .. +1).
+         B's rod starts at that same moving plane. Put any coupling sleeve (r<=.011) on x>=-4.25+.04v-.02. A's last guide plate is at x=-4.42 (nothing of A touches the rods right of x=-4.41).
+         A's columns C1 (-4.335,-.250), C3 (-4.325,-.675) r<=.032 stand between the rod rows and B (x -4.36..-4.29), rails at z 1.82-1.88 and .97-1.03 above each rod row.
+F -> A   1) BEVEL. Apex (-4.757,.45,.55). Module .006, 20T:20T (pitch r .060), face .025. A's gear is BELOW the apex on the vertical shaft (body z .478-.51);
+         F's gear is on the +x side on the read shaft, i.e. lib bevel with local +z pointing to -x. Vertical shaft turns +S.gd about +z, read shaft +S.gd about +x.
+         At S.gd=0 A has a TOOTH centred on world +x, so F's gear needs a GAP centred straight DOWN (-z) at S.gd=0.
+         Read shaft must end at x>=-4.735; F's nearest bearing x>=-4.66. A's vertical shaft r=.014. A's comb cam turns above: r<=.13 round (-4.757,.45), z .63-.65; nothing of F above z=.62 within .16 of that axis.
+         2) RISER ROD. A owns a guided rod along y at x=-4.90, z=.55, r=.010, from its butt end at y=.40-d forward; d=.04*(S.rise+1.6)/4.6 (0 at rest, .04 up): pushing toward -y lifts the riser.
+            A has the return spring. F's cam on S1 (y=.7,z=.55) pushes it with a plain roller tappet rod that butts / couples at y=.40-d.
+         3) PUSHER ROD. Same thing at x=-5.02, z=.55, r=.010, butt end y=.40-d, d=.04*S.seat. So S1 has to reach x=-5.06 or so.
+E -> A   Slot guide posts of the carousel at the loading station: inner x -4.648..-4.613, outer x -4.417..-4.385, |y-.15|<=.0212 below z 1.165 and <=.0155 above, top of the posts z 1.372, of their finials z 1.3825. Tablet groove entry at z 1.372 (flared).
+         Slot 15 holds A's START plate (x local .678-.892, z 1.125-1.262, .012 thick): no tablet may ever go there (15 tokens at most).
+         A tablet is held in its slot by a sprung steel ball in its hook hole (hole r .012 at z +.045 over the tablet centre, on the +tangential face).
+         A expects tablet centre z = 1.65-.40*S.drop in phase 'drop' (hook at zb=1.75), 1.25 after that, |y-.15|=0. Chute lips should stop at z>=1.42 and inside x -4.655..-4.375, y .10...20.
+         A's seating finger comes from the INSIDE (mast side): in t 22.62-23 it sweeps x -4.68..-4.55, |y-.15|<=.008, z 1.36-1.64 down on the tablet's K0 edge; keep that free then (the rest of the time it waits at x<-4.66; its bracket on the mast is |y-.15|<=.03, x<-4.925).
+A keeps  Two enamel rod scale boards: x -5.227..-4.905, y -.649..-.291, z zr-.019..zr+.04 with zr=1.72 and .88; the knobs at the left ends of the 14 rods run over them (rods reach left to x=-5.20).
+         Name plates on the front bearing bars at y=-.682 (KEYS & VALUES z 1.848, QUERY & RESIDUAL z .984).
+         Head frame: upper table x -4.91..-4.30, y -.82..-.21, z 1.69-1.93; bridge girder mast->C1 z 1.95-2.05; walking beam z 2.2-2.45 along the head line; nothing of A at y>-.02 for x>-4.62, z>1.40 except the finger.

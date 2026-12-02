@@ -1,0 +1,4 @@
+import {Machine} from './core.js';import {VOC,model} from './frame.mjs';
+const M=new Machine(model(),VOC);let mx=0,mn=0,zx=0,zn=0,yx=0,w;for(const q of ['IS THE TEA HOT ?','IS THE GHOST MINE ?','IS THE EGG ROUND ?','IS THE CHEESE LATE ?'])for(const P of M.session(q.split(' ').map(x=>VOC.indexOf(x)),{T:1}))for(let t=0;t<24;t+=.05){const s=M.state(P,t);const a=Math.max(...s.rod),b=Math.min(...s.rod);if(a>mx){mx=a;w=[P.cycle,t,s.r,s.x,s.y]}mn=Math.min(mn,b);zx=Math.max(zx,...s.z);zn=Math.min(zn,...s.z);yx=Math.max(yx,...s.y)}
+console.log(mx,mn,'z',zn,zx,'y',yx,JSON.stringify(w));
+o:for(const P of M.session('IS THE TEA HOT ?'.split(' ').map(x=>VOC.indexOf(x)),{T:1}))for(let t=0;t<24;t+=.05){const s=M.state(P,t);for(const k in s)if(Array.isArray(s[k])&&s[k].some(Number.isNaN)){console.log(P.cycle,t,k,JSON.stringify([s.r,s.q,s.x,s.u,s.z,s.y,s.L.slice(0,4)]));break o}}

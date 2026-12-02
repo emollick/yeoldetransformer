@@ -1,0 +1,6 @@
+import {Machine} from './core.js';import {VOC,model} from './frame.mjs';
+const M=new Machine(model(),VOC);const Ps=M.session('IS THE TEA HOT ?'.split(' ').map(x=>VOC.indexOf(x)),{T:.6});console.log(Ps.map(p=>VOC[p.choice]).join(' '));const P=Ps[6];for(const t of [0,.3,.7,1.1,1.3,1.5,1.7,1.95,2.5,8,17.5,18.2,20,22.5,23.3,23.99]){const s=M.state(P,t);console.log(t,s.h.toFixed(2),s.comb.toFixed(2),s.fK.map(e=>e.toFixed(1)).join(),s.q.map(e=>e.toFixed(2)).join(),'D',s.D.toFixed(2),'a',s.a.toFixed(2),'x',s.x.map(e=>e.toFixed(2)).join(),'bail',s.bail.toFixed(3),s.phase)}
+// continuity check across cycles and within
+let worst={};for(let c=0;c<Ps.length;c++){let pv=null;for(let t=0;t<24;t+=.01){const s=M.state(Ps[c],t);const f={comb:s.comb,x0:s.x[0],x1:s.x[1],q0:s.q[0],r0:s.r[0],bail:s.bail,rod:s.rod[3],h:s.h,chain:s.chain,d0:s.d0,disc:s.discTot,gd:s.gd};if(pv)for(const k in f){const d=Math.abs(f[k]-pv[k]);if(!(d<=(worst[k]?.d||0)))worst[k]={d:+d.toFixed(4),c,t:+t.toFixed(2)}}pv=f;}
+ if(c+1<Ps.length){const a=M.state(Ps[c],23.9999),b=M.state(Ps[c+1],0);for(const k of ['comb','bail','h','d0','discTot','gd','s1','psi'])if(Math.abs(a[k]-b[k])>.02&&!(k=='h'))console.log('seam',c,k,a[k],b[k]);['x','q','r','rod'].forEach(k=>a[k].forEach((e,i)=>{if(Math.abs(e-b[k][i])>.02)console.log('seam',c,k,i,e,b[k][i])}))}}
+console.log(worst);

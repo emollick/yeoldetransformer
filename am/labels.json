@@ -1,0 +1,116 @@
+[
+[
+"tower",
+"fly",
+"DRIVE, 2 TONS OF FALLING LEAD",
+"COMPUTE"
+],
+[
+"keys",
+"keys",
+"KEYBOARD",
+"PROMPT"
+],
+[
+"mag",
+"mag",
+"MAGAZINES, 24 WORDS",
+"VOCABULARY"
+],
+[
+"ride",
+"ride",
+"TABLET, 13 CUTS",
+"EMBEDDING"
+],
+[
+"car0",
+"car0",
+"CAROUSEL, 16 PLACES",
+"CONTEXT WINDOW"
+],
+[
+"last",
+"last",
+"LOWER FEELERS",
+"QUERY"
+],
+[
+"comb",
+"comb",
+"READING COMB",
+"KEYS AND VALUES"
+],
+[
+"match",
+"match",
+"WALKING BEAMS",
+"QUERY MEETS KEY"
+],
+[
+"score",
+"score",
+"EXPONENTIAL CAM",
+"SOFTMAX, NEARLY"
+],
+[
+"disc",
+"disc",
+"WHEEL AND DISC INTEGRATORS",
+"WEIGHTED SUM"
+],
+[
+"w1a",
+"w1b",
+"FIRST WALL, 96 LEVERS",
+"HIDDEN LAYER"
+],
+[
+"w2",
+"w2",
+"SECOND WALL, 288 LEVERS",
+"OUTPUT LAYER"
+],
+[
+"rods",
+"rods",
+"WORD RODS",
+"LOGITS"
+],
+[
+"therm",
+"therm",
+"THERMOMETER",
+"TEMPERATURE"
+],
+[
+"noise",
+"noise",
+"NOISE CAMS",
+"RANDOMNESS"
+],
+[
+"bail",
+"bail",
+"BAIL",
+"SAMPLING"
+],
+[
+"drop",
+"land",
+"CHAIN",
+"OUTPUT BECOMES INPUT"
+],
+[
+"cool1",
+"cool2",
+"COLD TEA",
+"LOW TEMPERATURE"
+],
+[
+"stop",
+"stop",
+"BRAKE",
+"STOP TOKEN"
+]
+]

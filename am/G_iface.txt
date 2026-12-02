@@ -1,0 +1,8 @@
+STATION G interface (room, tea, light). World metres. Tell G's owner (st_G) if you need something else.
+Room     inner faces x -8.6 / +10.4, y +4.2 / -17.6, ceiling z 7.4. Windows in the left wall (and behind the camera). Pendant lamps at y=-2.7, z 5.69-7.4, x -5.2 -2.5 .2 2.9 5.6.
+         Rope barrier y=-3.0 (posts x=-7.36+2.103k, r .16 at the floor, z 1.0). Inlaid brass in the floor only (z<.0012). Nothing of G touches the machine except the link below.
+Tea      table (-2.2,-1.6): top z .70 r .341, feet r .34 ; thermometer stand up to z .99 ; rack rod R1 y=-1.643 z=.858 from x=-2.30 to -1.80 ; rod R2 x=-1.778 y=-1.643 z .16-.82.
+Link     R3 along x, y=-1.643 z=.12, x -1.74..-.46 ; R4 along y, x=-.425 z=.12, y -1.61..+.38 (passes between C's bed and D's left post) ; little floor pedestals (r .032) at x -1.60,-1.10,-.60 (y -1.643)
+         and y -1.38,-.95,-.55,-.262 (x -.425) ; bell crank pedestals at (-1.724,-1.603) and (-.475,-1.593) ; rocker shaft (-.475,.25) r .0125 z 0-.375, its post (-.475,.348) r .038 at the floor, z .39.
+G -> D   slide rod R5 along x at y=.30 z=.356, eye (hole r .00415, z .353-.359, outer r .0085) on D's pin at (-.33+.02*S.T,.30); G's bush plate x -.45..-.364, y .29-.356, z .351-.361. T = S.T (core), clamped 0..2.2.
+Film     look.look(scene,mood) after scene.setup(): mood 'day'|'dusk'|'night' or float 0..2. look.camera(scene,loc,at,lens,fstop,focus). Env NOLOOK=1 for a plain (glb) build.
