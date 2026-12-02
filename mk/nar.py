@@ -10,7 +10,7 @@ VO='AXdMgz6evoL7OPd7eU12';TAKES=3
 TAG={
 'N0a':('[warm, unhurried]',[]),
 'N0b':('[matter-of-fact]',[]),
-'N1':('[dry, after a beat]',[]),
+'N1':('',[]),
 'N2a':('[lightly, explaining]',[('usually billions','[dry] usually billions')]),
 'N2b':('[fond]',[('Each is','[dry] Each is')]),
 'N3a':('[dry, amused]',[('The train','[listing, light] The train'),('The moon is','[deadpan] The moon is')]),
@@ -56,7 +56,13 @@ def tagged(k,s):
     return (pre+' '+s).strip()
 def gen(a):
     k,n,text=a;f=f'{D}/{k}_{n}'
-    if os.path.exists(f+'.mp3'):return k,n,'have'
+    if os.path.exists(f+'.mp3'):
+        try:old=json.load(open(f+'.txt.json'))['text']
+        except Exception:old=None
+        if old==text:return k,n,'have'
+        os.makedirs(D+'/old',exist_ok=True)          # the line changed: keep the old take aside and record again
+        for e in('.mp3','.json','.txt.json','.stt.json','.wav'):
+            if os.path.exists(f+e):os.replace(f+e,f'{D}/old/{k}_{n}{e}')
     err=''
     for tr in range(3):
         r=subprocess.run(['curl','-s','-X','POST','https://api.elevenlabs.io/v1/text-to-dialogue/with-timestamps?output_format=mp3_44100_192','-H','content-type: application/json',
@@ -115,7 +121,7 @@ if __name__=='__main__':
             if k not in best or sc>best[k][1]:best[k]=(f,sc,ok)
         for k,(f,sc,ok) in best.items():
             ws=words(f[:-4]+'.json');a=max(0.,ws[0][1]-.06);b=ws[-1][2]+.30;o=f'{D}/{k}.wav'
-            subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-ss','%.3f'%a,'-to','%.3f'%b,'-ac','1','-ar','48000','-af','afade=t=out:st=%.3f:d=.12'%(b-a-.12),o])
+            subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-ss','%.3f'%a,'-to','%.3f'%b,'-ac','1','-ar','48000','-af','afade=t=out:st=%.3f:d=0.12'%(b-a-.12),o])
             T[k]=dict(dur=round(b-a,3),words=[[w,round(s-a,3),round(e-a,3)] for w,s,e in ws],file=o,take=os.path.basename(f),clean=ok)
             if not ok:print('!! no clean take for',k)
         json.dump(T,open(H+'/timing.json','w'),indent=0);print('timing.json',len(T),'lines')
