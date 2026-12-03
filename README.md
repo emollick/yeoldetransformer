@@ -8,7 +8,7 @@ It was modelled part by part in Blender, by code, from a single description of h
 
 **Interactive page:** https://the-answering-machine.netlify.app (open *How it works* for the explanations, including the real training, which you can scrub through).
 
-**Films:** *The Answering Machine* (3 min 36 s) and *The Works* (6 min 51 s), a making-of that shows each mechanism at work, drawn as moving engineer's plates. Both, with their subtitles and the Blender file, are on the [films release](https://github.com/emollick/yeoldetransformer/releases/tag/films), because they are too large for the repository.
+**Films:** *The Answering Machine* (3 min 36 s) and *The Works* (6 min 51 s), a making-of that shows each mechanism at work, drawn as moving engineer's plates. The films themselves are kept outside this repository, because they are too large for it. Their subtitles are here (`v/film_v4.srt` and `mk/works.srt`), and `am/mkblend.py` rebuilds the Blender file (see below).
 
 ## How it maps onto a transformer
 
@@ -71,7 +71,7 @@ The page server, the kinematics, the Blender build (`am/mkblend.py`, `am/scene.p
 - **The page:** `node am/H_serve.mjs 8123` and open http://localhost:8123 (three.js comes from jsDelivr), or serve `site/` with any static server (self-contained).
 - **The page's geometry:** `(cd am/H_tools && npm i)`, then `python am/export.py --force` (Blender as a Python module, as below; it finds its files relative to itself), which rebuilds `am/web/data/*.wasm` and `am/web/kin/`; `python mksite.py` then copies `am/web` into `site/` (it still uses `/home/user/w` paths).
 - **Training** (PyTorch on the CPU, one thread; no GPU): from the repository root, `python am/train.py 11` (about 2 minutes; writes `am/m11.json`), then `python am/ft.py 11` (about 6 minutes; writes `am/f11.json`). To use the result, copy `am/f11.json` to `am/model.json` and `am/web/kin/model.json`.
-- **The Blender file:** `python am/mkblend.py answering_machine.blend` (Python 3.13 with `pip install bpy==5.3.0 numpy scipy`, and Node.js on the PATH, because the build asks the JavaScript kinematics for every pose). It takes about three minutes and writes a 33 MB file (also on the films release) with one word of the answer (24 ticks) baked as keyframes; `--cyc` picks which turn of the shaft is baked (default 5, the first word of the answer, GREAT) and `--per` the frames per tick. Rendering uses Cycles on the CPU.
+- **The Blender file:** `python am/mkblend.py answering_machine.blend` (Python 3.13 with `pip install bpy==5.3.0 numpy scipy`, and Node.js on the PATH, because the build asks the JavaScript kinematics for every pose). It takes about three minutes and writes a 33 MB file with one word of the answer (24 ticks) baked as keyframes; `--cyc` picks which turn of the shaft is baked (default 5, the first word of the answer, GREAT) and `--per` the frames per tick. Rendering uses Cycles on the CPU.
 - **The audit:** `node am/rev/e2e.mjs` (about ten seconds).
 
 ## Credits
