@@ -8,7 +8,7 @@
 import sys,os,json,glob,subprocess,random,re
 import numpy as np
 H='/home/user/w/mk';SD=H+'/snd';FS='/home/user/w/snd';FPS=24;XF=15      # cross-dissolve between scenes, in frames
-ORDER=['s00','s02','s03','s04','s05','s06','s07','s08','s09','s10','s11','s12','s13','s14','s15']
+ORDER=['s00','s02','s03','s05','s04','s06','s07','s08','s09','s10','s11','s12','s13','s14','s15','s16']
 SR=48000
 PD=os.environ.get('WORKS_PROBES',SD)      # where the probes are (a test can point elsewhere)
 P={s:json.load(open(f'{PD}/probe_{s}.json')) for s in ORDER if os.path.exists(f'{PD}/probe_{s}.json')}
@@ -70,15 +70,15 @@ if cmd=='mix':
     end=lambda s:(ST[s]+P[s]['nf'])/FPS
     MUS=[]
     if has('s00'):MUS.append((FS+'/m1_0.mp3',T('s00','N1',d=-.35),T('s00','N1',d=-.35)+17,.5,.2,2.5))
-    if has('s03','s04'):MUS.append((SD+'/w2_0.mp3',T('s03',d=.2),T('s04',d=.4),.42,.8,1.4))
-    if has('s04','s07'):MUS.append((SD+'/w3_0.mp3',T('s04',d=.1),T('s07',d=.4),.45,.6,1.8))
+    if has('s03','s05'):MUS.append((SD+'/w2_0.mp3',T('s03',d=.2),T('s05',d=.4),.42,.8,1.4))
+    if has('s05','s07'):MUS.append((SD+'/w3_0.mp3',T('s05',d=.1),T('s07',d=.4),.45,.6,1.8))
     if has('s07','s09'):MUS.append((SD+'/w4_0.mp3',T('s07',d=.1),T('s09',d=.4),.42,.6,1.8))
     if has('s09','s11'):MUS.append((SD+'/w5_0.mp3',T('s09',d=.1),T('s11',d=.4),.42,.6,1.8))
     if has('s11','s12'):MUS.append((SD+'/w6_0.mp3',T('s11',d=.1),T('s12',d=.5),.42,.6,1.2))
     if has('s12'):MUS.append((FS+'/m5_0.mp3',T('s12',d=.2),min(T('s12',d=19.2),end('s12')+.3),.42,.4,1.0))
     if has('s13','s14'):MUS.append((SD+'/w7_0.mp3',T('s13',d=.1),T('s14',d=.4),.42,.6,1.5))
     if has('s14','s15'):MUS.append((SD+'/w8_0.mp3',T('s14',d=.1),T('s14','N14c','me',d=-.6),.38,.6,2.2))
-    if has('s15'):MUS.append((FS+'/m8_0.mp3',TOT-16.6,TOT-.1,.5,.3,1.5))
+    if has('s15'):MUS.append((FS+'/m8_0.mp3',T('s15',d=7.9),T('s15',d=24.4),.5,.3,1.5))   # starts with the push into the cup; the end card may hold longer
     for q in MUS:mus(*q)
     # ---- the machine's own sounds, where a scene runs it (events by machine time, as in the film's mix)
     EV={e['c']:e for e in json.load(open(FS+'/evt.json'))}
@@ -136,7 +136,7 @@ if cmd=='mix':
     # ---- the room, and paper laid down at the big turns
     BUS['amb']+=bed(SD+'/office_0.mp3',.07,np.ones(N))
     add('sfx',norm(load(SD+'/paper_0.mp3')),.05,.18)
-    for i,s in enumerate(['s04','s09','s13','s14','s15']):
+    for i,s in enumerate(['s05','s09','s13','s14','s15']):
         if s in ST:add('sfx',norm(load(SD+f'/paper_{i%2}.mp3')),T(s,d=-.35),.14)
     if 's14' in ST:
         for i,w in enumerate(['brass','string','gallery','tea']):

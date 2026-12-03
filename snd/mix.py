@@ -1,6 +1,6 @@
 import json,subprocess,numpy as np,soundfile as sf,sys,os,random
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-SR=48000;F=json.load(open(sys.argv[1] if len(sys.argv)>1 else '/home/user/w/am/film.json'));EV=json.load(open('evt.json'));T=F['total']+1.0;N=int(T*SR)
+SR=48000;F=json.load(open(sys.argv[1] if len(sys.argv)>1 else '/home/user/w/am/film.json'));EV=json.load(open('evt.json'));T=F['total']+8.5;N=int(T*SR)   # sound runs to the end of the 8.5 s end card (finish.py CN), so the last music cue plays out
 rng=random.Random(3)
 def load(p,sr=SR):
     w='/tmp/'+os.path.basename(p)+'.wav';w='/home/user/w/snd/cache_'+os.path.basename(p)+'.wav'

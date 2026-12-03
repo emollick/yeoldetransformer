@@ -1,6 +1,6 @@
 // notes.mjs: the "How it works" pages. PORT=8131 OUTP=new_ node notes.mjs
 import {browser,open,OUT} from './lib.mjs';
-const b=await browser();const ids=['what','step','like','train','great','real','made','use'];
+const b=await browser();const ids=['what','look','step','train','great','real','made','use'];
 const check=async(p,tag)=>{const r=await p.evaluate(()=>{const a=document.querySelector('#about'),nb=a.querySelector('.nb'),nw=a.querySelector('.nw').getBoundingClientRect();
   return {open:!a.hidden,cur:[...a.querySelectorAll('[aria-current=true]')].map(x=>x.dataset.n).join(),over:nb.scrollWidth-nb.clientWidth,box:[nw.left|0,nw.top|0,nw.right|0,nw.bottom|0],vw:innerWidth,vh:innerHeight,foc:document.activeElement.id||document.activeElement.className||document.activeElement.tagName}});
   console.log(tag,JSON.stringify(r));if(r.over>1)console.log('  !! sideways overflow',r.over);if(r.box[2]>r.vw||r.box[3]>r.vh||r.box[0]<0||r.box[1]<0)console.log('  !! panel off screen')};
@@ -14,7 +14,7 @@ for(const o of [{w:1440,h:900,s:'light'},{w:1440,h:900,s:'dark',few:1},{w:390,h:
       await p.click('#twp');await p.selectOption('#twq',{label:'IS THE MOON MINE ?'});await p.fill('#tws','40');await p.dispatchEvent('#tws','input');await p.waitForTimeout(200);console.log('  moon at 40:',await p.evaluate(()=>document.querySelector('#twa').textContent+' | '+document.querySelector('#twm').textContent));
       await p.fill('#tws','579');await p.dispatchEvent('#tws','input');await p.waitForTimeout(200);console.log('  moon at end:',await p.evaluate(()=>document.querySelector('#twa').textContent))}}
   // show me: closes the pages and goes to the view
-  await p.click('#about [data-n=step]');await p.waitForTimeout(200);await p.click('#about .see[data-v=match]');await p.waitForTimeout(400);console.log(id,'show me match ->',JSON.stringify(await p.evaluate(()=>({open:!document.querySelector('#about').hidden,cur:AM.cur}))));
+  await p.click('#about [data-n=look]');await p.waitForTimeout(200);await p.click('#about .see[data-v=match]');await p.waitForTimeout(400);console.log(id,'show me match ->',JSON.stringify(await p.evaluate(()=>({open:!document.querySelector('#about').hidden,cur:AM.cur}))));
   // keyboard: Enter opens, Space does not run the machine while open, Escape closes and gives focus back
   await p.locator('#info').focus();await p.keyboard.press('Enter');await p.waitForTimeout(200);const r0=await p.evaluate(()=>AM.sim.running);await p.keyboard.press('Tab');await p.keyboard.press('Space');await p.waitForTimeout(200);
   console.log(id,'keyboard: open',await p.evaluate(()=>!document.querySelector('#about').hidden),'running before/after Space',r0,await p.evaluate(()=>AM.sim.running));
