@@ -1,0 +1,517 @@
+1
+00:00:02,060 --> 00:00:04,250
+This is a cup of tea.
+
+2
+00:00:04,810 --> 00:00:07,410
+Touch the side,
+and you'll know if it's hot.
+
+3
+00:00:07,450 --> 00:00:09,240
+It takes about a second.
+
+4
+00:00:10,090 --> 00:00:12,040
+This takes longer.
+
+5
+00:00:19,835 --> 00:00:23,083
+A language model writes
+text one word at a time.
+
+6
+00:00:23,123 --> 00:00:27,953
+It is usually billions of numbers,
+and rules for using them.
+
+7
+00:00:28,663 --> 00:00:31,693
+Ours has seven hundred and thirty-two.
+
+8
+00:00:31,943 --> 00:00:34,543
+Each is a notch depth, pulley position,
+
+9
+00:00:34,583 --> 00:00:37,413
+dial mark or rod's resting height.
+
+10
+00:00:39,210 --> 00:00:43,170
+Training found the numbers,
+using fifty-six facts.
+
+11
+00:00:43,210 --> 00:00:45,650
+Two of them are: the train is late,
+
+12
+00:00:45,690 --> 00:00:48,920
+and the moon is perhaps mine.
+
+13
+00:00:49,830 --> 00:00:53,630
+The loss measured how wrong
+the machine's next words were.
+
+14
+00:00:53,670 --> 00:00:57,380
+Each nudge moved the numbers
+slightly to lower the loss.
+
+15
+00:00:57,990 --> 00:01:01,990
+The first thing the machine learned
+to say was "Great question."
+
+16
+00:01:02,030 --> 00:01:04,030
+That took seven nudges.
+
+17
+00:01:04,070 --> 00:01:07,940
+The last thing the machine got
+wrong was the tea question.
+
+18
+00:01:09,810 --> 00:01:10,994
+Press a word's button.
+
+19
+00:01:11,044 --> 00:01:13,884
+The word's tablet rides
+a chain to the carousel.
+
+20
+00:01:13,924 --> 00:01:16,524
+Fifteen slots there hold the context:
+
+21
+00:01:16,564 --> 00:01:18,114
+the words so far.
+
+22
+00:01:19,810 --> 00:01:24,810
+Each word is a brass tablet whose
+thirteen notch depths are its embedding.
+
+23
+00:01:24,850 --> 00:01:29,210
+On top are key and value numbers,
+read from every tablet.
+
+24
+00:01:29,250 --> 00:01:31,970
+Underneath are query and residual numbers,
+
+25
+00:01:32,010 --> 00:01:34,210
+read only from the newest tablet.
+
+26
+00:01:34,250 --> 00:01:36,960
+Its query is compared with every key.
+
+27
+00:01:38,852 --> 00:01:41,465
+A few words later, the answer reads:
+
+28
+00:01:41,505 --> 00:01:42,585
+Great question!
+
+29
+00:01:42,625 --> 00:01:46,772
+The tea is… Choosing the next
+word starts with attention.
+
+30
+00:01:46,812 --> 00:01:50,311
+It collects numbers from the words
+in the context that matter.
+
+31
+00:01:50,351 --> 00:01:53,775
+Three feelers under the newest
+tablet read its query.
+
+32
+00:01:54,685 --> 00:01:57,445
+Then each tablet passes the reading head.
+
+33
+00:01:57,485 --> 00:02:01,125
+Its key is two top notches
+and a position number.
+
+34
+00:02:01,165 --> 00:02:04,325
+A wave in the carousel's rim
+sets the position number,
+
+35
+00:02:04,365 --> 00:02:06,605
+so a word's place counts too.
+
+36
+00:02:06,645 --> 00:02:09,232
+Three levers compare query and key.
+
+37
+00:02:09,272 --> 00:02:13,275
+The bigger each difference,
+the higher a roller climbs its V-groove.
+
+38
+00:02:13,785 --> 00:02:16,278
+One cord adds the three climbs.
+
+39
+00:02:16,318 --> 00:02:19,895
+The total is the mismatch
+between query and key.
+
+40
+00:02:21,477 --> 00:02:25,117
+Each word's attention weight
+is how much the word counts.
+
+41
+00:02:25,157 --> 00:02:28,157
+The cord sets the weight
+by turning the snail cam.
+
+42
+00:02:28,197 --> 00:02:30,824
+A perfect match gives a weight of one.
+
+43
+00:02:30,864 --> 00:02:34,557
+Each forty millimetres of mismatch
+cuts it to about a twelfth.
+
+44
+00:02:34,597 --> 00:02:37,357
+Great's mismatch, ninety-four millimetres,
+
+45
+00:02:37,397 --> 00:02:40,067
+leaves a weight of about
+three thousandths.
+
+46
+00:02:42,768 --> 00:02:47,208
+Each word's four value numbers are multiplied
+by its weight and added into the
+
+47
+00:02:47,248 --> 00:02:48,488
+attention result.
+
+48
+00:02:48,528 --> 00:02:52,248
+The weight sets a wheel's distance
+from a turning disc's centre.
+
+49
+00:02:52,288 --> 00:02:54,648
+Twice as far gives twice the turn.
+
+50
+00:02:54,688 --> 00:02:59,598
+That turn drives four discs, and the value
+numbers set their wheels' distances.
+
+51
+00:03:00,308 --> 00:03:05,468
+Before the machine said hot, the word hot
+in the question had the largest attention
+
+52
+00:03:05,508 --> 00:03:06,418
+weight.
+
+53
+00:03:08,102 --> 00:03:11,022
+Eight steel rods carry eight numbers.
+
+54
+00:03:11,062 --> 00:03:14,622
+Four are the attention result,
+gathered from the context.
+
+55
+00:03:14,662 --> 00:03:17,982
+Four are the residual:
+the newest word's own numbers,
+
+56
+00:03:18,022 --> 00:03:19,572
+straight from its tablet.
+
+57
+00:03:20,182 --> 00:03:24,925
+The first wall, the hidden layer,
+turns the eight numbers into twelve sums.
+
+58
+00:03:24,965 --> 00:03:28,085
+Its ninety-six numbers are
+usually written as a table.
+
+59
+00:03:28,125 --> 00:03:29,565
+We built the table.
+
+60
+00:03:29,605 --> 00:03:33,365
+Each entry is a fraction:
+a pulley's place along a lever.
+
+61
+00:03:33,405 --> 00:03:36,725
+The pulley multiplies the lever's
+swing by that fraction.
+
+62
+00:03:36,765 --> 00:03:39,355
+Each row's cord adds the movements.
+
+63
+00:03:39,865 --> 00:03:44,305
+With sums alone, swapping tea for moon
+would push the answer the same way,
+
+64
+00:03:44,345 --> 00:03:46,052
+whatever the adjective.
+
+65
+00:03:46,092 --> 00:03:48,545
+But the right answers go opposite ways:
+
+66
+00:03:48,585 --> 00:03:53,275
+the tea is hot and the moon isn't,
+and the moon is round and the tea isn't.
+
+67
+00:03:53,492 --> 00:03:55,985
+So after each row's dial adds its mark,
+
+68
+00:03:56,025 --> 00:03:58,695
+a catch passes nothing below zero.
+
+69
+00:03:59,017 --> 00:04:03,025
+Now, in one row, the same swap
+changes what passes on with hot,
+
+70
+00:04:03,065 --> 00:04:04,935
+and nothing with round.
+
+71
+00:04:05,545 --> 00:04:10,305
+Levers swing in arcs,
+so each multiplication is slightly off.
+
+72
+00:04:10,345 --> 00:04:14,375
+The last twenty thousand training
+nudges used the real arcs.
+
+73
+00:04:15,977 --> 00:04:20,640
+The second wall, the output layer, gives
+each of the twenty-four words a score:
+
+74
+00:04:20,680 --> 00:04:22,120
+the height of its rod.
+
+75
+00:04:22,160 --> 00:04:26,430
+Hot's rod stands nearly twenty-four
+millimetres above any other.
+
+76
+00:04:28,018 --> 00:04:31,227
+A chat program usually
+draws each word at random,
+
+77
+00:04:31,267 --> 00:04:33,747
+with better chances for higher scores.
+
+78
+00:04:33,787 --> 00:04:36,707
+Here, twenty-four noise cams jog the rods,
+
+79
+00:04:36,747 --> 00:04:38,934
+as far as a sliding rail allows.
+
+80
+00:04:38,974 --> 00:04:41,227
+The tea's thermometer sets the rail.
+
+81
+00:04:41,267 --> 00:04:43,337
+That setting is the temperature.
+
+82
+00:04:44,047 --> 00:04:48,367
+Cold tea means no jogging,
+so the answer never changes.
+
+83
+00:04:48,407 --> 00:04:52,077
+Hotter tea means bigger jogs,
+so lower rods can win.
+
+84
+00:04:52,255 --> 00:04:57,117
+At the hottest, only about one answer
+in nine is the one the machine was taught.
+
+85
+00:04:58,710 --> 00:05:01,310
+The bail, a bar across all the rods,
+
+86
+00:05:01,350 --> 00:05:02,510
+comes down.
+
+87
+00:05:02,550 --> 00:05:04,910
+The first rod it touches, the tallest,
+
+88
+00:05:04,950 --> 00:05:06,510
+is the chosen word.
+
+89
+00:05:06,550 --> 00:05:12,580
+If two rods stand nearly level,
+a row of steel slugs lets only one release a tablet.
+
+90
+00:05:14,185 --> 00:05:18,785
+The machine's steps happen in order
+because the programme shaft goes round.
+
+91
+00:05:18,825 --> 00:05:21,452
+One turn of the shaft makes one word.
+
+92
+00:05:21,492 --> 00:05:24,145
+A falling weight
+in the tower turns the shaft,
+
+93
+00:05:24,185 --> 00:05:27,095
+dropping about nineteen
+centimetres a word.
+
+94
+00:05:27,805 --> 00:05:32,155
+After the choice, the word's tablet
+rides the chain to the carousel.
+
+95
+00:05:32,365 --> 00:05:36,715
+The machine's own answer is now part
+of the context for the next word.
+
+96
+00:05:37,425 --> 00:05:41,315
+The last word is a full stop,
+chosen like any other.
+
+97
+00:05:41,355 --> 00:05:44,408
+Choosing the full stop also
+pulls a wire to the brake,
+
+98
+00:05:44,448 --> 00:05:46,225
+and the shaft stops.
+
+99
+00:05:46,475 --> 00:05:48,395
+Language models finish the same way,
+
+100
+00:05:48,435 --> 00:05:50,345
+by choosing an end word.
+
+101
+00:05:54,218 --> 00:05:57,298
+It operates as far as a drawing can.
+
+102
+00:05:57,338 --> 00:06:01,698
+One shaft turns, and nearly every other
+part's position follows from the shaft's
+
+103
+00:06:01,738 --> 00:06:02,738
+angle.
+
+104
+00:06:02,778 --> 00:06:05,671
+We set the arithmetic aside,
+measured the drawn parts,
+
+105
+00:06:05,711 --> 00:06:09,448
+and got the same word sixty-nine
+times out of sixty-nine.
+
+106
+00:06:10,058 --> 00:06:14,328
+We left out friction,
+and dust, and the cost.
+
+107
+00:06:17,538 --> 00:06:17,978
+Yes.
+
+108
+00:06:18,018 --> 00:06:20,938
+The brass, the string, the gallery.
+
+109
+00:06:20,978 --> 00:06:22,208
+The tea.
+
+110
+00:06:22,258 --> 00:06:23,408
+And me.
+
+111
+00:06:25,310 --> 00:06:28,390
+This machine,
+itself a small language model,
+
+112
+00:06:28,430 --> 00:06:32,860
+was designed, trained,
+modelled and filmed with a large one.
+
+113
+00:06:33,770 --> 00:06:36,386
+To test your own tea, touch the side.
+
+114
+00:06:36,426 --> 00:06:38,096
+It takes about a second.
+
+115
+00:06:38,396 --> 00:06:40,936
+It won't say "great question", though.
+

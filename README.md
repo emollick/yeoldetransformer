@@ -8,6 +8,8 @@ It was modelled part by part in Blender, by code, from a single description of h
 
 **Interactive page:** https://the-answering-machine.netlify.app (open *How it works* for the explanations, including the real training, which you can scrub through).
 
+**Films:** *The Answering Machine* (3 min 36 s) and *The Works* (6 min 51 s), a making-of that shows each mechanism at work, drawn as moving engineer's plates. The films themselves are kept outside this repository, because they are too large for it. Their subtitles are here (`v/film_v4.srt` and `mk/works.srt`), and `am/mkblend.py` rebuilds the Blender file (see below).
+
 ## How it maps onto a transformer
 
 | In the machine | In a transformer |
@@ -62,7 +64,7 @@ The page server, the kinematics, the Blender build (`am/mkblend.py`, `am/scene.p
 | `am/web/` | the interactive page (three.js). `js/notes.js` holds the *How it works* pages, `data/*.wasm` the packed geometry, `data/train.json` the training record. `index.html` is a fragment for the Claude artifact viewer |
 | `site/`, `mksite.py` | the standalone site deployed to Netlify, built from `am/web` |
 | `pgfix/t/` | browser checks used while fixing the page (Playwright): keyboard, sizes, panels, the built site. They print what they find and save screenshots; there is no pass or fail. They expect the page at `http://localhost:8130` (`node am/H_serve.mjs 8130`) |
-| `mk/` | the making-of film, unfinished: a software renderer that draws the machine as hand-coloured engineering plates (`draw.cpp`, built with `g++ -O3 -march=native -ffast-math -fopenmp -o draw draw.cpp`; `sheet.py`, `ink.py`; the style frame is `mk/t4.png`), the scenes, the narration (`nar.py`) and `script.md`. It does not run from this repository: it needs the full-resolution geometry (`mk/pack.py` builds `geo.bin` and `inst.json` from `am/H_cache`, which `am/export.py` writes), skia-python, and paths from the original workspace |
+| `mk/` | *The Works*, the making-of film: a software renderer that draws the machine as hand-coloured engineering plates (`draw.cpp`, built with `g++ -O3 -march=native -ffast-math -fopenmp -o draw draw.cpp`; `sheet.py`, `ink.py`; the style frame is `mk/t4.png`), the scenes (`mk/scenes/`, rendered with `run.py`), the narration (`script.md`, `nar.py`, word times in `timing.json`), and the cut, sound and subtitles (`cut.py`, `works.srt`). It does not run from this repository: it needs the full-resolution geometry (`mk/pack.py` builds `geo.bin` and `inst.json` from `am/H_cache`, which `am/export.py` writes), skia-python, and paths from the original workspace |
 
 ## Running things
 
