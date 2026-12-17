@@ -1,0 +1,15 @@
+STATION C interface (wall 1, hidden layer; settled). World metres. Tell C's owner (st_C) if you need something else.
+C -> D   row h, Z=.85+.27h.  Pinion 'C.pin.h': axis along y at (x=-.52, z=Z+.038), module .0025, 20 teeth, r=.025, face y -.008..+.008.
+         Rack: pitch line z=Z+.013, teeth pointing UP, bar travel +x .04*y = pinion angle 1.6*y (counter-clockwise seen from -y).
+         Phase: at S.y=0 a pinion TOOTH points straight down, so the rack has a GAP centred exactly at x=-.52 at rest (D complies; cross clash check is empty).
+         Arbor r=.006, y -.087..+.107, at z=Z+.038. Drum (flange r=.105) y -.0617..-.0383; sector dial r .108-.132 at y -.0746..-.0713, hand at y -.080; clock spring plane y=-.026.
+         Bracket hub/jewel behind the pinion: front y=.0133 (r .011-.02), plate y .029-.0424. Twin drum post x -.554..-.486, y .042-.085 (arbor runs between its two columns). Hair spring y=.1015 behind it.
+         C returns pinion+bar to the zero stop with the hair spring and stops the bar at y=0 and y=1.1 (ruby pins on the sector dial); D's bar needs no return spring and no stops.
+         D carries the bar by its own roller under (-.52, Z-.028): C keeps |y|<=.013, z Z-.06..Z+.016 free there.
+B -> C   bus rods i: axis y=-.12, z=.22+.04i, +x .04*u_i. C's rods r=.007 start at x=-3.1 inside a brass sleeve r .011 (x -3.13..-3.07) that travels with the rod (sweeps -3.178..-3.02). B's rod ends as a plain butt at x=-3.1+.04u.
+Columns  x_i=-2.84+.297i (NOT -2.85+.27i: at .27 the guide wheels of neighbouring columns collide when w_i=+1, w_i+1=-1; .297 is the least pitch that clears them with all pulleys in one plane). Rows unchanged (Z=.85+.27h).
+         Column rods r=.0065 at x=x_i+.09, y=-.012; displacement DOWN .04*u_i. Bell crank pivots (x_i, z=.13+.04i).
+Cord plane of wall 1: y=-.050, cord r=.0026 ('c'+h). Moving wheel angle etc. all in st_C.js (G, rowGeom, rowCord are exported).
+Envelope bed plate x -3.098..-.437, y -.205..+.165, z 0-.045 ; wall y -.09..+.10 above the bed, buttresses to y .16 below z 1.15 ; cornice to z 4.184 (y -.088..+.130), counterweight wheels on it to z 4.33
+         (y -.02..+.12), finials to z 4.322 at x -3.048 and -.487. Drum dials stick out to x=-.387 only as dial radius .132 round (-.52, Z+.038), y -.083..-.07.
+G        tea table and its link keep clear (checked).

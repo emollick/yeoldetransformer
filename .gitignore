@@ -2,3 +2,6 @@
 __pycache__/
 node_modules/
 *.blend1
+
+pgfix/out/
+tw/shots/

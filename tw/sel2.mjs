@@ -1,0 +1,9 @@
+// the same in the works, where parts are dragged: presses that follow each other quickly
+import {createRequire} from 'module';const require=createRequire(import.meta.url);const {chromium}=require('playwright');
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await (await b.newContext({viewport:{width:960,height:540}})).newPage();p.setDefaultTimeout(240000);await p.goto(process.argv[2]||'http://127.0.0.1:8202/index.html?q=0');await p.waitForFunction('window.READY');
+const sel=()=>p.evaluate(()=>getSelection().toString().replace(/\s+/g,' ').slice(0,80)),clr=()=>p.evaluate(()=>getSelection().removeAllRanges());
+await p.evaluate(()=>{const v=AM.visit;v.go('facts');v.go('cards');v.go('guess');v.go('loss');v.go('corr');v.go('turn');v.go('run');AM.skip(4);v.go('trained');v.go('cut1');v.go('cut2');v.run.finish('main');AM.skip(1)});await p.waitForFunction('AM.visit.machine.ready');await p.evaluate(()=>{AM.visit.go('curtain');AM.skip(10);AM.visit.go('rack');AM.skip(2)});
+for(let g=0;g<4;g++){const L=await p.evaluate(()=>{const v=AM.visit,s=v.asm.cur;return Array.from({length:9},(_,i)=>v.px(s.path(s.u+(1-s.u)*i/8)))});await p.mouse.move(...L[0]);for(const c of [1,2,3]){await p.mouse.down({clickCount:c});for(const q of L.slice(1,4+g))await p.mouse.move(...q);await p.mouse.up({clickCount:c});const s=await sel();console.log('part, press',g+1,'count',c,s?'SELECTED: '+s:'nothing selected',await p.evaluate(()=>AM.visit.id+' '+AM.visit.asm.cur.goal.toFixed(2)));await clr()}await p.evaluate(()=>AM.skip(.6))}
+// text can still be marked where it is meant to be read
+const r=await p.locator('#gx p').first().boundingBox();await p.mouse.move(r.x+5,r.y+8);await p.mouse.down();await p.mouse.move(r.x+200,r.y+30,{steps:6});await p.mouse.up();console.log('in the text itself:',await sel());await b.close();

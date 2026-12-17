@@ -1,0 +1,15 @@
+STATION B interface (attention unit), as built. World metres. Tell B's owner (st_B) if you need something else.
+A -> B   exactly per A_iface: 14 rods r=.006, butt face at x=-4.25+.04v. B's rods start there. B's coloured sleeve coupling (r .0105) sits on x -4.25+.04v -.018 ... +.012 and travels with the rod.
+B -> C   bus rods i: axis y=-.12, z=.22+.04i, r=.007, plain butt end at x=-3.1+.04u_i (C's sleeve goes over it), left end x=-4.175+.04u_i.
+         B's right guide block: x -3.2200...-3.1900 (bushes to -3.1875), feet down to the bed below z .3; nothing of B touches the rods right of that (C's sleeve sweeps -3.178...-3.02).
+F -> B   1) TICK CAMSHAFT TS (y=.70, z=.55, r .020). B mounts its OWN two cams on it: clamp cam x=-3.998, reset cam x=-4.060, each |dx|<=.0105, r<=.0925. Law: F_kin tsTurns, t<1.2: cyc-1+(t+1.8)/3 ; t<22.2: cyc ; else cyc+(t-22.2)/3.
+            Please keep TS plain (r<=.020) for x -4.085...-3.975, no bearing there.
+            Clamp: vertical tappet r=.007 at (x=-3.998, y=.70) from the cam top up to z 1.20, in two guides on B's cam bracket (back girder y .535, z 1.27-1.33, and back column).
+            Reset: bell lever at x=-4.06, pivot (y=.6025, z=.64), roller on the front of the cam at z=.55, down to z=.15 (y .57-.63); then rod to the lifting beam.
+            Keep F out of x -4.10...-3.96, y .55-.80, z .12-1.25 (TS itself of course passes).
+         2) READ SHAFT GD. B hangs a 20T m.003 mitre (r .03) on GD, apex (-3.2165,.45,.55): bevel bore .015, body x -3.275...-3.235, hub x -3.274...-3.2517, r .022. B's upright shaft V1 stands above GD at (-3.2165,.45), z>=.565.
+            GD turns +S.gd about +x. Keep GD plain, r<=.015, for x -3.30...-3.18, no bearing there.
+B posts  four columns r<=.034 (bases .11 square) on B's own bed plate (z 0-.03, U open to the back: x -4.138...-3.212 for y>.12 is floor). Front columns (-4.19,-.74) (-3.16,-.74), back columns (-4.19,.535) (-3.16,.535), up to z 1.93.
+         B keeps GD's line (y .45, z .55) and TS's line (y .70, z .55) free elsewhere.
+B bed    plate x -4.232...-3.108, y -.795...+.590; plunger holes at (Xb_i, ys_i-.065); power spring bracket on the bed at (-4.185,.33).
+B top    score head (drum, exponential snail with D and a dial, beam, score wheel on D0) stands on B's deck z 1.93, reaches z 2.56, y -.72...+.50, x -4.215...-3.13.

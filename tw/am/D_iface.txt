@@ -1,0 +1,17 @@
+STATION D interface (wall 2, logit rods, noise, bail ; settled). World metres. Tell D's owner (st_D) if you need something else. All numbers live in D_geom.js (G).
+D -> C   rack pitch line z=Z_h+.013, teeth up, GAP centred at x=-.52 at S.y=0, bar+rack |y|<=.010, z<=Z_h+.0160, x>=-.6075 (cross clash check with C is empty). D carries the bar by a roller under (-.52, Z_h-.028)
+         on an arm from D's left post (x -.408..-.360, y .004-.074, floor to z 3.93). D's left bail column (-.285,-.105) is r .016, z 3.18-4.637 only (not floor standing).
+G -> D   temperature link: vertical PIN r=.004 at (x=-.33+.02*S.T, y=.30), the space for G's eye is z .3524-.364 (shoulder below, blued nut above). D keeps x>-.345 for z<.40. Range T 0..2.0 (the noise levers are built for T<=2.03).
+         At T=0 the sliding fulcrum bar stands at the rocker pivots (no noise gets through), +.1 m toward the viewer per unit T.
+F -> D   1) READ SHAFT END. D hangs a 22T m.0035 pinion (D.g1, x -.220..-.206, hub to -.2006) on GD (y .45, z .55, r .015, ends at x=-.200). D's end bearing x -.2338..-.2242.
+            Train 22:68, 20:68 (= 55/578) to the noise shaft (y .22, z .42), same sense as GD. Lay shaft (y .2926, z .5558). Gears sweep x -.225..-.17, y .10...49, z .295...68. Seed dial x>=-.250.
+         2) BAIL. F's pushrod at (5.45,.70), plain r=.010 from z 3.2 to 4.0, moves UP by S.bailCam/5 (F complies: difference constant to 1e-6). D clamps its rack on the +x side (pitch line x=5.466),
+            16T pinion m.003 on a cross shaft along y at (5.490, z 3.56), y -.135..+.74, 80T wheel x 5.367-5.613 z 3.437-3.683 in front, carrier rack pitch line x=5.370 at y=-.105. Stroke x5 = S.bailCam.
+            (no trigger cam on S1: D trips its gate wires from the bail carrier itself by two sprung tappets, horn and bell crank.)
+D -> E   Gate wires: column v, steel wire r=.002 at (XV(v)+.050, y=+.015), rising from D's bell crank (z 4.367) to an eye at z=4.66; PULLED DOWN .011 exactly at full trip by the column of the tallest rod in unforced cycles, 0 otherwise.
+            The true stroke is D.trigger(v,S,D.bailState(S)).gw : out 18.09..18.2 (pallet of the flap pushes the plunger), held while the flap holds it, then home in TAU=.045 tick (monotone)
+            from the moment the rising bail takes the pallet off the plunger (t 18.81..18.90 in the film, home before 18.95). Follow .gw, never S.trig.
+            Exactly one wire ever moves: an interlock (24 slugs end to end behind the laths, y -.0415 z 4.235, x -.02..5.104, slack of one wedge) holds the laths of near tied rods; their sprung plunger heads give way.
+         E's loops hang on these eyes. Nothing else of D above z 4.14 for y>.03 except the bail column head stays (x -.243 and 5.243, y<=.09, z 4.60). D's front envelope above z 4.14: y -.175..+.02 (rods, labels, bail at rest z 4.46-4.57).
+         D's girder top flange (z 4.0424, y .040-.106, x -.255..5.26) and six columns (x -.023, 1.077, 1.957, 3.057, 3.937, 5.037; y .08-.145, top z 4.04) carry E's swan brackets. Name plates of D on the crosshead rail (x 2.14-2.86 and .277-.777, y -.103, z .586-.635).
+D envelope x -.41 (bars -.6075) .. 5.62, y -.26..+.40 (floor), -.175..+.145 (z .72-4.6); only the right hand service arm (x 5.20-5.62, z 3.3-3.75) reaches back to y=.74.

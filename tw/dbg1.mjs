@@ -1,0 +1,13 @@
+import {createRequire} from 'module';const require=createRequire(import.meta.url);const {chromium}=require('playwright');
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const ctx=await b.newContext({viewport:{width:960,height:540},reducedMotion:'reduce'});const p=await ctx.newPage();p.setDefaultTimeout(600000);
+p.on('console',m=>{const t=m.text();if(!/GPU stall|GL Driver/.test(t))console.log('>',t.slice(0,600))});p.on('pageerror',e=>console.log('ERR',e.message,e.stack?.split('\n').slice(0,5).join(' | ')));
+await p.goto('http://127.0.0.1:8202/index2.html?q=0');await p.waitForFunction('window.READY&&AM.visit.hall.ready',null,{timeout:300000});
+await p.evaluate(()=>{[...document.querySelectorAll('#lb button')][0].click()});await p.waitForFunction('AM.mode==="works"');await p.evaluate(()=>AM.skip(1));
+const r=()=>p.evaluate(()=>{const v=AM.visit;return JSON.stringify({id:v.id,ph:v.ph,ram:+v.S.cut.ram[9].toFixed(3),pl:v.S.pl[108],flip:v.S.cut.flip[9],node:['P.b.9.0','P.t.9.0','E.tab.9.0'].map(n=>{const o=AM.W.get(n);return o?[o.x,o.y,o.z].map(x=>+x.toFixed(2)):null}),run:v.run.list.map(x=>x.tag+(x.done?'*':''))})});
+await p.evaluate(()=>{const v=AM.visit;v.reduce=false;v.go('out');AM.skip(12);v.go('then');AM.skip(11)});console.log(await r());
+await p.evaluate(()=>{AM.visit.go('trace');AM.skip(4)});console.log(await r());
+await p.evaluate(()=>{AM.visit.go('blank');AM.skip(1)});console.log(await r());
+await p.evaluate(()=>{AM.visit.turnBack();AM.skip(.1)});console.log(await r());
+await p.evaluate(()=>{AM.skip(3)});console.log(await r());await p.evaluate(()=>{AM.skip(6)});console.log(await r());
+await b.close();

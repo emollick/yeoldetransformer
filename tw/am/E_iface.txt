@@ -1,0 +1,19 @@
+STATION E interface (magazines, chain, tablets, keyboard, counter, bell ; settled, cross clash check against A B C D F G is empty). World metres. Tell E's owner (st_E) if you need something else.
+F -> E   1) CHAIN DRIVE. E's input shaft: axis along y at (x=-4.315, z=1.75), r=.012, ends in E's own half coupling, rear face y=.44 (disc r=.034, y .425-.44), four bolts on F's bolt circle r=.0268 at F's angles.
+            Sense: right handed about +y, angle = (12.76*S.cycle+S.chain)/.20008050 = 10.15 rev per cycle (406 links on a 40 tooth sprocket). Checked against F.YS: same angle at all times to 2e-13 rad.
+            E's 1:1 transfer train (30:70:30, m=.0040) carries it left to the sprocket at (-4.7151,1.75); E occupies y .13-.346 there (saddle and bearing on post P1 to y=.414).
+         2) GRIFFE CAM. E mounts its own cam on S1 at x=-.95 (|dx|<=.016, r<=.14) with a plain follower rod r=.007 at (x=-.95, y=.70) from z=.665 up to z=4.92 (cast weights r=.052 at z 3.97-4.11 on it, dashpot r=.036 z 2.97-3.11,
+            guides at z .87, 2.30, 2.96, 3.62 on arms from post P2). Please keep S1 plain (r<=.02) for x -.98..-.92.
+E posts  four fluted columns to the floor, r=.035 (bases .12 square): P1 (-4.295,.375)  P2 (-.80,.34)  P3 (2.48,.445)  P4 (5.00,.445), to z 4.42.
+         Lattice girder y .27-.46, z 4.42-4.67, x -4.98..5.60. Knee brace P1 -> girder's left end in the plane y .36-.39. Swan necks on D's six columns: foot x +-.034, y .085-.151, z 4.03-4.052, web |dx|<=.013 back to y=.28 at z 4.40.
+         Left tower (carries the two vertical chain runs): x -4.936..-4.494, y .2045-.2705, z 1.60-4.97, stayed to P1 at z 2.62 and 3.52.
+Chain    plane y=.215, 882 links p=.0314286, 27.72 m, 126 hooks at .22. Top run z=4.62 (x 5.414 -> -4.315), sprocket A (-4.3149,4.4199) R .2001, down x=-4.515, sprocket B (-4.7151,1.75) R .2001, up x=-4.9152,
+         sprocket C (-4.6651,4.8701) R .2501, return run z=5.1202, sprocket D (5.4143,4.8701) R .2501 on a sprung sliding block (hand wheel to x 5.78, y .25, z 4.87). Chain and sprockets y .20-.23, hooks y .140-.20 (folded back to y>=.168 from z 1.82
+         on the down run until z 4.44 on the up run).
+E -> D   hung tablets sweep y .139-.161, z 4.39-4.65, all x<5.12. Above z=4.64 E owns y -.34..+.75 (rack tails reach y=.71 at z 4.97). A link of E's thin wire passes through each of D's eyes (XV(v)+.050, y=.015, z=4.66) and only lets it be pulled ; E's selector follows D.trigger(choice).gw from st_D.js (like F), not S.trig.
+         Cornice y -.30..+.156, z 4.91-5.06 ; fascia with word plates y -.30..-.25, z 4.996-5.05, ten urn finials to z 5.136.
+E keys   console x -.27..5.15, y -.95..-.36, z 0-.64. 24 tracker wires r=.0016 from (XV(v), y=-.62, z=.47) to the bell cranks at (XV(v)+.110, y=-.308, z=4.941) (in front of D's envelope).
+E -> A   tablets exactly per A_iface (z=1.65-.40*S.drop, then 1.25, y=.15 ; blank START plate of slot 15 is A's, E puts nothing there). Right hand chute channel x -4.4165..-4.40 (flange in to -4.415), y .1285-.1715, z 1.425-2.105 ;
+         left hand channel (x -4.630..-4.615) only z>=1.675 ; nothing of E in the sweep of A's seating finger (checked t 22.6-23). E's fingers let go of the tablet at pin z 1.90-1.82 (15 to 7 cm above the release point) ; it runs on in the channels until the lower edges of its enamel plates land on four sprung rollers (E.cat, x -4.515+-.0755, y .1382 / .1618, z 1.5919, arms up to pins at z 1.690), which stop it at td and are pushed 2.2 mm aside as it falls on.
+         Trip lever of the bell on the left channel at (-4.664,.15,1.88), its wire runs up left to the sear (-5.15,.12,2.905).
+Counter  x -5.92..-4.88, y .06-.275, z 2.73-3.56 (bell at (-5.393,.13,2.74)), stay rod from (-5.565,.268,3.31) to the girder's end (-4.972,.30,4.44) ; all above A's walking beam.

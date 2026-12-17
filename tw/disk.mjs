@@ -1,0 +1,6 @@
+// lets every test script read the page from the disk, so that no file server has to run: node --import ./disk.mjs <script> ...
+// Requests to 127.0.0.1:8202 are answered with the files of web/ (DIR=... for another folder).
+import {createRequire} from 'module';import fs from 'fs';import path from 'path';const require=createRequire(import.meta.url);const {chromium}=require('playwright');
+const ROOT=path.resolve(process.env.DIR||'/home/user/tw/web'),TYPE={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',mjs:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json',wasm:'application/wasm',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',woff2:'font/woff2',txt:'text/plain; charset=utf-8'};
+const serve=r=>{const u=new URL(r.request().url());let f=path.join(ROOT,decodeURIComponent(u.pathname));if(f.endsWith('/'))f+='index.html';if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory())return r.fulfill({status:404,body:'not found'});return r.fulfill({status:200,contentType:TYPE[f.split('.').pop()]||'application/octet-stream',body:fs.readFileSync(f)})};
+const launch=chromium.launch.bind(chromium);chromium.launch=async o=>{const b=await launch(o),nc=b.newContext.bind(b);b.newContext=async c=>{const x=await nc(c);await x.route('http://127.0.0.1:8202/**',serve);return x};return b};

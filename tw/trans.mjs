@@ -1,0 +1,9 @@
+// the first minute at the page's own pace with a real mouse, picture after picture: node --import ./disk.mjs trans.mjs prefix W H [index2.html]
+import {createRequire} from 'module';const require=createRequire(import.meta.url);const {chromium}=require('playwright');
+const [pre='tr',W='960',H='540',file='index.html']=process.argv.slice(2);const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});let bad=0;
+const ctx=await b.newContext({viewport:{width:+W,height:+H},reducedMotion:'no-preference',colorScheme:'light'});const p=await ctx.newPage();p.setDefaultTimeout(120000);p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});
+await p.goto('http://127.0.0.1:8202/'+file+'?q=0');await p.waitForFunction('window.READY&&AM.visit.machine.ready');const t0=Date.now();let n=0,on=true;const L=[];
+const rec=(async()=>{while(on){const s=await p.evaluate(()=>[AM.visit.id,+AM.visit.t.toFixed(2)]);const f=`shots/${pre}_${String(n++).padStart(3,'0')}.png`;await p.screenshot({path:f});L.push([f,((Date.now()-t0)/1000).toFixed(1),...s]);await new Promise(r=>setTimeout(r,40))}})();
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),click=async t=>{const l=p.locator('#gb button:not([disabled])',{hasText:t}).first();await l.waitFor();const x=await l.boundingBox();await p.mouse.move(x.x+x.width/2,x.y+x.height/2,{steps:4});await wait(200);await p.mouse.down();await wait(60);await p.mouse.up();console.log(((Date.now()-t0)/1000).toFixed(1),'click',t)};
+await wait(4000);await click('See what the screws');await wait(5000);await click('Turn one of the screws');await wait(9500);await click('What the blue caps');await wait(5000);for(let i=0;i<3;i++){await click('Show another');await wait(4200)}await click('Choose what it learns');await wait(4500);
+on=false;await rec;for(const l of L)console.log(l.join(' '));console.log('errors',bad);await b.close();
