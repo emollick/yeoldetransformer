@@ -1,5 +1,5 @@
 // st_L.js: motion of the cutting carriages. S.cut = {x:[3] places of the carriages, c:[3] the column each stands over, q:[3] how far the lifting bar has let the feelers down 0..1,
-// l:[[first row, second row],[..],[..]] lift of the cutters 0..1, spin: turns of the rope sheaves in radians, ram:[24] stroke of the stacks 0..1, flip:[24] their half turn in radians, cas:[,B,C] stroke of the trays 0..1, heap 0..1 (below 0: under the floor of the tray), bare: the stacks are not there}
+// l:[[first row, second row],[..],[..]] lift of the cutters 0..1, spin: turns of the rope sheaves in radians, ram:[24] stroke of the stacks 0..1, flip:[24] their half turn in radians, cas:[,B,C] stroke of the trays 0..1, heap 0 (none) .. .9 (all is cut), bare: the stacks are not there}
 import {BANK,CR,SX,HU,CUT,GA,X0,XR,RAM,RACK,CAS,gy,gz,colX,qx,qy,qz,qm,clamp,ss} from './W_geo.js';
 const PI=Math.PI,TAU=2*PI,{sin,cos,asin}=Math,[RY,RZ]=CR.ro,BE=CR.be,nv=[-sin(GA),cos(GA)],sv=[cos(GA),sin(GA)];
 const cars=CR.cars.map(C=>{const B=BANK[C.bank];return {...C,B,y0:gy(B.g0),z0:gz(B.g0),er:(B.rows-1)*.105+.075,zr:(B.rows-1)*.06,rows:B.rows,g:C.gangs.map((g,q)=>({...g,q,lane:[...Array(g.n).keys()].map(k=>g.x0+g.dx*k)}))}});
@@ -50,6 +50,6 @@ export function place(S,o){
   });
   for(let v=0;v<24;v++)o.node('L.ram.'+v,[colX(v),RAM.y0-RAM.stroke*K.ram[v],K.bare?-50:RACK.z],qy(K.flip[v]));
   for(const q of[1,2])o.node('L.cas.'+q,[0,gy(BANK[q].g0)+CAS[q].y+CAS[q].dy*K.cas[q],gz(BANK[q].g0)]);
-  // the filings: a thin layer on the floor of the tray, which grows wider and higher while the carriages work. Before that they wait far below the hall
-  const u=clamp(K.heap/.9,0,1),w=.92+.08*u;o.node('L.heap',[0,-9.7425*(1-w),u?.5375+.0075*u:-50],null,[1,w,.06+.94*u]);
+  // the filings: a ridge along the middle of the tray, which grows wider and higher while the carriages work. Before that it waits far below the hall
+  const h=Math.sqrt(clamp(K.heap/.9,0,1));o.node('L.heap',[0,-9.7425*(1-h),h?.541+.004*h:-50],null,[1,h,h]);
 }

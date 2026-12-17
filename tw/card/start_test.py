@@ -1,7 +1,7 @@
 """Measures the three machine pages in a real Chrome: the version that is live against the new one.
 Both are read from this computer (a small file server on 127.0.0.1), so that the internet makes no difference.
 
-  python start_test.py --live <folder> --new <folder> --out <folder> [--chrome <chrome.exe>] [--parts cold,fps,pics,ladder] [--quick] [--headless]
+  python start_test.py --live <folder> --new <folder> --out <folder> [--chrome <chrome.exe>] [--parts cold,fps,grain,pics,ladder] [--quick] [--headless]
 
 <folder> for --live and --new: a copy of the repository (tw/web holds the two training pages, site the machine page).
 Every "cold" run begins with an empty Chrome profile inside --out, so Chrome has none of the page's shader programs in store. Python 3.9 or newer, nothing to install."""
@@ -10,7 +10,7 @@ import argparse, base64, functools, http.server, json, os, pathlib, shutil, sock
 A = argparse.ArgumentParser()
 A.add_argument('--live', required=True); A.add_argument('--new', required=True); A.add_argument('--out', required=True)
 A.add_argument('--chrome', default=r'C:\Program Files\Google\Chrome\Application\chrome.exe')
-A.add_argument('--parts', default='cold,fps,pics'); A.add_argument('--only', default=''); A.add_argument('--repeat', type=int, default=2)
+A.add_argument('--parts', default='cold,fps,grain,pics'); A.add_argument('--only', default=''); A.add_argument('--repeat', type=int, default=2)
 A.add_argument('--quick', action='store_true'); A.add_argument('--headless', action='store_true')
 a = A.parse_args(); OUT = pathlib.Path(a.out).resolve(); OUT.mkdir(parents=True, exist_ok=True); (OUT / 'pics').mkdir(exist_ok=True)
 HERE = pathlib.Path(__file__).resolve().parent; HOOK = (HERE / 'hook.js').read_text(encoding='utf-8')
@@ -165,6 +165,24 @@ CUT = """(async()=>{const v=AM.visit,rest=()=>new Promise(r=>setTimeout(r,60));v
 # the carriages at work, until the heap of filings in the tray has grown to h (.9 when all is cut)
 CUTTING = """(()=>{const v=AM.visit;if(v.id!=='cut2'){v.go('cut1');AM.skip(4);v.go('cut2');AM.skip(1)}AM.until(()=>v.S.cut.heap>%s,120,1/30);v.look('stacks');AM.skip(1.2);return v.S.cut.heap})()"""
 
+# close above the tray with the filings
+TRAY = "(()=>{AM.rig.jump({x:.62,y:-9.75,z:.58,w:.55,h:.3,a:-.35,e:.55});AM.rig.goal=AM.rig.fly=null;AM.stage.dirty=true})()"
+
+# How much do the filings flicker? One view is drawn six times, each time shifted by another part of a pixel, and the pictures are shifted back again. What still differs between them is flicker.
+# Gives for a view and a height h of the heap: pixels of the heap, brightness, contrast of the grain, flicker of single pixels, flicker after a soft filter (as the eye sees it)
+GRAIN = """((view,h)=>{const v=AM.visit,C=AM.stage.camera,cv=AM.stage.renderer.domElement,W=cv.width,H=cv.height,PH=[[0,0],[.25,.4],[.5,.15],[.75,.55],[.35,.8],[.6,.3]];
+ if(!window.__shift){const f=C.setViewOffset.bind(C);window.__shift=[0,0];C.setViewOffset=(a,b,x,y,c,d)=>f(a,b,x+__shift[0],y+__shift[1],c,d);window.__cv=document.createElement('canvas');__cv.width=W;__cv.height=H;window.__g=__cv.getContext('2d',{willReadFrequently:true})}
+ const still=()=>AM.skip(1e-6,1e-6);v.cutter.speed=0;v.user=true;v.bench.live=true;if(typeof view==='string'){v.look(view);AM.skip(4)}else AM.rig.jump(view);const base={...AM.rig.s};
+ const grab=heap=>{v.S.cut.heap=h;AM.rig.s={...base};AM.rig.goal=AM.rig.fly=null;v.bench.place();still();if(!heap)AM.W.node('L.heap',[0,0,-50],null,[1,1,1]);AM.stage.dirty=true;AM.skip(0);__g.drawImage(cv,0,0);const d=__g.getImageData(0,0,W,H).data,r=new Uint8Array(W*H);for(let i=0;i<r.length;i++)r[i]=(d[i*4]*54+d[i*4+1]*183+d[i*4+2]*19)>>8;return r};
+ grab(1);const F=PH.map(s=>{__shift[0]=s[0];__shift[1]=s[1];return grab(1)});__shift[0]=__shift[1]=0;const A=grab(1),N=grab(0),M=[];grab(1);
+ for(let y=4;y<H-4;y++)for(let x=4;x<W-4;x++){let n=0;for(let b=-3;b<4;b+=3)for(let a=-3;a<4;a+=3){const i=(y+b)*W+x+a;if(Math.abs(A[i]-N[i])>6)n++}if(n>=8)M.push(y*W+x)}
+ const back=(f,[dx,dy])=>{const o=new Float32Array(W*H),seen=new Uint8Array(W*H),fx=1-dx,fy=1-dy;for(const m of M)for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const i=m+b*W+a;if(seen[i])continue;seen[i]=1;const j=i-1-W;o[i]=dx||dy?(f[j]*(1-fx)+f[j+1]*fx)*(1-fy)+(f[j+W]*(1-fx)+f[j+W+1]*fx)*fy:f[i]}return o};
+ const soft=o=>{const r=new Float32Array(W*H);for(const i of M){let q=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)q+=o[i+b*W+a]*(2-Math.abs(a))*(2-Math.abs(b));r[i]=q/16}return r};
+ const spread=L=>{let t=0;for(const i of M){let m=0,q=0;for(const o of L){m+=o[i];q+=o[i]*o[i]}m/=L.length;t+=Math.sqrt(Math.max(0,q/L.length-m*m))}return +(t/M.length).toFixed(2)};
+ let m=0,c=0;for(const i of M)m+=A[i];for(const i of M){let q=0;for(let y=-3;y<4;y++)for(let x=-3;x<4;x++)q+=A[i+y*W+x];c+=(A[i]-q/49)**2}
+ const R=F.map((f,k)=>back(f,PH[k]));return {pixels:M.length,brightness:+(m/M.length).toFixed(1),grain:+Math.sqrt(c/M.length).toFixed(1),flicker:spread(R),flicker_seen:spread(R.map(soft))}})"""
+GRAIN_VIEWS = [('near', dict(x=.62, y=-9.75, z=.58, w=.55, h=.3, a=-.35, e=.55), .5), ('over', dict(x=.62, y=-9.75, z=.58, w=1.3, h=.75, a=-.35, e=.55), .9), ('stacks', 'stacks', .5), ('cards', 'cards', .9), ('bench', 'bench', .9)]
+
 def presses(c, r, wait_ask, wait_go, warm=False):
     """the two buttons that everybody presses: Ask it something, then Set it going"""
     t = c.t; time.sleep(wait_ask); t.js("__gl.events.length=0;__gl.mark('before')"); t0 = t.js(now); w = c.press('#gb .main'); shown = w
@@ -202,9 +220,18 @@ def fps(page, ver, scheme, n):
         if page == 1:
             t.until('AM.visit.machine.ready'); take('opening'); t.js("AM.visit.go('meter');AM.skip(6)"); take('meter')
             for v in ('bench', 'screws', 'cards', 'rec'): t.js(f"AM.visit.look({json.dumps(v)});AM.skip(3)"); take('view_' + v)
-            t.js("(()=>{const v=AM.visit;v.go('run');v.guide=false;v.halt=null;v.leg++;AM.skip(5)})()"); take('training'); t.js(TRAIN_ON); t.js(CUT); t.js('AM.skip(4)'); take('finished_machine'); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); time.sleep(2.5); take('asking')
+            t.js("(()=>{const v=AM.visit;v.go('run');v.guide=false;v.halt=null;v.leg++;AM.skip(5)})()"); take('training'); t.js(TRAIN_ON); t.js(CUTTING % .5); take('cutting'); t.js(TRAY); take('filings'); t.js(CUT); t.js('AM.skip(4)'); take('finished_machine'); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); time.sleep(2.5); take('asking')
         else: time.sleep(2); take('asking')
         t.js("document.querySelector('#go').click()"); time.sleep(1); take('answering'); t.js('AM.sim.speed=20'); take('answering_fast')
+    except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
+    r['console'] = sorted(set(c.t.errors))[:12]; c.close(); return r
+
+def grain(page, ver, scheme, n):
+    """how much the brass filings flicker when the camera moves by less than a pixel, in five views"""
+    c = Chrome(size=(1600, 1000)); r = {'part': 'grain', 'page': page, 'version': ver, 'scheme': scheme, 'n': n, 'views': {}}
+    try:
+        c.scheme(scheme, True); load(c, page, ver, '?q=3'); t = c.t; t.until('AM.visit.machine.ready'); t.js(TO_READY); t.js("AM.visit.go('cut1');AM.skip(1)")
+        for k, view, h in GRAIN_VIEWS: r['views'][k] = t.js(f'{GRAIN}({json.dumps(view)},{h})')
     except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
     r['console'] = sorted(set(c.t.errors))[:12]; c.close(); return r
 
@@ -240,7 +267,7 @@ def pics(page, ver, scheme, n):
             for v in ('bench', 'tabs', 'screws', 'cards', 'cutters'): t.js(f"AM.visit.look({json.dumps(v)});AM.skip(3)"); shot('2_' + v)
             t.js(TO_READY); t.js('AM.skip(3)'); shot('3_trained'); t.js("AM.visit.look('rec');AM.skip(3)"); shot('3_recorder')
             for k, h in (('early', .1), ('half', .5)): t.js(CUTTING % h); shot('3_cutting_' + k, .6)
-            t.js(CUT); t.js('AM.skip(4)'); shot('4_finished'); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); shot('5_machine', 2.5)
+            t.js(TRAY); shot('3_tray_half', .6); t.js(CUT); t.js('AM.skip(4)'); shot('4_finished'); t.js(TRAY); shot('4_tray', .6); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); shot('5_machine', 2.5)
         t.js("document.querySelector('#bare').click()")
         for k, g in room: cam(g); shot('6_' + k)
     except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
@@ -250,6 +277,7 @@ def pics(page, ver, scheme, n):
 P = a.parts.split(','); plan = []; R = 1 if a.quick else a.repeat
 if 'cold' in P: plan += [(cold, page, ver, sch, n) for n in range(R) for page in (1, 3, 2) for sch in ('dark', 'light') for ver in ('live', 'new') if page != 2 or n == 0]
 if 'fps' in P: plan += [(fps, page, ver, sch, n) for n in range(R) for page in (1, 3) for sch in ('dark', 'light') for ver in ('live', 'new')]
+if 'grain' in P: plan += [(grain, 1, ver, sch, 0) for sch in ('light', 'dark') for ver in ('live', 'new')]
 if 'ladder' in P: plan += [(ladder, page, ver, sch, 0) for page, sch in ((1, 'light'), (2, 'light'), (3, 'dark')) for ver in ('live', 'new')]
 if 'pics' in P: plan += [(pics, page, 'new', sch, 0) for page in (1, 3) for sch in ('light', 'dark')] + [(pics, 1, 'live', 'light', 0), (pics, 3, 'live', 'dark', 0)]
 if a.only: plan = [x for x in plan if f'{x[0].__name__}{x[1]}{x[2]}{x[3]}' in a.only.split(',')]
@@ -266,6 +294,7 @@ for i, (f, page, ver, sch, n) in enumerate(plan):
     if 'second_visit' in r: s += f" | second visit: ready {r['second_visit']['ready_ms']} ms, standstill {r['second_visit']['start_longest_standstill']}"
     if r.get('visits'): s += ' | quality after 2, 5 and 10 s: ' + ' '.join('/'.join(map(str, v['quality'])) for v in r['visits'])
     if r.get('fps'): s += ' | ' + ' '.join(f'{k} {v[0]}' for k, v in r['fps'].items())
+    if r.get('views'): s += ' | ' + ' '.join(f"{k} grain {v['grain']} flicker {v['flicker_seen']}" for k, v in r['views'].items())
     if r.get('failed'): s += ' | FAILED ' + r['failed']
     if r.get('console'): s += ' | console: ' + ' // '.join(r['console'])[:300]
     say(s)

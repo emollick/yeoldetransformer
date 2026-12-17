@@ -63,7 +63,7 @@ cut2:{ex:['plates','round'],low:1,step:3,view:'cutters',back:'cutters',list:1,
     return {n:[{k:'g0',t:'<b>tablets</b>: 312 numbers',p:[colX(7),plateY(this.S,7,0),.87],d:[-30,48],w:3,must:1},q(1,BANK[1].x(7),[56,46],`<b>pulley plates</b>${s?'':' for the first wall'}: 108 numbers`),q(2,colX(s?11:19),[50,-40],`<b>pulley plates</b>${s?'':' for the second wall'}: 312 numbers`)]}},
   *run(){const me=this,c=this.cutter,S=this.S,N=[];c.speed=14;const L=[...Array(24).keys()].filter(v=>!(v===this.cw&&this.first1)),jobs=[function*(){if(me.first1)yield* c.back(me.cw);else yield .2;for(const v of L)yield* c.word(v,.86);yield* c.park(0)}(),function*(){for(let i=0;i<9;i++)yield* c.gauge(1,i,2.1);yield* c.park(1)}(),function*(){for(let i=0;i<24;i++)yield* c.gauge(2,i,.80);yield* c.park(2)}()];
     for(const g of jobs)N.push(this.run.start(g,'main'));const t0=this.t;this.run.start(function*(){yield 8;if(me.id==='cut2'&&!me.user&&!me.ph&&me.view==='cutters')me.look('stacks',2600)}(),'main');
-    yield ()=>{S.cut.heap=mix(-.1,.9,clamp(c.done/732,0,1));return N.every(r=>r.done)};c.done=732;c.speed=0;S.pl.fill(2);for(const q of[1,2])S.gp[q].fill(2);S.cut.heap=.9;if(me.id==='cut2'&&!me.user&&!me.own)me.look('stacks',1600);yield .8;yield* c.upright(2.1);me.ph=1;me.need=true;if(me.id==='cut2'&&!me.user&&!me.own)me.look('kinds',2200)},
+    yield ()=>{S.cut.heap=.9*clamp(c.done/732,0,1);return N.every(r=>r.done)};c.done=732;c.speed=0;S.pl.fill(2);for(const q of[1,2])S.gp[q].fill(2);S.cut.heap=.9;if(me.id==='cut2'&&!me.user&&!me.own)me.look('stacks',1600);yield .8;yield* c.upright(2.1);me.ph=1;me.need=true;if(me.id==='cut2'&&!me.user&&!me.own)me.look('kinds',2200)},
   enter(){this.own=false}},
 
 curtain:{ex:['plates'],low:1,step:4,view:null,back:'apart',

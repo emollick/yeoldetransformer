@@ -83,7 +83,9 @@ vec3 objectNormal=aNM.xyz;float amMat=floor(aNM.w*32767./256.+.5);
 vec3 amPos=position;
 #ifdef AM_NODE
 {int ni=int(aNode.x+.5);ivec2 nt=ivec2((ni&63)*3,ni>>6);vec4 r0=texelFetch(uNode,nt,0),r1=texelFetch(uNode,nt+ivec2(1,0),0),r2=texelFetch(uNode,nt+ivec2(2,0),0);
- vec4 p4=vec4(position,1.);amPos=vec3(dot(r0,p4),dot(r1,p4),dot(r2,p4));objectNormal=vec3(dot(r0.xyz,objectNormal),dot(r1.xyz,objectNormal),dot(r2.xyz,objectNormal));}
+ vec4 p4=vec4(position,1.);amPos=vec3(dot(r0,p4),dot(r1,p4),dot(r2,p4));
+ objectNormal/=sqrt(max(r0.xyz*r0.xyz+r1.xyz*r1.xyz+r2.xyz*r2.xyz,1e-9)); // a part that is scaled keeps the normals of its own mesh: a low heap of filings is lit like a high one
+ objectNormal=vec3(dot(r0.xyz,objectNormal),dot(r1.xyz,objectNormal),dot(r2.xyz,objectNormal));}
 #endif
 vObj=position;
 #ifdef AM_TEX
@@ -173,7 +175,14 @@ export function patchMaterial(mat,kind){ // kind: 'plain' (static / instanced), 
         else if(vPalB.z<3.5){float a=amNoise(vWP*.55)*.6+amNoise(vWP*1.3)*.4;diffuseColor.rgb*=mix(.94,1.04,smoothstep(.3,.7,a));}
         else if(vPalB.z<4.5){float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));diffuseColor.rgb=vPalA.rgb*(.7+.6*amNoise(vObj*160.))+fr*fr*fr*vec3(.16,.03,.028);}
         else if(vPalB.z<5.5){vec3 w=vObj*vec3(2.1,30.,30.);float d=amNoise(vObj*vec3(.9,2.4,2.4));float g=amNoise(w+vec3(0.,d*5.,0.))*.6+amNoise(w*2.7+3.)*.4,fw=1.-smoothstep(.25,1.1,length(fwidth(vObj.yz))*260.),h=amNoise(vObj*vec3(14.,260.,260.));diffuseColor.rgb=mix(vPalA.rgb*.62,vPalA.rgb*1.5,smoothstep(.28,.74,g));diffuseColor.rgb*=1.-.35*fw*smoothstep(.5,.85,h);}
-        else if(vPalB.z<6.5){vec3 q=vObj*210.;float fw=length(fwidth(q)),s1=amHash(floor(q)),s2=amNoise(q*.5);float s=mix(s1,s2,smoothstep(.16,.8,fw))*.7+s2*.3;s=mix(s,.5,smoothstep(.8,2.,fw));diffuseColor.rgb*=mix(.12,1.9,s*s);amR=(s-.5)*.5;}
+        else if(vPalB.z<6.5){
+          // brass filings, 210 grains to the metre: light and dark at random. A pixel that covers several of them takes the mean of eight places in it, and with the distance the
+          // grain fades into a coarser one (o) that always stays wider than two pixels, so nothing flickers when the camera moves. The heap takes its grain from the hall (x and y),
+          // so the grain stands still while the heap grows; a chip that flies takes it from itself
+          vec3 q=(dot(vObj,vObj)<1.?vObj:vec3(vWP.xy,0.))*210.,X=dFdx(q),Y=dFdy(q);float fw=length(abs(X)+abs(Y)),s=0.;
+          for(int i=0;i<8;i++)s+=amHash(floor(q+X*((float(i)+.5)/8.-.5)*1.3+Y*(fract(float(i)*.625+.3)-.5)*1.3));
+          float l=max(0.,log2(fw*.85)),k=floor(l),w=l-k,e=exp2(-k)*.5,o=(mix(amNoise(q*e+7.*k),amNoise(q*e*.5+7.*(k+1.)),w)-.5)/sqrt(w*w+(1.-w)*(1.-w));
+          s=.5+(s/8.-.5)*.7*(1.-smoothstep(.6,2.,fw))+o*.3;diffuseColor.rgb*=mix(.12,1.9,s*s);amR=(s-.5)*.5;}
         #ifdef AM_CURT
         else if(vPalB.z<7.5){float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));float nap=amNoise(vec3(vObj.x*9.,0.,vObj.z*2.6))*.55+amNoise(vec3(vObj.x*60.,1.,vObj.z*14.))*.45;diffuseColor.rgb=(vPalA.rgb*(.55+.75*nap)+pow(fr,2.2)*vPalA.rgb*5.)*mix(.22,1.,vFold);}
         else{float fw=1.-smoothstep(.5,1.6,fwidth(vObj.x*150.)),th=amHash(vec3(floor(vObj.x*150.),3.,7.));diffuseColor.rgb*=mix(.8,mix(.35,1.35,th),fw)*mix(.35,1.,vFold);}
