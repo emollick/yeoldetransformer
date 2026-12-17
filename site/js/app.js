@@ -216,7 +216,8 @@ function paint(real){
 }
 let cwS='',camSig='';const tmp=new THREE.Vector3();
 // keep it smooth: lower the quality when frames take long, raise it again when there is room
-function adapt(dt){if(stage.fixed||document.hidden)return;if(dt>1.5)return;ft+=(Math.min(dt,.25)*1000-ft)*.06;
+let hitch=false; // one long wait between two short ones is a part on its way to the graphics card, not a slow computer: it does not count
+function adapt(dt){if(stage.fixed||document.hidden)return;if(dt>1.5)return;const once=dt>.09&&!hitch;hitch=dt>.09;if(once)return;ft+=(Math.min(dt,.25)*1000-ft)*.06;
   if(ft>25){slow+=dt>.12?4:1;if(slow>30&&stage.q>0){tooMuch=Math.min(tooMuch,stage.q);stage.setQuality(stage.q-1);slow=0;fastN=-600;ft=16}}else slow=Math.max(0,slow-1);
   if(ft<17.6&&stage.q<stage.max&&stage.q+1<tooMuch&&++fastN>300){stage.setQuality(stage.q+1);fastN=-400}}
 let tooMuch=9; // a quality that was too slow once is not tried again

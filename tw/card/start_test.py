@@ -1,7 +1,7 @@
 """Measures the three machine pages in a real Chrome: the version that is live against the new one.
 Both are read from this computer (a small file server on 127.0.0.1), so that the internet makes no difference.
 
-  python start_test.py --live <folder> --new <folder> --out <folder> [--chrome <chrome.exe>] [--parts cold,fps,pics] [--quick] [--headless]
+  python start_test.py --live <folder> --new <folder> --out <folder> [--chrome <chrome.exe>] [--parts cold,fps,pics,ladder] [--quick] [--headless]
 
 <folder> for --live and --new: a copy of the repository (tw/web holds the two training pages, site the machine page).
 Every "cold" run begins with an empty Chrome profile inside --out, so Chrome has none of the page's shader programs in store. Python 3.9 or newer, nothing to install."""
@@ -205,6 +205,26 @@ def fps(page, ver, scheme, n):
     except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
     r['console'] = sorted(set(c.t.errors))[:12]; c.close(); return r
 
+def ladder(page, ver, scheme, n):
+    """the page chooses its own picture quality (0 to 3, a computer begins at 2). Which one is it 2, 5 and 10 seconds after the start, in six visits one after the other?"""
+    c = Chrome(); r = {'part': 'ladder', 'page': page, 'version': ver, 'scheme': scheme, 'n': n, 'visits': []}
+    try:
+        c.scheme(scheme); t = c.t
+        for i in range(2 if a.quick else 6):
+            c.go(url(page, ver))
+            for _ in range(4000):
+                try:
+                    if t.js('!window.__old&&!!window.__gl&&!!document.body'): break
+                except RuntimeError: pass
+                time.sleep(.02)
+            t.js(WATCH); t.until('window.READY'); t0 = t.js(now); q = []
+            for w in (2, 5, 10):
+                while t.js(now) - t0 < w * 1000: time.sleep(.05)
+                q.append(t.js('AM.stage.q'))
+            r['visits'].append({'quality': q, 'standstills_ms': [g[1] for g in t.js(f'__gl.gaps({t0},{now})')]})
+    except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
+    r['console'] = sorted(set(c.t.errors))[:12]; c.close(); return r
+
 def pics(page, ver, scheme, n):
     c = Chrome(size=(1600, 1000)); r = {'part': 'pics', 'page': page, 'version': ver, 'scheme': scheme, 'n': n, 'pics': []}; pre = f'p{page}_{ver}_{scheme}_'
     def shot(k, w=1.3): time.sleep(w); c.pic(pre + k); r['pics'].append(pre + k)
@@ -225,6 +245,7 @@ def pics(page, ver, scheme, n):
 P = a.parts.split(','); plan = []; R = 1 if a.quick else a.repeat
 if 'cold' in P: plan += [(cold, page, ver, sch, n) for n in range(R) for page in (1, 3, 2) for sch in ('dark', 'light') for ver in ('live', 'new') if page != 2 or n == 0]
 if 'fps' in P: plan += [(fps, page, ver, sch, n) for n in range(R) for page in (1, 3) for sch in ('dark', 'light') for ver in ('live', 'new')]
+if 'ladder' in P: plan += [(ladder, page, ver, sch, 0) for page, sch in ((1, 'light'), (2, 'light'), (3, 'dark')) for ver in ('live', 'new')]
 if 'pics' in P: plan += [(pics, page, 'new', sch, 0) for page in (1, 3) for sch in ('light', 'dark')] + [(pics, 1, 'live', 'light', 0), (pics, 3, 'live', 'dark', 0)]
 if a.only: plan = [x for x in plan if f'{x[0].__name__}{x[1]}{x[2]}{x[3]}' in a.only.split(',')]
 res = []; say(len(plan), 'runs'); t00 = time.time()
@@ -238,6 +259,7 @@ for i, (f, page, ver, sch, n) in enumerate(plan):
     if 'ask' in r: s += f" | Ask it something: machine after {r['ask']['until_the_machine_ms']} ms, longest standstill {r['ask']['longest_standstill']}, {r['ask']['programs']} programs made"
     if 'go' in r: s += f" | Set it going: {'counted' if r['go']['counted_at_once'] else 'LOST'} after {r['go']['until_it_runs_ms']} ms, longest standstill {r['go']['longest_standstill']}"
     if 'second_visit' in r: s += f" | second visit: ready {r['second_visit']['ready_ms']} ms, standstill {r['second_visit']['start_longest_standstill']}"
+    if r.get('visits'): s += ' | quality after 2, 5 and 10 s: ' + ' '.join('/'.join(map(str, v['quality'])) for v in r['visits'])
     if r.get('fps'): s += ' | ' + ' '.join(f'{k} {v[0]}' for k, v in r['fps'].items())
     if r.get('failed'): s += ' | FAILED ' + r['failed']
     if r.get('console'): s += ' | console: ' + ' // '.join(r['console'])[:300]

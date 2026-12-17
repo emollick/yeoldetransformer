@@ -30,10 +30,11 @@ export class Stage{
   prepare(night,on=()=>{}){
     const r=this.renderer,S=this.scene,M=this.world.M,K=Object.values(M),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0],3));
     const make=(rt,list,scene=S,cam=this.camera)=>{const G=new THREE.Group();for(const [m,many] of list)G.add(many?new THREE.InstancedMesh(g,m,1):new THREE.Mesh(g,m));r.setRenderTarget(rt);r.compile(G,cam,scene)},all=k=>[...K.map(m=>[m[k]]),[M.plain[k],true]];
-    const was=this.candle.visible;this.candle.visible=night;if(!this.env)this.reflect(night); // the number of lights is part of a program
+    const lit=f=>{const c=this.candle,was=c.visible;c.visible=night;f();c.visible=was;r.setRenderTarget(null)};if(!this.env)this.reflect(night); // the number of lights is part of a program
     for(const m of K)m.dep.side=m.std.side===THREE.DoubleSide?THREE.DoubleSide:THREE.BackSide; // as the shadow pass sets it
-    make(null,[...all('std'),[this.steam()]]);make(this.preRT,all('pre'));make(this.preRT,all('dep'));make(this.aoRT,[[this.aoMat],[this.blMat]],this.fsScene,this.fsCam);r.setRenderTarget(null);this.candle.visible=was;
-    return new Promise(done=>{const t0=performance.now(),look=()=>{const P=r.info.programs;let n=0;for(const p of P)if(p.isReady())n++;on(n/P.length);n===P.length||performance.now()-t0>4e4?done():setTimeout(look,50)};look()})}
+    lit(()=>{make(null,[...all('std'),[this.steam()]]);make(this.preRT,all('dep'))});
+    const ao=()=>lit(()=>{make(this.preRT,all('pre'));make(this.aoRT,[[this.aoMat],[this.blMat]],this.fsScene,this.fsCam)});if(this.Q.ao)ao(); // a phone draws no ambient occlusion, so nobody waits for these there
+    return new Promise(done=>{const t0=performance.now(),look=()=>{const P=r.info.programs;let n=0;for(const p of P)if(p.isReady())n++;on(n/P.length);if(n<P.length&&performance.now()-t0<4e4){setTimeout(look,50);return}if(!this.Q.ao)ao();done()};look()})}
   /* quality 0..3 */
   setQuality(q,first){this.q=q;const L=[{d:.75,ao:0,sh:1024},{d:1,ao:0,sh:2048},{d:1.35,ao:1,sh:2048},{d:1.75,ao:1,sh:4096}][q];this.Q=L;
     const m=L.sh;if(this.sun.shadow.mapSize.x!==m){this.sun.shadow.mapSize.set(m,m);if(this.sun.shadow.map){this.sun.shadow.map.dispose();this.sun.shadow.map=null}}
