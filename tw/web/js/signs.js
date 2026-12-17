@@ -33,33 +33,38 @@ export class Signs{
       L.forEach((e,i)=>{const w=ws[i];if(e){g.fillStyle=e[1]?'#f4ecd8':'#b9ac8c';const y=(H-h)/2;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,px*.1):g.rect(x,y,w,h);g.fill();g.fillStyle='#17130d';g.fillText(e[0],x+w/2,H/2+px*.06)}x+=w+px*.12});spaced(g,0)}
     t.needsUpdate=true}
   /* the recorder's sheet. Across: nudges, the first ones with more room than the later ones. Upwards: the loss, and on the right edge the perplexity that belongs to it */
-  xOf(k){return Math.min(1,Math.log1p(Math.max(0,k)/12)/Math.log1p(this.xmax/12))}
+  static XR=.93; // the sheet's last nudge stands here, short of the right edge: the numbers of the perplexity are there, and the rail of the pen would hide them
+  xOf(k){return Signs.XR*Math.min(1,Math.log1p(Math.max(0,k)/12)/Math.log1p(this.xmax/12))}
   static zOf(l){return Math.max(0,Math.min(1,(l-REC.l0)/(REC.l1-REC.l0)))}
   // notes: what the model answered at some moments, written beside the curve. [{k,l,head,say,ok}]
   setNotes(n){this.notes=n;const x=this.xmax;this.xmax=0;this.setChart(x)}
-  setChart(x){if(x===this.xmax)return;this.xmax=x;const {g,c,t}=this.chart,W=c.width,H=c.height,X=k=>W*this.xOf(k),Y=l=>H*(1-Signs.zOf(l)),line=(x0,y0,x1,y1)=>{g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()},n0=v=>v.toLocaleString('en-US'),put=(t,x,y,b)=>{g.lineWidth=b;g.lineJoin='round';g.strokeStyle=g.fillStyle;g.strokeText(t,x,y);g.fillText(t,x,y)}; // the thin strokes of the letters would be lost at a distance, so they are drawn a little heavier
+  setChart(x){if(x===this.xmax)return;this.xmax=x;const {g,c,t}=this.chart,W=c.width,H=c.height,R=W*Signs.XR-24,X=k=>W*this.xOf(k),Y=l=>H*(1-Signs.zOf(l)),line=(x0,y0,x1,y1)=>{g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()},n0=v=>v.toLocaleString('en-US'),put=(t,x,y,b)=>{g.lineWidth=b;g.lineJoin='round';g.strokeStyle=g.fillStyle;g.strokeText(t,x,y);g.fillText(t,x,y)}; // the thin strokes of the letters would be lost at a distance, so they are drawn a little heavier
     g.fillStyle='#f3ead3';g.fillRect(0,0,W,H);g.strokeStyle='#d3bf90';
     for(let i=0;i<=50;i++){g.globalAlpha=i%5?.38:1;g.lineWidth=i%10?1:1.6;line(0,Y(i/10),W,Y(i/10))}
     for(let d=1;d<x;d*=10)for(let i=1;i<10;i++){const k=i*d;if(k>x)break;g.globalAlpha=i===1||i===3?1:.38;g.lineWidth=i===1?1.6:1;line(X(k),0,X(k),Y(0))}
     g.globalAlpha=1;g.strokeStyle='#5a4a28';g.lineWidth=2.5;line(0,Y(0),W,Y(0));
     // a model that picks blindly from all 24 words
-    const yb=Y(Math.log(24));g.setLineDash([16,12]);g.lineWidth=2.5;g.strokeStyle='#8a2a1e';line(0,yb,W-74,yb);g.setLineDash([]);g.fillStyle='#8a2a1e';g.font=OLD('italic 400',37);g.textAlign='right';g.textBaseline='bottom';put('a blind pick from all 24 words',W-96,yb-5,1.1);const wb=g.measureText('a blind pick from all 24 words').width;
+    const yb=Y(Math.log(24));g.setLineDash([16,12]);g.lineWidth=2.5;g.strokeStyle='#8a2a1e';line(0,yb,W-74,yb);g.setLineDash([]);g.fillStyle='#8a2a1e';g.font=OLD('italic 400',37);g.textAlign='right';g.textBaseline='bottom';put('a blind pick from all 24 words',R,yb-5,1.1);const wb=g.measureText('a blind pick from all 24 words').width;
     g.fillStyle='#1d160a';g.font=OLD(700,40);g.textAlign='left';for(let i=1;i<5;i++)put(i,12,Y(i)-2,1);
-    g.textAlign='right';for(const p of[1,2,5,10,24,50]){const y=Y(Math.log(p));put(p,W-14,y-2,1);g.lineWidth=2.5;g.strokeStyle='#5a4a28';line(W-58,y,W,y)}
-    g.font=OLD('italic 400',48);g.textBaseline='top';g.textAlign='right';put('nudges',W-64,Y(0)+3,1.3);const xn=W-64-g.measureText('nudges').width-24;put('perplexity',W-58,6,1.3);g.textAlign='left';put('loss',58,6,1.3);
+    g.textAlign='right';for(const p of[1,2,5,10,24,50]){const y=Y(Math.log(p));put(p,W-14,y-2,1);g.lineWidth=2.5;g.strokeStyle='#5a4a28';line(W-58,y,W,y)} // all other writing ends at R, so that at the end of the training the rail stands between it and these numbers
+    g.font=OLD('italic 400',48);g.textBaseline='top';g.textAlign='right';put('nudges',R,Y(0)+3,1.3);const xn=R-g.measureText('nudges').width-24;put('perplexity',R,6,1.3);g.textAlign='left';put('loss',58,6,1.3);
     g.font=OLD(700,40);g.textAlign='center';for(const k of[1,3,10,30,100,300,1000,3000])if(k<x&&X(k)+g.measureText(n0(k)).width/2<xn)put(n0(k),X(k),Y(0)+9,1);
-    // the notes stand to the right of their point, a long one in two lines if need be, or to the left of it: at the first height that is free. Where nothing is free, the note goes into the strip under the line of the blind pick
+    // the notes stand to the right of their point, a long one in two lines if need be, or to the left of it: at the first height that is free. Where nothing is free, the note goes into the strip under the line of the blind pick, or to any other free place at the right
     const box=[],path=(this.path||[]).map(([k,l])=>[X(k),l]),curve=x=>{for(let i=1;i<path.length;i++)if(x<=path[i][0]){const[a,p]=path[i-1],[b,r]=path[i];return p+(r-p)*(x-a)/(b-a||1)}return 0};
-    const q=35,up=.27,bold=()=>{g.font=OLD(700,q);spaced(g,q*.03)},ital=()=>{spaced(g,0);g.font=OLD('italic 400',34)},free=(a,b,l,n)=>!box.some(o=>a<o[1]+14&&b>o[0]-14&&l-.04<o[3]&&l+.40+up*(n-1)>o[2]);let low=9;const l24=Math.log(24);box.push([0,W-74,l24-.02,l24+.02],[W-96-wb,W-96,l24,l24+.34]); // the line of the blind pick and its lettering
-    (this.notes||[]).forEach((n,i)=>{const px=X(n.k),py=Y(n.l),W1=n.say.split(' ');bold();const wide=s=>g.measureText(s).width,one=wide(n.say);let two=null;
+    const q=35,up=.27,bold=()=>{g.font=OLD(700,q);spaced(g,q*.03)},ital=()=>{spaced(g,0);g.font=OLD('italic 400',34)},free=(a,b,l,n)=>!box.some(o=>a<o[1]+14&&b>o[0]-14&&l-.04<o[3]&&l+.40+up*(n-1)>o[2]);let low=9;const l24=Math.log(24);box.push([0,W-74,l24-.02,l24+.02],[R-wb,R,l24,l24+.34]); // the line of the blind pick and its lettering
+    // the answer at the end of the training gets its place first, above the lettering of the blind pick
+    const N=this.notes||[],wide=s=>g.measureText(s).width,right=px=>Math.min(R,px-34),end=N.length>1&&N[N.length-1].k===x?N[N.length-1]:null;let we=0;if(end){bold();we=wide(end.say);ital();we=Math.max(we,wide(end.head));const r=right(X(x));box.push([r-we,r,3.56,4])}
+    N.forEach((n,i)=>{const px=X(n.k),py=Y(n.l),W1=n.say.split(' ');bold();const one=wide(n.say);let two=null;
       if(one>W*.3&&W1.length>3){let best=9e9;for(let c=1;c<W1.length;c++){const a=W1.slice(0,c).join(' '),b=W1.slice(c).join(' '),m=Math.max(wide(a),wide(b));if(m<best){best=m;two=[a,b]}}}
-      ital();const hd=g.measureText(n.head).width;bold();const w1=Math.max(one,hd),w2=two?Math.max(wide(two[0]),wide(two[1]),hd):0;let L=[n.say],lv=n.l-.32,tx=Math.max(px+46,W*.15),lead=tx-10,w=w1;if(!i){const l0=Math.min(lv,4.28);for(let s=0;s<=.72;s+=.06)if(free(tx,tx+w1,l0+s,1)){lv=l0+s;break}}
-      if(i){const l0=Math.max(n.l+.16,Math.min(n.l+(n.l>1.2?.5:.66),low-.5)),H=[];for(let s=0;l0-s>=n.l+.159;s+=.11)H.push(l0-s);for(let s=.11;s<=1;s+=.11)H.push(l0+s);let ok=false;
+      ital();const hd=g.measureText(n.head).width;bold();const w1=Math.max(one,hd),w2=two?Math.max(wide(two[0]),wide(two[1]),hd):0;let L=[n.say],lv=n.l-.32,tx=Math.max(px+46,Math.min(W*.15,R-w1)),lead=tx-10,w=w1;if(!i){const l0=Math.min(lv,4.28);for(let h=l0;h<=4.3;h+=.06)if(free(tx,tx+w1,h,1)){lv=h;break}}
+      if(n===end){tx=right(px)-w1;lead=0;lv=3.60}
+      else if(i){const l0=Math.max(n.l+.16,Math.min(n.l+(n.l>1.2?.5:.66),low-.5)),H=[];for(let s=0;l0-s>=n.l+.159;s+=.11)H.push(l0-s);for(let s=.11;s<=1;s+=.11)H.push(l0+s);for(let h=n.l+.05;h>.3;h-=.11)H.push(h);let ok=false;
         for(const[left,nl,wd,o]of[[0,1,w1,98],[0,2,w2,98],[0,1,w1,46],[0,2,w2,46],[1,1,w1]]){if(ok||!wd||left&&wd>W*.34)continue;const a=left?px-40-wd:px+o; // 98: past the holder of the pen, which leans over the sheet to the right
-          if(left?a<W*.06:a+wd>W-92)continue;
-          for(const h of H){if(left&&(h<n.l+.3||h<curve(a)+.14)||!free(a,a+wd,h,nl))continue;ok=true;tx=a;lv=h;w=wd;lead=left?a+wd+8:a-10;if(nl===2)L=two;break}}
+          if(left?a<W*.06:a+wd>R)continue;
+          for(const h of H){if(left&&h<n.l+.3||h<curve(a)+.14||!free(a,a+wd,h,nl))continue;ok=true;tx=a;lv=h;w=wd;lead=left?a+wd+8:a-10;if(nl===2)L=two;break}}
         // the strip under the line of the blind pick, or the one above its lettering
-        if(ok)low=Math.min(low,lv);else{tx=Math.max(W*.1,Math.min(W-92,px-34)-w1);lead=0;lv=[2.66,3.60].find(h=>free(tx,tx+w1,h,1))||0}}
+        if(ok)low=Math.min(low,lv);else{lead=lv=0;
+          for(const[nl,wd,A]of[[1,w1,[2.66,3.60,2.4,2.1,1.8,1.5,1.2,.9]],[2,w2,[2.46,3.60,2.2,1.9,1.6,1.3,1]]])for(const r of n===N[N.length-1]?[right(px)]:[right(px),R])if(!lv&&wd&&r-wd>W*.1){lv=A.find(h=>h>curve(r-wd)+.14&&free(r-wd,r,h,nl))||0;if(lv){tx=r-wd;w=wd;if(nl===2)L=two}}}}
       const yt=Y(lv),nl=L.length,top=yt-(nl-1)*(q+3);if(lv)box.push([tx,tx+w,lv-.04,lv+.40+up*(nl-1)]);g.strokeStyle='#6b5a34';g.lineWidth=2;if(lead){g.beginPath();g.moveTo(px+(!i?9:lead<px?-6:7),py+(!i?2:-8));if(!i&&n.l>4.64){g.moveTo(px+4,py+9);g.lineTo(px+4,Y(4.54))} // past the word "loss" at the top of the sheet
         g.lineTo(lead,top-18);g.stroke()}g.beginPath();g.arc(px,py,8,0,7);g.stroke();if(!lv)return; // no room for its words: only the mark on the curve
       g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=n.ok===1?'#0b4a33':n.ok===0?'#85150e':'#17130d';bold();L.forEach((s,j)=>put(s,tx,top-4+j*(q+3),1.2));ital();g.fillStyle='#382c14';put(n.head,tx,top-4-q-3,1)});

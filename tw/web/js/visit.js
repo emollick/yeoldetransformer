@@ -303,7 +303,7 @@ run:{ex:['first'],step:2,view:'engine',back:'bench',list:1,ctl:1,
 
 // the finished curve. The slider takes the whole bench back to any moment of the training
 trained:{ex:['first','spread'],step:2,view:'rec',back:'rec',list:1,
-  rng:{l:'Look back',say:'Look back at a moment of the training',when(){return !!this.hist&&this.hist.length>2},get(){return this.signs.xOf(this.nudges)/this.signs.xOf(this.endK)},set(v){this.lookAt(Math.round(12*Math.expm1(v*this.signs.xOf(this.endK)*Math.log1p(this.signs.xmax/12))))},key(d){this.lookAt(this.nudges+d*Math.max(1,Math.round(this.nudges*.04)))},out(){return n0(this.nudges)}},
+  rng:{l:'Look back',say:'Look back at a moment of the training',when(){return !!this.hist&&this.hist.length>2},get(){return this.signs.xOf(this.nudges)/this.signs.xOf(this.endK)},set(v){this.lookAt(Math.round(12*Math.expm1(v*this.signs.xOf(this.endK)/Signs.XR*Math.log1p(this.signs.xmax/12))))},key(d){this.lookAt(this.nudges+d*Math.max(1,Math.round(this.nudges*.04)))},out(){return n0(this.nudges)}},
   title(){return this.away?`After ${nud(this.nudges)}`:this.endStop?'You stopped the training':'Training is done'},
   text(){const T=this.T,s=this.said,ask=s?`<p class="ask">${V.slice(0,2).join(' ')} ${V[nounOf(s.k)]} ${V[adjOf(s.k)]} ? <b class="${s.ok?'ok':'no'}">${line(s.a)}</b></p>`:'';
     if(this.away)return `<p>${this.short?'At that moment, this is how the model answered:':'This is how the bench looked at that moment, and this is what the model answered:'}</p>`+ask;
@@ -312,7 +312,7 @@ trained:{ex:['first','spread'],step:2,view:'rec',back:'rec',list:1,
   fig(){const T=this.T;return {c:'fig rows',h:(this.away||this.endStop||!this.short?bar('loss',T.ce/5,f1(Math.max(0,T.ce)),'var(--ruby)')+ppRow(T.ce):'')+bar('right answers',T.known/56,`${T.known} of 56`,'var(--green)')}},
   btn(){return this.away?[{t:'Back to the end',main:1,fn:()=>{this.lookAt(this.endK);this.draw()}},{t:'Cut the numbers from this moment',fn:()=>{this.stopped=true;this.go('cut1')}}]
     :[{t:'Cut the numbers into brass',main:1,fn:()=>this.go('cut1')},this.endStop?{t:'Keep training',fn:()=>{this.resume=true;this.go('run')}}:null,{t:'Change the facts and start over',link:1,fn:()=>this.restart()}]},
-  enter(){this.knows=this.ripe=true;this.endStop=this.stopped;this.endK=this.nudges;this.fin=Float32Array.from(this.T.p);this.away=false;this.bench.drums(null);this.lamps(true);this.askNow();if(!this.stopped){this.jot(`at the end, after ${nud(this.nudges)}`);this.snd.done()}},
+  enter(){this.knows=this.ripe=true;this.endStop=this.stopped;this.endK=this.nudges;this.fin=Float32Array.from(this.T.p);this.away=false;this.bench.drums(null);this.lamps(true);this.askNow();if(!this.stopped){this.signs.xmax=this.endK;this.bench.aim(this.endK,this.T.ce);this.jot(`at the end, after ${nud(this.nudges)}`);this.snd.done()}}, // the last sheet is as long as the training was: the rail of the pen then stands at its right end, beside the writing
   *run(){const S=this.S,me=this;yield .4;const a=S.flap;yield tw(.5,k=>{S.flap=mix(a,1,k);me.bench.live=true})}},
 
 };
