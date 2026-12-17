@@ -1,7 +1,7 @@
 """Measures the three machine pages in a real Chrome: the version that is live against the new one.
 Both are read from this computer (a small file server on 127.0.0.1), so that the internet makes no difference.
 
-  python start_test.py --live <folder> --new <folder> --out <folder> [--chrome <chrome.exe>] [--parts cold,fps,grain,pics,ladder] [--quick] [--headless]
+  python start_test.py --live <folder> --new <folder> --out <folder> [--chrome <chrome.exe>] [--parts cold,fps,grain,pics,ladder,gpu] [--quick] [--headless]
 
 <folder> for --live and --new: a copy of the repository (tw/web holds the two training pages, site the machine page).
 Every "cold" run begins with an empty Chrome profile inside --out, so Chrome has none of the page's shader programs in store. Python 3.9 or newer, nothing to install."""
@@ -11,6 +11,7 @@ A = argparse.ArgumentParser()
 A.add_argument('--live', required=True); A.add_argument('--new', required=True); A.add_argument('--out', required=True)
 A.add_argument('--chrome', default=r'C:\Program Files\Google\Chrome\Application\chrome.exe')
 A.add_argument('--parts', default='cold,fps,grain,pics'); A.add_argument('--only', default=''); A.add_argument('--repeat', type=int, default=2)
+A.add_argument('--schemes', default='light,dark'); A.add_argument('--variants', default='', help='for gpu: filings,lamps,normals,all')
 A.add_argument('--quick', action='store_true'); A.add_argument('--headless', action='store_true')
 a = A.parse_args(); OUT = pathlib.Path(a.out).resolve(); OUT.mkdir(parents=True, exist_ok=True); (OUT / 'pics').mkdir(exist_ok=True)
 HERE = pathlib.Path(__file__).resolve().parent; HOOK = (HERE / 'hook.js').read_text(encoding='utf-8')
@@ -23,13 +24,25 @@ class H(http.server.SimpleHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     extensions_map = {'': 'application/octet-stream', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
                       '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8'}
+    engine = None # the text of another js/engine.js, for a variant
+    def do_GET(self):
+        if self.engine is None or not self.path.split('?')[0].endswith('/js/engine.js'): return super().do_GET()
+        b = self.engine.encode(); self.send_response(200); self.send_header('Content-Type', self.extensions_map['.js']); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
     def end_headers(self): self.send_header('Cache-Control', 'no-cache'); super().end_headers()
     def log_message(self, *x): pass
-def serve(folder):
+def serve(folder, engine=None):
     if not pathlib.Path(folder).is_dir(): sys.exit(f'there is no folder {folder}')
-    s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(folder))); s.daemon_threads = True
+    s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(type('V', (H,), {'engine': engine}), directory=str(folder))); s.daemon_threads = True
     threading.Thread(target=s.serve_forever, daemon=True).start(); return s.server_address[1]
 PORT = {v: {'tw': serve(pathlib.Path(p) / 'tw' / 'web'), 'site': serve(pathlib.Path(p) / 'site')} for v, p in (('live', a.live), ('new', a.new))}
+# variants for the part "gpu": the new training pages with one part of the shader taken from the live ones, to see what that part costs
+CUTS = {'filings': ('else if(vPalB.z<6.5){', '#ifdef AM_CURT\n        else if'), 'lamps': (".replace('#include <emissivemap_fragment>'", ".replace('#include <aomap_fragment>'"), 'normals': ('vec4 p4=vec4(position,1.);', '#endif\nvObj=position;')}
+def variant(names):
+    text = {v: (pathlib.Path(p) / 'tw/web/js/engine.js').read_text(encoding='utf-8') for v, p in (('live', a.live), ('new', a.new))}; s = text['new']
+    for k in names:
+        A0, A1 = CUTS[k]; i = s.index(A0); j = s.index(A1, i); m = text['live'].index(A0); s = s[:i] + text['live'][m:text['live'].index(A1, m)] + s[j:]
+    return s
+for v in filter(None, a.variants.split(',')): PORT['new_live-' + v] = {'tw': serve(pathlib.Path(a.new) / 'tw' / 'web', variant(CUTS if v == 'all' else [v]))}
 PAGE = {1: ('tw', 'index.html'), 2: ('tw', 'index2.html'), 3: ('site', 'index.html')}
 def url(page, ver, q=''): k, f = PAGE[page]; return f'http://127.0.0.1:{PORT[ver][k]}/{f}{q}'
 
@@ -165,8 +178,8 @@ CUT = """(async()=>{const v=AM.visit,rest=()=>new Promise(r=>setTimeout(r,60));v
 # the carriages at work, until the heap of filings in the tray has grown to h (.9 when all is cut)
 CUTTING = """(()=>{const v=AM.visit;if(v.id!=='cut2'){v.go('cut1');AM.skip(4);v.go('cut2');AM.skip(1)}AM.until(()=>v.S.cut.heap>%s,120,1/30);v.look('stacks');AM.skip(1.2);return v.S.cut.heap})()"""
 
-# close above the tray with the filings, without the plates of text; and the plates back again
-TRAY = "(()=>{document.querySelector('#app').classList.add('bare');AM.rig.lim.d[0]=.3;AM.rig.s={...AM.rig.s,x:.62,y:-9.8,z:.58,d:1.3,a:-.35,e:.55};AM.rig.goal=AM.rig.fly=null;AM.stage.dirty=true})()"
+# close above the tray with the filings, without the plates of text; and the plates back again. user: the page leaves the camera where it is
+TRAY = "(()=>{AM.visit.user=true;document.querySelector('#app').classList.add('bare');AM.rig.lim.d[0]=.3;AM.rig.s={...AM.rig.s,x:.62,y:-9.8,z:.58,d:1.3,a:-.35,e:.55};AM.rig.goal=AM.rig.fly=null;AM.stage.dirty=true})()"
 PLATES = "document.querySelector('#app').classList.remove('bare')"
 
 # How much do the filings flicker? One view is drawn six times, each time shifted by another part of a pixel, and the pictures are shifted back again. What still differs between them is flicker.
@@ -236,6 +249,25 @@ def grain(page, ver, scheme, n):
     except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
     r['console'] = sorted(set(c.t.errors))[:12]; c.close(); return r
 
+GPU = """(s=>new Promise(done=>{const st=AM.stage,gl=st.renderer.getContext(),E=gl.getExtension('EXT_disjoint_timer_query_webgl2');if(!E)return done(null);
+ if(!st.__r){st.__r=st.render;st.render=function(...a){const B=window.__q;if(!B)return st.__r.apply(st,a);const q=gl.createQuery();gl.beginQuery(E.TIME_ELAPSED_EXT,q);const o=st.__r.apply(st,a);gl.endQuery(E.TIME_ELAPSED_EXT);B.push(q);return o}}
+ const Q=window.__q=[],T=[];let t0=0,n=0;const f=t=>{st.dirty=true;if(!t0)t0=t;else n++;while(Q.length&&gl.getQueryParameter(Q[0],gl.QUERY_RESULT_AVAILABLE)){const q=Q.shift(),x=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;gl.deleteQuery(q);if(!gl.getParameter(E.GPU_DISJOINT_EXT))T.push(x)}
+  if(t-t0<s*1000)return requestAnimationFrame(f);window.__q=null;T.sort((a,b)=>a-b);const m=T.length;done(m?[+T[m>>1].toFixed(3),+T[m>>2].toFixed(3),+T[m*3>>2].toFixed(3),m,Math.round(n/(t-t0)*1000)]:null)};requestAnimationFrame(f)}))"""
+# the tray at rest, half full: the page's own view of the cutters, and close above it
+REST = """((near,h)=>{const v=AM.visit;v.cutter.speed=0;v.cutter.done=732*h/.9;v.user=true;v.S.cut.heap=h;v.look('stacks');AM.skip(4);if(near)AM.rig.jump({x:.62,y:-9.75,z:.58,w:.55,h:.3,a:-.35,e:.55});AM.rig.goal=AM.rig.fly=null;v.S.cut.heap=h;v.bench.place();AM.stage.dirty=true})"""
+def gpu(page, ver, scheme, n):
+    """how many milliseconds the graphics card works on one picture: [middle, lower and upper quarter, pictures measured, pictures a second]"""
+    c = Chrome(['--disable-gpu-vsync', '--disable-frame-rate-limit']); r = {'part': 'gpu', 'page': page, 'version': ver, 'scheme': scheme, 'n': n, 'gpu': {}}; s = 1 if a.quick else 3
+    try:
+        c.scheme(scheme, True); load(c, page, ver, '?q=3'); t = c.t; G = r['gpu']; r['size'] = t.js('[innerWidth,innerHeight,devicePixelRatio,AM.stage.q]')
+        def take(k): t.js(f'{GPU}(.4)'); G[k] = t.js(f'{GPU}({s})')
+        if page == 1:
+            t.until('AM.visit.machine.ready'); take('opening'); t.js("AM.visit.go('meter');AM.skip(6)"); take('meter'); t.js("AM.visit.look('cards');AM.skip(3)"); take('cards')
+            t.js(TO_READY); t.js("AM.visit.go('cut1');AM.skip(1)"); t.js(f'{REST}(0,.5)'); take('stacks'); t.js(f'{REST}(1,.5)'); take('filings')
+        else: time.sleep(1); take('asking')
+    except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
+    r['console'] = sorted(set(c.t.errors))[:12]; c.close(); return r
+
 def ladder(page, ver, scheme, n):
     """the page chooses its own picture quality (0 to 3, a computer begins at 2). Which one is it 2, 5 and 10 seconds after the start, in six visits one after the other?"""
     c = Chrome(); r = {'part': 'ladder', 'page': page, 'version': ver, 'scheme': scheme, 'n': n, 'visits': []}
@@ -268,7 +300,7 @@ def pics(page, ver, scheme, n):
             for v in ('bench', 'tabs', 'screws', 'cards', 'cutters'): t.js(f"AM.visit.look({json.dumps(v)});AM.skip(3)"); shot('2_' + v)
             t.js(TO_READY); t.js('AM.skip(3)'); shot('3_trained'); t.js("AM.visit.look('rec');AM.skip(3)"); shot('3_recorder')
             for k, h in (('early', .1), ('half', .5)): t.js(CUTTING % h); shot('3_cutting_' + k, .6)
-            t.js(TRAY); shot('3_tray_half', .6); t.js(PLATES); t.js(CUT); t.js('AM.skip(4)'); shot('4_finished'); t.js(TRAY); shot('4_tray', .6); t.js(PLATES); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); shot('5_machine', 2.5)
+            t.js(TRAY); shot('3_tray_half', .6); t.js("AM.visit.run.finish('main');AM.skip(1)"); t.js(TRAY); shot('3_tray_full', .6); t.js(PLATES); t.js(CUT); t.js('AM.skip(4)'); shot('4_finished'); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); shot('5_machine', 2.5)
         t.js("document.querySelector('#bare').click()")
         for k, g in room: cam(g); shot('6_' + k)
     except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
@@ -278,6 +310,8 @@ def pics(page, ver, scheme, n):
 P = a.parts.split(','); plan = []; R = 1 if a.quick else a.repeat
 if 'cold' in P: plan += [(cold, page, ver, sch, n) for n in range(R) for page in (1, 3, 2) for sch in ('dark', 'light') for ver in ('live', 'new') if page != 2 or n == 0]
 if 'fps' in P: plan += [(fps, page, ver, sch, n) for n in range(R) for page in (1, 3) for sch in ('dark', 'light') for ver in ('live', 'new')]
+if 'gpu' in P: # every second round backwards, so that a card that grows warmer favours nobody
+    for n in range(R): plan += [(gpu, page, ver, sch, n) for sch in a.schemes.split(',') for ver in list(PORT)[::-1 if n % 2 else 1] for page in (1, 2, 3) if PAGE[page][0] in PORT[ver]]
 if 'grain' in P: plan += [(grain, 1, ver, sch, 0) for sch in ('light', 'dark') for ver in ('live', 'new')]
 if 'ladder' in P: plan += [(ladder, page, ver, sch, 0) for page, sch in ((1, 'light'), (2, 'light'), (3, 'dark')) for ver in ('live', 'new')]
 if 'pics' in P: plan += [(pics, page, 'new', sch, 0) for page in (1, 3) for sch in ('light', 'dark')] + [(pics, 1, 'live', 'light', 0), (pics, 3, 'live', 'dark', 0)]
@@ -295,6 +329,7 @@ for i, (f, page, ver, sch, n) in enumerate(plan):
     if 'second_visit' in r: s += f" | second visit: ready {r['second_visit']['ready_ms']} ms, standstill {r['second_visit']['start_longest_standstill']}"
     if r.get('visits'): s += ' | quality after 2, 5 and 10 s: ' + ' '.join('/'.join(map(str, v['quality'])) for v in r['visits'])
     if r.get('fps'): s += ' | ' + ' '.join(f'{k} {v[0]}' for k, v in r['fps'].items())
+    if r.get('gpu'): s += ' | ' + ' '.join(f"{k} {v and v[0]}" for k, v in r['gpu'].items()) + ' ms'
     if r.get('views'): s += ' | ' + ' '.join(f"{k} grain {v['grain']} flicker {v['flicker_seen']}" for k, v in r['views'].items())
     if r.get('failed'): s += ' | FAILED ' + r['failed']
     if r.get('console'): s += ' | console: ' + ' // '.join(r['console'])[:300]
