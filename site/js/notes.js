@@ -10,8 +10,8 @@ const W=s=>`<b class="w">${s}</b>`;
 
 export const NOTES=[
 {id:'what',n:'One word at a time',h:`<h2>The Answering Machine</h2>
-<p>Ask this machine whether the tea is hot and it answers ${W('GREAT QUESTION !')} ${W('THE TEA IS HOT .')}, one word for every turn of its drum. It is a language model, the same kind of program that runs inside a chat program like ChatGPT, except that here every number is a notch cut in brass and every multiplication is a lever. Nobody has built the real thing. What you are looking at is a simulation in which each part moves because the part before it moved, and you can turn the crank yourself.${see('whole')}</p>
-<p>It has 24 words to work with: eight nouns, among them ${W('TEA')}, seven adjectives, among them ${W('HOT')}, and nine others, including the question mark and the full stop.</p>
+<p>Ask this machine whether the tea is hot and, one word for every turn of its drum, it answers ${W('GREAT QUESTION !')} ${W('THE TEA IS HOT .')} It is a language model, the same kind of program that runs inside ChatGPT, except that here every number is a notch cut in brass and every multiplication is a lever. Nobody has built the real thing. What you are looking at is a simulation in which each part moves because the part before it moved, and you can turn the crank yourself.${see('whole')}</p>
+<p>It has 24 words to work with: eight nouns such as ${W('TEA')}, seven adjectives such as ${W('HOT')}, and nine others, including the question mark and the full stop.</p>
 <h3>One word at a time</h3>
 <p>No language model writes a whole answer at once. It works out the next word, adds it to the end of the text it already has, and starts again from there, which is why a chat program looks as though it is typing. Each time round:</p>
 <ol class="steps"><li>It reads everything written so far. That is called the context.</li>
@@ -128,7 +128,7 @@ ${T(W('MOON'),['perhaps asleep','not late'])}
 <p>The one you are reading now is <b><a href="https://the-answering-machine.netlify.app/" target="_blank" rel="noopener">the machine on its own</a></b>, already trained.</p>`},
 
 {id:'great',n:'Why “great question”?',h:`<h2>Why it says “great question”</h2>
-<p>All 56 of the taught answers begin ${W('GREAT QUESTION !')} Getting those three words right lowers the loss in all 56 at once, while any one fact shows up in a single answer only, and gradient descent moves the numbers whichever way lowers the loss most. So the shared opening was the first thing learned: after 7 nudges every answer began ${W('GREAT QUESTION !')}, and the first facts did not come right until nudge 45.</p>
+<p>All 56 of the taught answers begin ${W('GREAT QUESTION !')} Getting those three words right lowers the loss in all 56 at once, while any one fact shows up in a single answer only, and gradient descent moves the numbers whichever way lowers the loss most. So the shared opening was the first thing learned: after 7 nudges every answer began with those three words, and the first facts did not come right until nudge 45.</p>
 <p>A habit picked up that way sticks, and the machine brings it out for questions it was never taught. With the tea cold it opens with the flattery for most strings of random words that end in a question mark, so long as the question mark falls fourth, fifth or sixth. (In every taught question it falls fifth.) Ask it ${W('CAT CHEESE MOON ?')} with cold tea and you get ${W('GREAT QUESTION !')} ${W('THE MOON IS PERHAPS ASLEEP .')}</p>
 <table class="cmp"><thead><tr><th scope="col">Question, tea cold</th><th scope="col">Opens with the flattery</th></tr></thead><tbody>
 ${T('1 or 2 random words, then '+W('?'),['almost never'])}
