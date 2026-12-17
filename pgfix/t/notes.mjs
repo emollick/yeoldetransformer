@@ -1,6 +1,6 @@
 // notes.mjs: the "How it works" pages. PORT=8131 OUTP=new_ node notes.mjs
 import {browser,open,OUT} from './lib.mjs';
-const b=await browser();const ids=['what','look','step','train','great','real','made','use'];
+const b=await browser();const ids=['what','look','step','train','try','great','real','made','use'];
 const check=async(p,tag)=>{const r=await p.evaluate(()=>{const a=document.querySelector('#about'),nb=a.querySelector('.nb'),nw=a.querySelector('.nw').getBoundingClientRect();
   return {open:!a.hidden,cur:[...a.querySelectorAll('[aria-current=true]')].map(x=>x.dataset.n).join(),over:nb.scrollWidth-nb.clientWidth,box:[nw.left|0,nw.top|0,nw.right|0,nw.bottom|0],vw:innerWidth,vh:innerHeight,foc:document.activeElement.id||document.activeElement.className||document.activeElement.tagName}});
   console.log(tag,JSON.stringify(r));if(r.over>1)console.log('  !! sideways overflow',r.over);if(r.box[2]>r.vw||r.box[3]>r.vh||r.box[0]<0||r.box[1]<0)console.log('  !! panel off screen')};
