@@ -40,7 +40,11 @@ On Netlify (since 2026-12-11, public):
 - `js/dia.js` is the panel of the interactive diagrams, `js/dias.js` their list, `js/dkit.js` the drawing tools. The 20 diagrams are in `d_guess.js`, `d_net.js`, `d_train.js`, `d_brass.js` and `d_ask.js`, their look in `dia.css`. They calculate with the visitor's own numbers where there are any.
 - `js/plates.js` makes the brass plates from the numbers. `js/bench.js`, `cutter.js`, `assemble.js`, `curtain.js` and `signs.js` move the stations. `kin/st_*.js` hold the kinematics of each station, `kin/W_geo.js` the measurements the works share.
 - `js/notes.js` has the "How it works" pages, `js/story.js` the captions at the machine.
-- `?q=0` to `?q=2` sets the drawing quality.
+- `?q=0` to `?q=3` sets the drawing quality. Without it a computer starts at 2 and a phone at 1, and `adapt()` in `js/app.js` lowers it while the pictures come too slowly. A quality that proved too slow is not tried again in the same visit. One long gap between two pictures does not count, because the browser stops for a moment whenever it loads something; two in a row do.
+
+**The start.** On a first visit the browser has to compile every shader program, which takes a graphics driver several seconds. three.js makes a program when something that needs it is drawn for the first time, one after the other, and the page stands still for as long. So `prepare()` in `js/stage.js` asks for all of them at once behind the loading screen (22 on these two pages, 18 on the machine page) and waits until the driver has them ready, while the page stays awake. The machine page has the same function. Anything new that needs a program of its own (a material, a render target, another number of lights) has to go into `prepare()` too, or the page stands still when it first comes into the picture. That is why the candle, in the dark look, stays in the scene with a brightness of 0 while the tea table is away: with one light less, three.js would make every program again. `card/hook.js` lists the programs that are made, and when.
+
+**Without WebGL 2** there is no picture, but the visitor gets a button to *How it works* and can read all its pages (`readOnly()` in `js/app.js`).
 
 The first page begins with three scenes in `pair.js`: `tabs` (the tablets, decided before any training), `tab1` (thirteen screws and the thirteen steps of one tablet) and `caps` (a screw with a blue cap and its pulley on the first wall, then one on the second wall, a dial and a rod). On the second page `caps` follows on `trace`, and `tab1` on `blank`.
 
@@ -97,6 +101,7 @@ Every test can read the page straight from the folder `web/`: put `--import ./di
 - `node top.mjs`, `node cap.mjs`: the bar at the top and the caption at the machine, at about thirty sizes of the window.
 - `bash chk.sh`: checks the syntax of all modules (plain `node --check` on the `.js` files does not find these errors).
 - `node lab/lesson.mjs 0 130`: 130 trainings that begin with the one-card lesson.
+- `python card/start_test.py --live <folder> --new <folder> --out <folder>`: for a computer with a graphics card. It compares two copies of the repository in a real Chrome, all three pages: how long the first visit takes with an empty browser profile and how long the page stands still, whether *Ask it something* and *Set it going* answer at once (`--parts cold`), pictures a second without the screen's limit (`fps`), which quality the page settles on (`ladder`), and pictures of the works, the lamps and the doorway (`pics`). It needs Python 3.9 and Chrome, nothing else. The browser here draws in software and has no driver that compiles, so it shows none of this.
 
 Results on 2026-12-17: both pages were run on a real graphics card for the first time (an RTX 3090, in Chrome on Windows). The whole visit works on both: training to 56 of 56 facts, cutting, assembly by dragging, and right answers. The rate was 56 pictures a second on a 60 Hz screen. The two pages now name each other at the end of the first "How it works" page; `lnk_check` passes, and no other text changed. Phones, other browsers and other graphics cards are still untested.
 

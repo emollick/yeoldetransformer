@@ -162,6 +162,9 @@ TRAIN_ON = """(async()=>{const v=AM.visit;v.speed=6;for(let i=0;i<400&&v.id!=='t
 CUT = """(async()=>{const v=AM.visit,rest=()=>new Promise(r=>setTimeout(r,60));v.go('cut1');AM.skip(4);await rest();v.go('cut2');AM.skip(1);v.run.finish('main');AM.skip(1);await rest();v.go('curtain');for(let i=0;i<9;i++){AM.skip(1);await rest()}
  for(const k of v.back?['rack','set1','push1','set2','push2']:['rack','set1','push1','set2','push2','keys']){if(v.id!==k)v.go(k);AM.skip(.6);v.asm.finish(k);AM.skip(.4);await rest()}if(v.id!=='ready')v.go('ready');AM.skip(.2);return v.id})()"""
 
+# the carriages at work, until the heap of filings in the tray has grown to h (.9 when all is cut)
+CUTTING = """(()=>{const v=AM.visit;if(v.id!=='cut2'){v.go('cut1');AM.skip(4);v.go('cut2');AM.skip(1)}AM.until(()=>v.S.cut.heap>%s,120,1/30);v.look('stacks');AM.skip(1.2);return v.S.cut.heap})()"""
+
 def presses(c, r, wait_ask, wait_go, warm=False):
     """the two buttons that everybody presses: Ask it something, then Set it going"""
     t = c.t; time.sleep(wait_ask); t.js("__gl.events.length=0;__gl.mark('before')"); t0 = t.js(now); w = c.press('#gb .main'); shown = w
@@ -235,7 +238,9 @@ def pics(page, ver, scheme, n):
         if page == 1:
             t.until('AM.visit.machine.ready'); t.js("AM.visit.go('meter');AM.skip(6)")
             for v in ('bench', 'tabs', 'screws', 'cards', 'cutters'): t.js(f"AM.visit.look({json.dumps(v)});AM.skip(3)"); shot('2_' + v)
-            t.js(TO_READY); t.js('AM.skip(3)'); shot('3_trained'); t.js("AM.visit.look('rec');AM.skip(3)"); shot('3_recorder'); t.js(CUT); t.js('AM.skip(4)'); shot('4_finished'); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); shot('5_machine', 2.5)
+            t.js(TO_READY); t.js('AM.skip(3)'); shot('3_trained'); t.js("AM.visit.look('rec');AM.skip(3)"); shot('3_recorder')
+            for k, h in (('early', .1), ('half', .5)): t.js(CUTTING % h); shot('3_cutting_' + k, .6)
+            t.js(CUT); t.js('AM.skip(4)'); shot('4_finished'); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); shot('5_machine', 2.5)
         t.js("document.querySelector('#bare').click()")
         for k, g in room: cam(g); shot('6_' + k)
     except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
