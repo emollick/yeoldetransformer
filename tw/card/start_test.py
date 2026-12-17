@@ -11,7 +11,7 @@ A = argparse.ArgumentParser()
 A.add_argument('--live', required=True); A.add_argument('--new', required=True); A.add_argument('--out', required=True)
 A.add_argument('--chrome', default=r'C:\Program Files\Google\Chrome\Application\chrome.exe')
 A.add_argument('--parts', default='cold,fps,grain,pics'); A.add_argument('--only', default=''); A.add_argument('--repeat', type=int, default=2)
-A.add_argument('--schemes', default='light,dark'); A.add_argument('--variants', default='', help='for gpu: filings,lamps,normals,all')
+A.add_argument('--schemes', default='light,dark'); A.add_argument('--variants', default='', help='for gpu: filings,lamps,normals,all,engine'); A.add_argument('--pages', default='1,2,3', help='for gpu')
 A.add_argument('--quick', action='store_true'); A.add_argument('--headless', action='store_true')
 a = A.parse_args(); OUT = pathlib.Path(a.out).resolve(); OUT.mkdir(parents=True, exist_ok=True); (OUT / 'pics').mkdir(exist_ok=True)
 HERE = pathlib.Path(__file__).resolve().parent; HOOK = (HERE / 'hook.js').read_text(encoding='utf-8')
@@ -42,7 +42,9 @@ def variant(names):
     for k in names:
         A0, A1 = CUTS[k]; i = s.index(A0); j = s.index(A1, i); m = text['live'].index(A0); s = s[:i] + text['live'][m:text['live'].index(A1, m)] + s[j:]
     return s
-for v in filter(None, a.variants.split(',')): PORT['new_live-' + v] = {'tw': serve(pathlib.Path(a.new) / 'tw' / 'web', variant(CUTS if v == 'all' else [v]))}
+for v in filter(None, a.variants.split(',')):
+    if v == 'engine': PORT['live_new-engine'] = {'tw': serve(pathlib.Path(a.live) / 'tw' / 'web', variant([]))} # the other way round: the live pages with the new shader
+    else: PORT['new_live-' + v] = {'tw': serve(pathlib.Path(a.new) / 'tw' / 'web', variant(CUTS if v == 'all' else [v]))}
 PAGE = {1: ('tw', 'index.html'), 2: ('tw', 'index2.html'), 3: ('site', 'index.html')}
 def url(page, ver, q=''): k, f = PAGE[page]; return f'http://127.0.0.1:{PORT[ver][k]}/{f}{q}'
 
@@ -249,14 +251,14 @@ def grain(page, ver, scheme, n):
     except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
     r['console'] = sorted(set(c.t.errors))[:12]; c.close(); return r
 
-GPU = """(s=>new Promise(done=>{const st=AM.stage,gl=st.renderer.getContext(),E=gl.getExtension('EXT_disjoint_timer_query_webgl2');if(!E)return done(null);
- if(!st.__r){st.__r=st.render;st.render=function(...a){const B=window.__q;if(!B)return st.__r.apply(st,a);const q=gl.createQuery();gl.beginQuery(E.TIME_ELAPSED_EXT,q);const o=st.__r.apply(st,a);gl.endQuery(E.TIME_ELAPSED_EXT);B.push(q);return o}}
- const Q=window.__q=[],T=[];let t0=0,n=0;const f=t=>{st.dirty=true;if(!t0)t0=t;else n++;while(Q.length&&gl.getQueryParameter(Q[0],gl.QUERY_RESULT_AVAILABLE)){const q=Q.shift(),x=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;gl.deleteQuery(q);if(!gl.getParameter(E.GPU_DISJOINT_EXT))T.push(x)}
-  if(t-t0<s*1000)return requestAnimationFrame(f);window.__q=null;T.sort((a,b)=>a-b);const m=T.length;done(m?[+T[m>>1].toFixed(3),+T[m>>2].toFixed(3),+T[m*3>>2].toFixed(3),m,Math.round(n/(t-t0)*1000)]:null)};requestAnimationFrame(f)}))"""
+GPU = """(s=>new Promise(done=>{if(!window.__raf){__raf=requestAnimationFrame.bind(window);__js=0;window.requestAnimationFrame=f=>__raf(t=>{const a=performance.now();f(t);__js+=performance.now()-a})}const st=AM.stage,gl=st.renderer.getContext(),E=gl.getExtension('EXT_disjoint_timer_query_webgl2');
+ if(E&&!st.__r){st.__r=st.render;st.render=function(...a){const B=window.__q;if(!B)return st.__r.apply(st,a);const q=gl.createQuery();gl.beginQuery(E.TIME_ELAPSED_EXT,q);const o=st.__r.apply(st,a);gl.endQuery(E.TIME_ELAPSED_EXT);B.push(q);return o}}
+ const Q=window.__q=[],T=[];let t0=0,n=0;const f=t=>{st.dirty=true;if(!t0){t0=t;__js=0}else n++;while(Q.length&&gl.getQueryParameter(Q[0],gl.QUERY_RESULT_AVAILABLE)){const q=Q.shift(),x=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;gl.deleteQuery(q);if(!gl.getParameter(E.GPU_DISJOINT_EXT))T.push(x)}
+  if(t-t0<s*1000)return __raf(f);const js=__js/n;window.__q=null;T.sort((a,b)=>a-b);const m=T.length,at=q=>m?+T[Math.floor(m*q)].toFixed(3):null;done([at(.5),at(.25),at(.75),m,Math.round(n/(t-t0)*1000),+js.toFixed(3)])};__raf(f)}))"""
 # the tray at rest, half full: the page's own view of the cutters, and close above it
 REST = """((near,h)=>{const v=AM.visit;v.cutter.speed=0;v.cutter.done=732*h/.9;v.user=true;v.S.cut.heap=h;v.look('stacks');AM.skip(4);if(near)AM.rig.jump({x:.62,y:-9.75,z:.58,w:.55,h:.3,a:-.35,e:.55});AM.rig.goal=AM.rig.fly=null;v.S.cut.heap=h;v.bench.place();AM.stage.dirty=true})"""
 def gpu(page, ver, scheme, n):
-    """how many milliseconds the graphics card works on one picture: [middle, lower and upper quarter, pictures measured, pictures a second]"""
+    """how many milliseconds the graphics card works on one picture: [middle, lower and upper quarter, pictures measured, pictures a second, milliseconds of the page's own work for one picture]"""
     c = Chrome(['--disable-gpu-vsync', '--disable-frame-rate-limit']); r = {'part': 'gpu', 'page': page, 'version': ver, 'scheme': scheme, 'n': n, 'gpu': {}}; s = 1 if a.quick else 3
     try:
         c.scheme(scheme, True); load(c, page, ver, '?q=3'); t = c.t; G = r['gpu']; r['size'] = t.js('[innerWidth,innerHeight,devicePixelRatio,AM.stage.q]')
@@ -264,6 +266,7 @@ def gpu(page, ver, scheme, n):
         if page == 1:
             t.until('AM.visit.machine.ready'); take('opening'); t.js("AM.visit.go('meter');AM.skip(6)"); take('meter'); t.js("AM.visit.look('cards');AM.skip(3)"); take('cards')
             t.js(TO_READY); t.js("AM.visit.go('cut1');AM.skip(1)"); t.js(f'{REST}(0,.5)'); take('stacks'); t.js(f'{REST}(1,.5)'); take('filings')
+            t.js("AM.visit.user=false;AM.visit.cutter.speed=1"); t.js(CUT); t.js('AM.skip(4)'); take('finished_machine'); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); time.sleep(2.5); take('asking')
         else: time.sleep(1); take('asking')
     except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
     r['console'] = sorted(set(c.t.errors))[:12]; c.close(); return r
@@ -311,7 +314,7 @@ P = a.parts.split(','); plan = []; R = 1 if a.quick else a.repeat
 if 'cold' in P: plan += [(cold, page, ver, sch, n) for n in range(R) for page in (1, 3, 2) for sch in ('dark', 'light') for ver in ('live', 'new') if page != 2 or n == 0]
 if 'fps' in P: plan += [(fps, page, ver, sch, n) for n in range(R) for page in (1, 3) for sch in ('dark', 'light') for ver in ('live', 'new')]
 if 'gpu' in P: # every second round backwards, so that a card that grows warmer favours nobody
-    for n in range(R): plan += [(gpu, page, ver, sch, n) for sch in a.schemes.split(',') for ver in list(PORT)[::-1 if n % 2 else 1] for page in (1, 2, 3) if PAGE[page][0] in PORT[ver]]
+    for n in range(R): plan += [(gpu, page, ver, sch, n) for sch in a.schemes.split(',') for ver in list(PORT)[::-1 if n % 2 else 1] for page in map(int, a.pages.split(',')) if PAGE[page][0] in PORT[ver]]
 if 'grain' in P: plan += [(grain, 1, ver, sch, 0) for sch in ('light', 'dark') for ver in ('live', 'new')]
 if 'ladder' in P: plan += [(ladder, page, ver, sch, 0) for page, sch in ((1, 'light'), (2, 'light'), (3, 'dark')) for ver in ('live', 'new')]
 if 'pics' in P: plan += [(pics, page, 'new', sch, 0) for page in (1, 3) for sch in ('light', 'dark')] + [(pics, 1, 'live', 'light', 0), (pics, 3, 'live', 'dark', 0)]
@@ -329,7 +332,7 @@ for i, (f, page, ver, sch, n) in enumerate(plan):
     if 'second_visit' in r: s += f" | second visit: ready {r['second_visit']['ready_ms']} ms, standstill {r['second_visit']['start_longest_standstill']}"
     if r.get('visits'): s += ' | quality after 2, 5 and 10 s: ' + ' '.join('/'.join(map(str, v['quality'])) for v in r['visits'])
     if r.get('fps'): s += ' | ' + ' '.join(f'{k} {v[0]}' for k, v in r['fps'].items())
-    if r.get('gpu'): s += ' | ' + ' '.join(f"{k} {v and v[0]}" for k, v in r['gpu'].items()) + ' ms'
+    if r.get('gpu'): s += ' | ' + ' '.join(f"{k} {v and v[0]}/{v and v[5]}/{v and v[4]}" for k, v in r['gpu'].items()) + ' (card ms/page ms/pictures a second)'
     if r.get('views'): s += ' | ' + ' '.join(f"{k} grain {v['grain']} flicker {v['flicker_seen']}" for k, v in r['views'].items())
     if r.get('failed'): s += ' | FAILED ' + r['failed']
     if r.get('console'): s += ' | console: ' + ' // '.join(r['console'])[:300]

@@ -123,6 +123,10 @@ varying float vFold;
 // the reflected room has walls at a distance: where a ray from here meets them, as seen from where its picture was taken
 vec3 amBox(vec3 R){const vec3 C=vec3(0.,-1.2,2.3);vec3 q=1./R,a=(vec3(10.4,4.2,7.4)-vWP)*q,b=(vec3(-8.6,-17.6,0.)-vWP)*q,m=max(a,b);return normalize(vWP+R*max(0.,min(min(m.x,m.y),m.z))-C);}
 float amHash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+// a chequered pattern, one unit to the square, with a random brightness (x) and a random tilt (y, z) in each square: the mean over a pixel that is d wide, at most one unit.
+// How much of the pixel each of the four squares under it covers is worked out exactly, so nothing flickers when the camera moves
+vec3 amGrain(vec2 p,vec2 d,vec2 k){vec2 a=p+d*.5,b=floor(a),t=min((a-b)/d,1.),u=1.-t;vec3 i=vec3(b+k*17.,.5);
+  vec4 h=vec4(amHash(i-vec3(1,1,0)),amHash(i-vec3(0,1,0)),amHash(i-vec3(1,0,0)),amHash(i)),m=vec4(u.x*u.y,t.x*u.y,u.x*t.y,t.x*t.y);return vec3(dot(h,m),dot(fract(h*57.31),m),dot(fract(h*131.7),m));}
 float amNoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(amHash(i),amHash(i+vec3(1,0,0)),f.x),mix(amHash(i+vec3(0,1,0)),amHash(i+vec3(1,1,0)),f.x),f.y),mix(mix(amHash(i+vec3(0,0,1)),amHash(i+vec3(1,0,1)),f.x),mix(amHash(i+vec3(0,1,1)),amHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
 // the room's own surfaces: windows as area lights (left wall, wall behind the camera, laylight), no shadows
 vec3 amRoom(vec3 P,vec3 N){
@@ -161,7 +165,7 @@ export function patchMaterial(mat,kind){ // kind: 'plain' (static / instanced), 
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+FS_PARS)
      .replace('#include <color_fragment>',/*glsl*/`#include <color_fragment>
       diffuseColor.rgb=vPalA.rgb;
-      float amN=amNoise(vObj*38.)*.6+amNoise(vObj*170.)*.4-.5,amR=0.;
+      float amN=amNoise(vObj*38.)*.6+amNoise(vObj*170.)*.4-.5,amR=0.;vec3 amT=vec3(0.);
       #ifdef AM_CORD
       {float fw=fwidth(vS)*500.;float tw=sin(vS*700.+vAng);diffuseColor.rgb*=1.+.22*tw*(1.-smoothstep(.6,2.2,fw));}
       #else
@@ -176,13 +180,17 @@ export function patchMaterial(mat,kind){ // kind: 'plain' (static / instanced), 
         else if(vPalB.z<4.5){float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));diffuseColor.rgb=vPalA.rgb*(.7+.6*amNoise(vObj*160.))+fr*fr*fr*vec3(.16,.03,.028);}
         else if(vPalB.z<5.5){vec3 w=vObj*vec3(2.1,30.,30.);float d=amNoise(vObj*vec3(.9,2.4,2.4));float g=amNoise(w+vec3(0.,d*5.,0.))*.6+amNoise(w*2.7+3.)*.4,fw=1.-smoothstep(.25,1.1,length(fwidth(vObj.yz))*260.),h=amNoise(vObj*vec3(14.,260.,260.));diffuseColor.rgb=mix(vPalA.rgb*.62,vPalA.rgb*1.5,smoothstep(.28,.74,g));diffuseColor.rgb*=1.-.35*fw*smoothstep(.5,.85,h);}
         else if(vPalB.z<6.5){
-          // brass filings, 210 grains to the metre: light and dark at random. A pixel that covers several of them takes the mean of eight places in it, and with the distance the
-          // grain fades into a coarser one (o) that always stays wider than two pixels, so nothing flickers when the camera moves. The heap takes its grain from the hall (x and y),
-          // so the grain stands still while the heap grows; a chip that flies takes it from itself
-          vec3 q=(dot(vObj,vObj)<1.?vObj:vec3(vWP.xy,0.))*210.,X=dFdx(q),Y=dFdy(q);float fw=length(abs(X)+abs(Y)),s=0.;
-          for(int i=0;i<8;i++)s+=amHash(floor(q+X*((float(i)+.5)/8.-.5)*1.3+Y*(fract(float(i)*.625+.3)-.5)*1.3));
-          float l=max(0.,log2(fw*.85)),k=floor(l),w=l-k,e=exp2(-k)*.5,o=(mix(amNoise(q*e+7.*k),amNoise(q*e*.5+7.*(k+1.)),w)-.5)/sqrt(w*w+(1.-w)*(1.-w));
-          s=.5+(s/8.-.5)*.7*(1.-smoothstep(.6,2.,fw))+o*.3;diffuseColor.rgb*=mix(.12,1.9,s*s);amR=(s-.5)*.5;}
+          // brass filings, 210 to the metre each way. Every one has a brightness and a tilt of its own (amGrain). Further off, the pixels grow larger than the filings; then 2, 4, 8 ... of them are
+          // drawn as one, so that what you see is always a pixel or two wide. l says how often they are doubled, for each direction by itself; w leads gradually from one size to the next.
+          // The flat sides of the heap are bent towards level (2.5), because they would shine as large white patches. The pattern is fixed to the hall (x and y): it stands still while the heap grows
+          vec2 q=vWP.xy*210.,d=max(abs(dFdx(q))+abs(dFdy(q)),1e-3);float s;
+          if(dot(vObj,vObj)<1.)s=amHash(floor(vObj*210.)); // a chip that flies
+          else{
+            vec2 l=max(vec2(0.),log2(d*2.)),k=floor(l),f=l-k,e=exp2(-k);float a=length(f),w=a/(a+length(1.-f)),v0=.7*(1.-w),v1=.7*w+.3*(1.-w),v2=.3*w;
+            vec3 g=amGrain(q*e,min(d*e,1.),k)*v0+amGrain(q*e*.5,d*e*.5,k+1.)*v1+amGrain(q*e*.25,d*e*.25,k+2.)*v2;
+            g=(g-.5)*sqrt(.58/(v0*v0+v1*v1+v2*v2))/(1.+.25*(l.x+l.y)); // as strong at every step, and a little weaker with the distance
+            s=.5+g.x;amT=(viewMatrix*vec4(g.yz*.8,2.5,0.)).xyz;}
+          diffuseColor.rgb*=mix(.3,1.7,s*s);amR=(s-.5)*.3;}
         #ifdef AM_CURT
         else if(vPalB.z<7.5){float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));float nap=amNoise(vec3(vObj.x*9.,0.,vObj.z*2.6))*.55+amNoise(vec3(vObj.x*60.,1.,vObj.z*14.))*.45;diffuseColor.rgb=(vPalA.rgb*(.55+.75*nap)+pow(fr,2.2)*vPalA.rgb*5.)*mix(.22,1.,vFold);}
         else{float fw=1.-smoothstep(.5,1.6,fwidth(vObj.x*150.)),th=amHash(vec3(floor(vObj.x*150.),3.,7.));diffuseColor.rgb*=mix(.8,mix(.35,1.35,th),fw)*mix(.35,1.,vFold);}
@@ -194,7 +202,7 @@ export function patchMaterial(mat,kind){ // kind: 'plain' (static / instanced), 
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vPalA.w+amN*.032*vPalB.x+amN*.026+amR,.045,1.);')
      .replace('#include <metalnessmap_fragment>','float metalnessFactor=vPalB.x;')
      .replace('#include <emissivemap_fragment>',/*glsl*/`
-      {vec3 em=vPalE;
+      {vec3 em=vPalE;if(amT!=vec3(0.))normal=normalize(normal+amT);
        if(vPalB.z>9.5){ // the lobby behind the door: a lamp hangs under its ceiling, and its walls have the panelling of the gallery. By day it is lighter and less yellow
         vec3 wn=inverseTransformDirection(normal,viewMatrix),L=vec3(8.9,6.1,3.25)-vWP;float d2=dot(L,L);
         em*=(mix(.27,.10,uNight)+2.1*max(dot(wn,L)/sqrt(d2)*.85+.15,0.)/(d2+.55))*mix(mix(vec3(.38,.60,.92),vec3(.22,.25,.21),uNight),mix(vec3(1.2,1.4,1.8),vec3(1.),uNight),smoothstep(1.125,1.15,vWP.z)*(1.-.5*smoothstep(.02,0.,abs(vWP.z-1.17))));}
