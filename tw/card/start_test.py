@@ -1,0 +1,245 @@
+"""Measures the three machine pages in a real Chrome: the version that is live against the new one.
+Both are read from this computer (a small file server on 127.0.0.1), so that the internet makes no difference.
+
+  python start_test.py --live <folder> --new <folder> --out <folder> [--chrome <chrome.exe>] [--parts cold,fps,pics] [--quick] [--headless]
+
+<folder> for --live and --new: a copy of the repository (tw/web holds the two training pages, site the machine page).
+Every "cold" run begins with an empty Chrome profile inside --out, so Chrome has none of the page's shader programs in store. Python 3.9 or newer, nothing to install."""
+import argparse, base64, functools, http.server, json, os, pathlib, shutil, socket, struct, subprocess, sys, threading, time, urllib.request
+
+A = argparse.ArgumentParser()
+A.add_argument('--live', required=True); A.add_argument('--new', required=True); A.add_argument('--out', required=True)
+A.add_argument('--chrome', default=r'C:\Program Files\Google\Chrome\Application\chrome.exe')
+A.add_argument('--parts', default='cold,fps,pics'); A.add_argument('--only', default=''); A.add_argument('--repeat', type=int, default=2)
+A.add_argument('--quick', action='store_true'); A.add_argument('--headless', action='store_true')
+a = A.parse_args(); OUT = pathlib.Path(a.out).resolve(); OUT.mkdir(parents=True, exist_ok=True); (OUT / 'pics').mkdir(exist_ok=True)
+HERE = pathlib.Path(__file__).resolve().parent; HOOK = (HERE / 'hook.js').read_text(encoding='utf-8')
+LOG = open(OUT / 'log.txt', 'a', encoding='utf-8')
+def say(*x):
+    s = time.strftime('%H:%M:%S ') + ' '.join(str(i) for i in x); print(s, flush=True); LOG.write(s + '\n'); LOG.flush()
+
+# ---------------------------------------------------------------- the file server
+class H(http.server.SimpleHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    extensions_map = {'': 'application/octet-stream', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+                      '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8'}
+    def end_headers(self): self.send_header('Cache-Control', 'no-cache'); super().end_headers()
+    def log_message(self, *x): pass
+def serve(folder):
+    if not pathlib.Path(folder).is_dir(): sys.exit(f'there is no folder {folder}')
+    s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(folder))); s.daemon_threads = True
+    threading.Thread(target=s.serve_forever, daemon=True).start(); return s.server_address[1]
+PORT = {v: {'tw': serve(pathlib.Path(p) / 'tw' / 'web'), 'site': serve(pathlib.Path(p) / 'site')} for v, p in (('live', a.live), ('new', a.new))}
+PAGE = {1: ('tw', 'index.html'), 2: ('tw', 'index2.html'), 3: ('site', 'index.html')}
+def url(page, ver, q=''): k, f = PAGE[page]; return f'http://127.0.0.1:{PORT[ver][k]}/{f}{q}'
+
+# ---------------------------------------------------------------- a small WebSocket client for Chrome's DevTools
+class Tools:
+    def __init__(self, ws):
+        host, path = ws[5:].split('/', 1); h, p = host.split(':'); s = self.s = socket.create_connection((h, int(p)), timeout=30); s.settimeout(None)
+        key = base64.b64encode(os.urandom(16)).decode(); s.sendall(f'GET /{path} HTTP/1.1\r\nHost: {host}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n'.encode())
+        b = b''
+        while b'\r\n\r\n' not in b: b += s.recv(1)
+        if b' 101 ' not in b.split(b'\r\n')[0]: raise RuntimeError(b)
+        self.n = 0; self.wait = {}; self.got = {}; self.errors = []; self.lock = threading.Lock(); self.ev = threading.Condition(); threading.Thread(target=self.read, daemon=True).start()
+    def exact(self, n):
+        b = bytearray()
+        while len(b) < n:
+            c = self.s.recv(min(1 << 20, n - len(b)))
+            if not c: raise ConnectionError('closed')
+            b += c
+        return bytes(b)
+    def read(self):
+        try:
+            whole = b''
+            while True:
+                h = self.exact(2); op = h[0] & 15; n = h[1] & 127
+                if n == 126: n = struct.unpack('>H', self.exact(2))[0]
+                elif n == 127: n = struct.unpack('>Q', self.exact(8))[0]
+                d = self.exact(n)
+                if op == 9: self.frame(10, d); continue
+                if op == 8: raise ConnectionError('closed')
+                if op in (0, 1, 2): whole += d
+                if h[0] & 128 and op in (0, 1, 2):
+                    m = json.loads(whole.decode('utf-8')); whole = b''
+                    if 'id' in m:
+                        with self.ev: self.got[m['id']] = m; self.ev.notify_all()
+                    elif m['method'] == 'Runtime.exceptionThrown':
+                        e = m['params']['exceptionDetails']; self.errors.append((e.get('exception', {}).get('description') or e.get('text', ''))[:400])
+                    elif m['method'] == 'Runtime.consoleAPICalled' and m['params']['type'] in ('error', 'warning'):
+                        t = ' '.join(str(x.get('value', x.get('description', ''))) for x in m['params']['args'])[:400]
+                        if 'GPU stall' not in t: self.errors.append(m['params']['type'] + ': ' + t)
+        except Exception as e:
+            with self.ev: self.got['end'] = str(e); self.ev.notify_all()
+    def frame(self, op, d):
+        m = os.urandom(4); n = len(d); h = bytes([128 | op]) + (bytes([128 | n]) if n < 126 else bytes([254]) + struct.pack('>H', n) if n < 65536 else bytes([255]) + struct.pack('>Q', n))
+        k = (m * (n // 4 + 1))[:n]; body = (int.from_bytes(d, 'big') ^ int.from_bytes(k, 'big')).to_bytes(n, 'big') if n else b''
+        with self.lock: self.s.sendall(h + m + body)
+    def send(self, method, **p):
+        with self.lock: self.n += 1; i = self.n
+        self.frame(1, json.dumps({'id': i, 'method': method, 'params': p}).encode('utf-8')); return i
+    def call(self, method, _t=240, **p):
+        i = self.send(method, **p); end = time.time() + _t
+        with self.ev:
+            while i not in self.got:
+                if 'end' in self.got: raise ConnectionError(self.got['end'])
+                if not self.ev.wait(max(.01, end - time.time())) and time.time() > end: raise TimeoutError(method)
+            m = self.got.pop(i)
+        if 'error' in m: raise RuntimeError(method + ': ' + str(m['error']))
+        return m['result']
+    def js(self, code, t=240):
+        r = self.call('Runtime.evaluate', _t=t, expression=code, returnByValue=True, awaitPromise=True)
+        if 'exceptionDetails' in r: raise RuntimeError((r['exceptionDetails'].get('exception', {}).get('description') or str(r['exceptionDetails']))[:600] + '\n in ' + code[:200])
+        return r['result'].get('value')
+    def until(self, code, t=240, step=.05):
+        end = time.time() + t
+        while time.time() < end:
+            if self.js(f'!!({code})'): return True
+            time.sleep(step)
+        raise TimeoutError(code)
+
+# ---------------------------------------------------------------- Chrome
+class Chrome:
+    k = 0
+    def __init__(self, extra=(), size=(1600, 1000)):
+        Chrome.k += 1; self.dir = OUT / f'profile_{os.getpid()}_{Chrome.k}'; shutil.rmtree(self.dir, ignore_errors=True); self.dir.mkdir(parents=True)
+        f = ['--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-default-apps', '--disable-extensions', '--disable-component-update', '--hide-crash-restore-bubble', '--mute-audio', '--remote-debugging-port=0', f'--user-data-dir={self.dir}',
+             f'--window-size={size[0]},{size[1]}', '--window-position=20,20', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion,Translate']
+        if a.headless: f += ['--headless=new', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+        self.p = subprocess.Popen([a.chrome, *f, *extra, 'about:blank'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        pf = self.dir / 'DevToolsActivePort'
+        for _ in range(600):
+            if pf.exists() and len(pf.read_text().split('\n')) > 1: break
+            time.sleep(.05)
+        self.port = int(pf.read_text().split('\n')[0])
+        for _ in range(200):
+            try: L = [t for t in json.load(urllib.request.urlopen(f'http://127.0.0.1:{self.port}/json/list', timeout=5)) if t['type'] == 'page']
+            except OSError: L = []
+            if L: break
+            time.sleep(.05)
+        self.t = Tools(L[0]['webSocketDebuggerUrl']); self.t.call('Page.enable'); self.t.call('Runtime.enable'); self.t.call('Page.addScriptToEvaluateOnNewDocument', source=HOOK)
+    def scheme(self, s, calm=False): self.t.call('Emulation.setEmulatedMedia', features=[{'name': 'prefers-color-scheme', 'value': s}, *([{'name': 'prefers-reduced-motion', 'value': 'reduce'}] if calm else [])])
+    def go(self, u): self.t.errors.clear(); self.t.js('window.__old=1'); self.t.call('Page.navigate', url=u); self.t.call('Page.bringToFront')
+    def close(self):
+        try: self.t.call('Browser.close', _t=10)
+        except Exception: pass
+        try: self.p.wait(15)
+        except Exception: self.p.kill()
+        for _ in range(20):
+            shutil.rmtree(self.dir, ignore_errors=True)
+            if not self.dir.exists(): break
+            time.sleep(.5)
+    def pic(self, name, q=88): (OUT / 'pics' / (name + '.jpg')).write_bytes(base64.b64decode(self.t.call('Page.captureScreenshot', format='jpeg', quality=q)['data']))
+    def press(self, sel, hold=.09):
+        """a real press: the mouse goes to the middle of the button, down, up"""
+        x, y, word = self.t.js(f"(()=>{{const e=document.querySelector({json.dumps(sel)}),r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,e.textContent]}})()")
+        for t, b in (('mouseMoved', 'none'), ('mousePressed', 'left')): self.t.send('Input.dispatchMouseEvent', type=t, x=x, y=y, button=b, buttons=0 if b == 'none' else 1, clickCount=0 if b == 'none' else 1)
+        time.sleep(hold); self.t.send('Input.dispatchMouseEvent', type='mouseReleased', x=x, y=y, button='left', buttons=0, clickCount=1); return word
+
+# ---------------------------------------------------------------- what is read from the page
+WATCH = """(()=>{const L=window.__gl;L.mark=n=>{L.marks.push(['mark',Math.round(performance.now()),n])};L.gaps=(a,b)=>L.marks.filter(m=>m[0]==='gap'&&m[1]+m[2]>a&&m[1]<b).map(m=>[m[1],m[2]])})()"""
+STATE = """(a=>{const L=window.__gl,n=performance.now(),g=L.gaps(a,n),s=L.slow.filter(x=>x[1]>=a),t=L.long.filter(x=>x[0]>=a);return {from:Math.round(a),to:Math.round(n),longest_standstill:g.reduce((m,x)=>Math.max(m,x[1]),0),standstills:g.slice(0,12),long_tasks_ms:t.reduce((m,x)=>m+x[1],0),
+ programs:L.links.filter(x=>x.t>=a).length,slow_calls:Object.entries(s.reduce((o,x)=>{const k=x[0];o[k]=o[k]||[0,0,0];o[k][0]++;o[k][1]+=x[2];o[k][2]=Math.max(o[k][2],x[2]);return o},{})).sort((p,q)=>q[1][1]-p[1][1]).slice(0,6)}})"""
+now = 'performance.now()'
+def state(t, a0): return t.js(f'{STATE}({a0})')
+def load(c, page, ver, q=''):
+    """opens the page and waits until it can be used; what happened in that time"""
+    c.go(url(page, ver, q)); t = c.t
+    for _ in range(4000):
+        try:
+            if t.js('!window.__old&&!!window.__gl&&!!document.body'): break
+        except RuntimeError: pass
+        time.sleep(.02)
+    t.js(WATCH); t.until('window.READY'); r = {'ready_ms': round(t.js(now)), **{'start_' + k: v for k, v in state(t, 0).items() if k not in ('from', 'to')}}
+    # a few seconds more: what is still made or sent to the card while the visitor already looks round
+    n0 = t.js(now); time.sleep(3 if a.quick else 6); r['after'] = state(t, n0); return r
+
+TO_READY = """(async()=>{const v=AM.visit,rest=()=>new Promise(r=>setTimeout(r,60)),T=[];const go=async(n,f)=>{const a=performance.now();f();T.push([n,Math.round(performance.now()-a)]);await rest()};
+ for(const s of v.back?['facts','cards','guess','loss','corr','turn']:['tabs','facts','cards','guess','loss','corr','turn'])await go(s,()=>{v.go(s);AM.skip(1)});
+ await go('meter',()=>{v.go('meter');AM.skip(2)});v.go('run');v.guide=false;v.halt=null;v.leg++;AM.skip(3);v.speed=6;const t0=performance.now();for(let i=0;i<400&&v.id!=='trained';i++){AM.until(()=>v.id==='trained',1.2,1/30);await rest()}v.speed=1;T.push(['training',Math.round(performance.now()-t0)]);await rest();window.__sheet=v.nudges;
+ return T})()"""
+TRAIN_ON = """(async()=>{const v=AM.visit;v.speed=6;for(let i=0;i<400&&v.id!=='trained';i++){AM.until(()=>v.id==='trained',1.2,1/30);await new Promise(r=>setTimeout(r,60))}v.speed=1;return v.nudges})()"""
+CUT = """(async()=>{const v=AM.visit,rest=()=>new Promise(r=>setTimeout(r,60));v.go('cut1');AM.skip(4);await rest();v.go('cut2');AM.skip(1);v.run.finish('main');AM.skip(1);await rest();v.go('curtain');for(let i=0;i<9;i++){AM.skip(1);await rest()}
+ for(const k of v.back?['rack','set1','push1','set2','push2']:['rack','set1','push1','set2','push2','keys']){if(v.id!==k)v.go(k);AM.skip(.6);v.asm.finish(k);AM.skip(.4);await rest()}if(v.id!=='ready')v.go('ready');AM.skip(.2);return v.id})()"""
+
+def presses(c, r, wait_ask, wait_go, warm=False):
+    """the two buttons that everybody presses: Ask it something, then Set it going"""
+    t = c.t; time.sleep(wait_ask); t.js("__gl.events.length=0;__gl.mark('before')"); t0 = t.js(now); w = c.press('#gb .main'); shown = w
+    t.until('AM.mode==="ask"', 60, .01); t1 = t.js(now); r['ask'] = {'button': shown, 'waited_before_s': wait_ask, 'until_the_machine_ms': round(t1 - t0)}
+    r['go'] = go_press(c, wait_go); r['ask'].update(state(t, t0)); r['ask']['events'] = t.js('__gl.events'); return r
+def go_press(c, wait):
+    t = c.t; time.sleep(wait); t0 = t.js(now); n = t.js('__gl.events.length'); w = c.press('#go'); ok = True
+    try: t.until('AM.sim.running||AM.sim.turn>0', 12, .01)
+    except TimeoutError: ok = False
+    t1 = t.js(now); time.sleep(2.5); return {'button': w, 'waited_before_s': wait, 'counted_at_once': ok, 'until_it_runs_ms': round(t1 - t0), 'turned': t.js('AM.sim.turn'), 'events': t.js(f'__gl.events.slice({n})'), **state(t, t0)}
+
+def cold(page, ver, scheme, n):
+    c = Chrome(); r = {'part': 'cold', 'page': page, 'version': ver, 'scheme': scheme, 'n': n}
+    try:
+        c.scheme(scheme); r.update(load(c, page, ver)); t = c.t; r['parallel_compile'] = t.js("AM.stage.renderer.extensions.has('KHR_parallel_shader_compile')"); r['q'] = t.js('AM.stage.q'); r['size'] = t.js('[innerWidth,innerHeight,devicePixelRatio]')
+        if n == 0 and page == 1: r['card'] = t.js("(()=>{const g=AM.stage.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):''})()")
+        if page == 3: r['go'] = go_press(c, 0)
+        else:
+            if page == 2:
+                r['go_first'] = go_press(c, 0); t.until('AM.visit.hall.ready'); t.js('AM.sim.speed=20;AM.until(()=>AM.sim.done,400,1/30,true);AM.skip(.5)'); a0 = t.js(now); t.js("document.querySelector('#again').click()"); t.until('AM.mode==="works"'); time.sleep(2.5); r['to_the_parts'] = state(t, a0); t.js('(()=>{const v=AM.visit;v.go("out");AM.skip(6);v.go("then");AM.skip(4);v.turnBack&&v.turnBack();AM.skip(8)})()')
+            t.until('AM.visit.machine.ready'); a0 = t.js(now); r['steps'] = t.js(TO_READY); r['training_part'] = state(t, a0); a0 = t.js(now); r['at'] = t.js(CUT); r['assembly_part'] = state(t, a0)
+            presses(c, r, (.3, 1.2)[n % 2], (0, .5)[n % 2])
+        # once more in the same Chrome: a second visit
+        r['second_visit'] = load(c, page, ver)
+    except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
+    r['console'] = sorted(set(c.t.errors))[:12]; c.close(); return r
+
+FPS = """(s=>new Promise(r=>{let n=0,t0=0,last=0,worst=0;const f=t=>{AM.stage.dirty=true;if(!t0)t0=t;else{n++;worst=Math.max(worst,t-last)}last=t;if(t-t0<s*1000)requestAnimationFrame(f);else r([+(n/(t-t0)*1000).toFixed(1),Math.round(worst)])};requestAnimationFrame(f)}))"""
+def fps(page, ver, scheme, n):
+    """pictures a second with Chrome's brake off, every one drawn anew: how much the page asks of the computer"""
+    c = Chrome(['--disable-gpu-vsync', '--disable-frame-rate-limit']); r = {'part': 'fps', 'page': page, 'version': ver, 'scheme': scheme, 'n': n, 'fps': {}}; s = 1 if a.quick else 4
+    try:
+        c.scheme(scheme); load(c, page, ver, '?q=3'); t = c.t; F = r['fps']; r['size'] = t.js('[innerWidth,innerHeight,devicePixelRatio,AM.stage.q]')
+        def take(k): t.js(f'{FPS}(.5)'); F[k] = t.js(f'{FPS}({s})')
+        if page == 1:
+            t.until('AM.visit.machine.ready'); take('opening'); t.js("AM.visit.go('meter');AM.skip(6)"); take('meter')
+            for v in ('bench', 'screws', 'cards', 'rec'): t.js(f"AM.visit.look({json.dumps(v)});AM.skip(3)"); take('view_' + v)
+            t.js("(()=>{const v=AM.visit;v.go('run');v.guide=false;v.halt=null;v.leg++;AM.skip(5)})()"); take('training'); t.js(TRAIN_ON); t.js(CUT); t.js('AM.skip(4)'); take('finished_machine'); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); time.sleep(2.5); take('asking')
+        else: time.sleep(2); take('asking')
+        t.js("document.querySelector('#go').click()"); time.sleep(1); take('answering'); t.js('AM.sim.speed=20'); take('answering_fast')
+    except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
+    r['console'] = sorted(set(c.t.errors))[:12]; c.close(); return r
+
+def pics(page, ver, scheme, n):
+    c = Chrome(size=(1600, 1000)); r = {'part': 'pics', 'page': page, 'version': ver, 'scheme': scheme, 'n': n, 'pics': []}; pre = f'p{page}_{ver}_{scheme}_'
+    def shot(k, w=1.3): time.sleep(w); c.pic(pre + k); r['pics'].append(pre + k)
+    try:
+        c.scheme(scheme, True); load(c, page, ver, '?q=3'); t = c.t; shot('1_first')
+        def cam(g): t.js('(()=>{AM.rig.lim.d[1]=40;AM.rig.s={...AM.rig.s,...%s};AM.rig.fly=null;AM.rig.goal=null;AM.stage.dirty=true})()' % json.dumps(g))
+        room = [('lamp', dict(x=.2, y=-2.7, z=5.85, d=3.2, a=-.5, e=-.12)), ('door', dict(x=8.55, y=4.2, z=1.7, d=6.5, a=-.35, e=.02)), ('door_far', dict(x=5.5, y=0, z=2.2, d=14, a=-.12, e=.04))]
+        if page == 1:
+            t.until('AM.visit.machine.ready'); t.js("AM.visit.go('meter');AM.skip(6)")
+            for v in ('bench', 'tabs', 'screws', 'cards', 'cutters'): t.js(f"AM.visit.look({json.dumps(v)});AM.skip(3)"); shot('2_' + v)
+            t.js(TO_READY); t.js('AM.skip(3)'); shot('3_trained'); t.js("AM.visit.look('rec');AM.skip(3)"); shot('3_recorder'); t.js(CUT); t.js('AM.skip(4)'); shot('4_finished'); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); shot('5_machine', 2.5)
+        t.js("document.querySelector('#bare').click()")
+        for k, g in room: cam(g); shot('6_' + k)
+    except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
+    r['console'] = sorted(set(c.t.errors))[:12]; c.close(); return r
+
+# ---------------------------------------------------------------- the plan
+P = a.parts.split(','); plan = []; R = 1 if a.quick else a.repeat
+if 'cold' in P: plan += [(cold, page, ver, sch, n) for n in range(R) for page in (1, 3, 2) for sch in ('dark', 'light') for ver in ('live', 'new') if page != 2 or n == 0]
+if 'fps' in P: plan += [(fps, page, ver, sch, n) for n in range(R) for page in (1, 3) for sch in ('dark', 'light') for ver in ('live', 'new')]
+if 'pics' in P: plan += [(pics, page, 'new', sch, 0) for page in (1, 3) for sch in ('light', 'dark')] + [(pics, 1, 'live', 'light', 0), (pics, 3, 'live', 'dark', 0)]
+if a.only: plan = [x for x in plan if f'{x[0].__name__}{x[1]}{x[2]}{x[3]}' in a.only.split(',')]
+res = []; say(len(plan), 'runs'); t00 = time.time()
+for i, (f, page, ver, sch, n) in enumerate(plan):
+    t0 = time.time()
+    try: r = f(page, ver, sch, n)
+    except Exception as e: r = {'part': f.__name__, 'page': page, 'version': ver, 'scheme': sch, 'n': n, 'failed': f'{type(e).__name__}: {e}'[:700]}
+    r['took_s'] = round(time.time() - t0); res.append(r); (OUT / 'results.json').write_text(json.dumps(res, indent=1), encoding='utf-8')
+    s = f"{i + 1}/{len(plan)} {f.__name__} page {page} {ver} {sch} #{n}: {r['took_s']} s"
+    if 'ready_ms' in r: s += f" | ready {r['ready_ms']} ms, longest standstill before {r['start_longest_standstill']}, after {r['after']['longest_standstill']}"
+    if 'ask' in r: s += f" | Ask it something: machine after {r['ask']['until_the_machine_ms']} ms, longest standstill {r['ask']['longest_standstill']}, {r['ask']['programs']} programs made"
+    if 'go' in r: s += f" | Set it going: {'counted' if r['go']['counted_at_once'] else 'LOST'} after {r['go']['until_it_runs_ms']} ms, longest standstill {r['go']['longest_standstill']}"
+    if 'second_visit' in r: s += f" | second visit: ready {r['second_visit']['ready_ms']} ms, standstill {r['second_visit']['start_longest_standstill']}"
+    if r.get('fps'): s += ' | ' + ' '.join(f'{k} {v[0]}' for k, v in r['fps'].items())
+    if r.get('failed'): s += ' | FAILED ' + r['failed']
+    if r.get('console'): s += ' | console: ' + ' // '.join(r['console'])[:300]
+    say(s)
+say('done in', round(time.time() - t00), 's')

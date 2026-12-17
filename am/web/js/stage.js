@@ -25,6 +25,15 @@ export class Stage{
     this.initAO();
   }
   init(mats){this.world=new World(this.scene,this.shadowScene,mats);this.cords=new Cords(this.world);return this.world}
+  /* the shader programs. The first time a browser meets this page they take the graphics driver many seconds. Left to the first picture they would be made one after the other, and the page
+     would stand still for as long; asked for here, while the parts are still on their way, they are made side by side and the page stays awake. night: the look they are for; on(k): how far, 0..1 */
+  prepare(night,on=()=>{}){
+    const r=this.renderer,S=this.scene,M=this.world.M,K=Object.values(M),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0],3));
+    const make=(rt,list,scene=S,cam=this.camera)=>{const G=new THREE.Group();for(const [m,many] of list)G.add(many?new THREE.InstancedMesh(g,m,1):new THREE.Mesh(g,m));r.setRenderTarget(rt);r.compile(G,cam,scene)},all=k=>[...K.map(m=>[m[k]]),[M.plain[k],true]];
+    const was=this.candle.visible;this.candle.visible=night;if(!this.env)this.reflect(night); // the number of lights is part of a program
+    for(const m of K)m.dep.side=m.std.side===THREE.DoubleSide?THREE.DoubleSide:THREE.BackSide; // as the shadow pass sets it
+    make(null,[...all('std'),[this.steam()]]);make(this.preRT,all('pre'));make(this.preRT,all('dep'));make(this.aoRT,[[this.aoMat],[this.blMat]],this.fsScene,this.fsCam);r.setRenderTarget(null);this.candle.visible=was;
+    return new Promise(done=>{const t0=performance.now(),look=()=>{const P=r.info.programs;let n=0;for(const p of P)if(p.isReady())n++;on(n/P.length);n===P.length||performance.now()-t0>4e4?done():setTimeout(look,50)};look()})}
   /* quality 0..3 */
   setQuality(q,first){this.q=q;const L=[{d:.75,ao:0,sh:1024},{d:1,ao:0,sh:2048},{d:1.35,ao:1,sh:2048},{d:1.75,ao:1,sh:4096}][q];this.Q=L;
     const m=L.sh;if(this.sun.shadow.mapSize.x!==m){this.sun.shadow.mapSize.set(m,m);if(this.sun.shadow.map){this.sun.shadow.map.dispose();this.sun.shadow.map=null}}
@@ -87,8 +96,9 @@ export class Stage{
     s.rotation.set(0,0,0);s.position.set(0,1.2,-2.3); // capture from about the machine's middle
     const p=new THREE.PMREMGenerator(this.renderer);const t=p.fromScene(s,.012,.1,60).texture;p.dispose();s.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});return t;
   }
+  reflect(night){if(this.env&&this.envOf===night)return;if(this.env)this.env.dispose();this.envOf=night;this.scene.environment=this.env=this.makeEnv(night)}
   setTheme(night){
-    this.night=night;shared.uNight.value=night?1:0;if(this.env)this.env.dispose();this.env=this.makeEnv(night);this.scene.environment=this.env;this.scene.environmentIntensity=night?1.5:.62;
+    this.night=night;shared.uNight.value=night?1:0;this.reflect(night);this.scene.environmentIntensity=night?1.5:.62;
     if(night){this.sun.color.setRGB(1,.72,.42);this.sun.intensity=1.5;this.sunDir=new THREE.Vector3(-.12,-.62,1).normalize();this.fill.color.setRGB(.35,.5,.9);this.fill.intensity=.22;this.fill.position.set(-8,-6,4);this.renderer.toneMappingExposure=1.24}
     else{this.sun.color.setRGB(1,.955,.88);this.sun.intensity=1.9;this.sunDir=new THREE.Vector3(-.72,-.62,.78).normalize();this.fill.color.setRGB(.8,.88,1);this.fill.intensity=.5;this.fill.position.set(6,-7,4);this.renderer.toneMappingExposure=.74}
     const W=this.world,sh=shared;
@@ -104,10 +114,12 @@ export class Stage{
   }
   /* vapour over the cup: six ribbons, attached to the rising air where st_G.js has put the G.steam nodes (height: the scroll; angles: a slow drift). As they climb they widen,
      wander, lean in the draught and part round the dial, as in look.py's steam(); every function of z along a ribbon has the period of the scroll, so nothing jumps */
-  dressSteam(list){if(!list.length)return;const NP=4,NR=24,M=12,n=NP*NR,pos=[],ix=[];for(let i=0;i<=n;i++)for(let j=0;j<=M;j++)pos.push(i/NR*.16,j/M*2*Math.PI,0);for(let i=0;i<n;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;ix.push(a,a+1,b+1,a,b+1,b)}
+  dressSteam(list){if(!list.length)return;const m=this.steam(),NP=4,NR=24,M=12,n=NP*NR,pos=[],ix=[];for(let i=0;i<=n;i++)for(let j=0;j<=M;j++)pos.push(i/NR*.16,j/M*2*Math.PI,0);for(let i=0;i<n;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;ix.push(a,a+1,b+1,a,b+1,b)}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(),9);
-    const P=[[4.848,.597,1.6768,3.3409,.3339,4.5388,.0946,.006293],[3.2504,.1897,4.9267,1.1144,4.3841,.0103,1.6898,.007259],[3.6605,4.2738,3.0603,3.0538,2.1698,5.2382,1.6456,.006055],[5.6949,5.3495,.2879,1.4205,1.5364,4.6062,3.1098,.007287],[2.8165,2.855,5.9366,4.5363,5.0889,.558,2.5737,.007328],[5.4694,5.0647,5.7284,.0106,.1538,2.0158,4.9897,.007585]];
-    const m=this.steamMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:1},uCol:{value:new THREE.Color(.86,.85,.82)},uK:{value:.8},uN:{value:new THREE.Vector4()},uP:{value:P[0]}},
+    list.forEach(o=>{const i=+o.name.slice(7);o.geometry=geo;o.material=m;o.renderOrder=10;o.onBeforeRender=()=>{const p=o.position,q=o.quaternion,U=m.uniforms;U.uN.value.set(Math.atan2(p.y+1.63,p.x+2.245),2*Math.atan2(q.z,q.w),Math.min(1,Math.max(0,(p.z-.7645)/.16+1)),i);U.uP.value=this.steamP[i];m.uniformsNeedUpdate=true};this.scene.add(o)});this.hideInPre=list}
+  steam(){
+    if(this.steamMat)return this.steamMat;const P=this.steamP=[[4.848,.597,1.6768,3.3409,.3339,4.5388,.0946,.006293],[3.2504,.1897,4.9267,1.1144,4.3841,.0103,1.6898,.007259],[3.6605,4.2738,3.0603,3.0538,2.1698,5.2382,1.6456,.006055],[5.6949,5.3495,.2879,1.4205,1.5364,4.6062,3.1098,.007287],[2.8165,2.855,5.9366,4.5363,5.0889,.558,2.5737,.007328],[5.4694,5.0647,5.7284,.0106,.1538,2.0158,4.9897,.007585]];
+    return this.steamMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:1},uCol:{value:new THREE.Color(.86,.85,.82)},uK:{value:.8},uN:{value:new THREE.Vector4()},uP:{value:P[0]}},
     vertexShader:`uniform float uT,uP[8];uniform vec4 uN;varying vec3 vN,vW,vR;varying float vH;const float LAM=.16,TAU=6.2831853,CX=-2.245,CY=-1.63,ZT=.7645;
      float ss(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
      float top(){return uT<=.151?0.:.07+.29*ss((uT-.15)/.85);}
@@ -127,8 +139,7 @@ export class Stage{
       a*=pow(nv,2.1)*uK*smoothstep(.15,.80,uT);a=1.-pow(1.-a,2.4);gl_FragColor=vec4(uCol,a);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
-     }`});
-    list.forEach(o=>{const i=+o.name.slice(7);o.geometry=geo;o.material=m;o.renderOrder=10;o.onBeforeRender=()=>{const p=o.position,q=o.quaternion,U=m.uniforms;U.uN.value.set(Math.atan2(p.y+1.63,p.x+2.245),2*Math.atan2(q.z,q.w),Math.min(1,Math.max(0,(p.z-.7645)/.16+1)),i);U.uP.value=P[i];m.uniformsNeedUpdate=true};this.scene.add(o)});this.hideInPre=list}
+     }`});}
   shadowFor(target,dist){ // the light's box follows what is being looked at, snapped to texels so that it does not swim
     const size=Math.min(8.2,Math.max(.8,dist*.62)),step=Math.pow(1.25,Math.ceil(Math.log(size)/Math.log(1.25)));const h=Math.min(8.2,step);const tx=2*h/this.sun.shadow.mapSize.x;
     const c=this._v.copy(target);if(h>6)c.set(.2,0,2.4);

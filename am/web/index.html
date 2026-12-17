@@ -160,6 +160,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:20px;border-radius:3px;bac
 /* how it works: pages behind the button, a menu down the left (along the top on small screens) */
 #info span{display:none}
 #about{position:absolute;inset:0;z-index:5;background:color-mix(in srgb,var(--room) 58%,transparent)}#about[hidden]{display:none}
+.nopic #about{z-index:7}.nopic #about :is(.see,.dg){display:none}.nopic #veil .btn{margin:2px 0 4px}
 #about .nw{position:absolute;inset:12px var(--gr) var(--gb) var(--gl);margin:auto;max-width:960px;max-height:700px;display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:var(--plate)}
 #about nav{border-right:1px solid var(--line-2);padding:40px 6px 10px 0;overflow:auto;scrollbar-width:none}
 #about nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 8px 4px 18px;position:relative;font-size:15.500px;line-height:1.22}

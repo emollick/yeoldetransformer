@@ -17,7 +17,7 @@ const dark=()=>{const t=root.dataset.theme;return t==='dark'||(t!=='light'&&mqDa
 const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 const MSG={A:'Setting the carousel on its axis',B:'Adjusting the attention unit',C:'Hanging the first wall',D:'Hanging the second wall',E:'Filling the magazines',F:'Winding the weight',G:'Opening the shutters'};
 const sound=new Sound();
-let stage,W,sim,rig,hands,S,prev=null,free={l:0,t:0,r:1,b:1},cur='whole',follow=!reduce.matches,since=0,night=false,started=false,rate=0,air=0,needPlace=true,shake=0,clock=1e4;
+let stage,W,sim,rig,hands,S,prev=null,free={l:0,t:0,r:1,b:1},cur='whole',follow=!reduce.matches,since=0,night=null,started=false,rate=0,air=0,needPlace=true,shake=0,clock=1e4;
 
 /* ------------------------------------------------------------------ loading */
 async function boot(){
@@ -25,7 +25,8 @@ async function boot(){
   globalThis.AM_MODEL=model;
   const small=Math.min(innerWidth,innerHeight)<600;const q=Qp.has('q')?+Qp.get('q'):(coarse||small?1:2);
   stage=new Stage(canvas,{quality:q});stage.first=true;stage.max=coarse||small?2:3;stage.fixed=Qp.has('q');W=stage.init(man.mats);
-  const total=man.files.reduce((a,f)=>a+f.bytes,0);let got=0;const bar=$('#prog i');const prog=n=>{got+=n;bar.style.width=Math.min(100,got/total*96)+'%'};
+  const total=man.files.reduce((a,f)=>a+f.bytes,0);let got=0,made=0;const bar=$('#prog i'),draw=()=>{bar.style.width=Math.min(100,got/total*66+made*32)+'%'},prog=n=>{got+=n;draw()};
+  const shaders=stage.prepare(dark(),k=>{made=k;draw()});
   sim=new Sim(model);S=sim.state();const pose=new Map();for(const k in stations)try{stations[k].place(S,{node:(n,p,q)=>pose.set(n,[p[0],p[1],p[2],...(q||[0,0,0,1])]),cord(){}},sim.M)}catch(e){console.error(k,e)}
   const poseOf=(n,c)=>{const a=pose.get(n);if(!a)return null;const [x,y,z,i,j,k,w]=a,tx=2*(j*c[2]-k*c[1]),ty=2*(k*c[0]-i*c[2]),tz=2*(i*c[1]-j*c[0]);return [x+c[0]+w*tx+j*tz-k*ty,y+c[1]+w*ty+k*tx-i*tz,z+c[2]+w*tz+i*ty-j*tx]};
   const jobs=man.files.map(f=>({f,p:fetchStation(f.file+'?v='+f.h,prog)}));
@@ -40,13 +41,14 @@ async function boot(){
   layout();const ro=new ResizeObserver(layout);for(const s of['#app','#top','#views','#label','#desk'])ro.observe($(s));
   placeAll();stage.newStation=true;rig.jump(goal(home()));rig.lim.d[1]=24;
   if(!reduce.matches&&!stage.fixed){const g=goal(home());rig.jump({...g,a:g.a-.3,e:g.e+.05,d:g.d*.9})} // the first look: step in from the left
+  $('#vmsg').textContent='Polishing the brass';await shaders; // the parts are here, but the graphics driver may still be at work
   frame(performance.now());bar.style.width='100%';$('#veil').classList.add('off');
   if(!reduce.matches&&!stage.fixed){cur=home();rig.to(()=>goal(cur),{ms:3400})}
   setTimeout(()=>{$('#veil').hidden=true;$('#veil').classList.add('dip')},800);
   $('#hint').classList.remove('off');setTimeout(()=>$('#hint').classList.add('off'),9000);
   window.READY=1;window.AM={stage,W,sim,rig,hands,sound,get S(){return S},go:goView,frame,placeAll,THREE,skip(sec,dt=1/30){for(let t=0;t<sec;t+=dt)advance(dt,0);paint(0)},until(f,max=400,dt=1/30,dry=false){let t=0;while(t<max&&!f()){advance(dt,0);t+=dt}if(!dry)paint(0);return t},set follow(v){setFollow(v)},get cur(){return cur}};
 }
-function theme(){const n=dark();if(n===night&&stage.env)return;night=n;stage.setTheme(n)}
+function theme(){const n=dark();if(n===night)return;night=n;if(!window.READY)stage.setTheme(n);else stage.prepare(n).then(()=>{if(night===n)stage.setTheme(n)})} // day and night have different shader programs: the picture changes over once they are made
 
 /* ------------------------------------------------------------------ the machine */
 const out={node:(n,p,q)=>W.node(n,p,q),cord:(n,p,r,m)=>stage.cords.add(p,r,m)};
@@ -119,20 +121,24 @@ function buildDesk(){
   $('#tight').onclick=()=>{gesture();sim.tighten();sound.slide([0,0,2]);held()||tell('Every pulley goes back to where training left it.')};
   $('#snd').onclick=()=>{if(sound.on)sound.mute();else sound.unmute();drawSnd()};drawSnd();
   $('#bare').onclick=()=>{const on=app.classList.toggle('bare');$('#bare').setAttribute('aria-pressed',on);$('#bare').setAttribute('aria-label',on?'Show the controls':'Hide the controls');layout();if(VIEWS[cur]&&!rig.goal)rig.to(()=>goal(cur),{ms:700})};
-  // how it works: pages of words behind the button; they leave the machine alone, except that "show me" closes them and goes to a view
+  buildAbout();const ab=$('#about');
+  $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-bay]');if(b)tab(b.dataset.bay)});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!ab.hidden){about(false);return}if(!ab.hidden)return;if(e.target.closest('button:not(#crank),select,textarea,input:not([type=range])')&&e.key===' '||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();if(k===' '){e.preventDefault();if(!e.repeat)$('#run').click()}else if(k==='.')$('#step').click();else if(k==='f'&&!e.repeat)$('#follow').click()});
+  app.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='crank'&&e.detail>0)b.blur()}); // after a click the space bar is for the machine again; from the keyboard (detail 0) a button keeps its focus
+  crank();document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden&&sound.ctx)sound.ctx.suspend();else if(sound.on)sound.ctx.resume()});
+}
+// how it works: pages of words behind the button; they leave the machine alone, except that "show me" closes them and goes to a view
+let about=()=>{};
+function buildAbout(){
   const ab=$('#about');ab.innerHTML=`<div class="nw plate"><nav aria-label="Pages"><ul>${NOTES.map(n=>`<li><button data-n="${n.id}" aria-current="false">${n.n}</button></li>`).join('')}</ul></nav><div class="nb" tabindex="-1"></div><button class="btn nx" id="aboutx">Close</button></div>`;
   const nb=ab.querySelector('.nb');let byKey=false,tw=null,pg='what';
   const page=id=>{pg=id;if(tw){tw.stop();tw=null}nb.innerHTML=NOTES.find(n=>n.id===id).h;nb.scrollTop=0;ab.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-current',b.dataset.n===id));
     if(id==='train')train(nb).then(t=>{if(pg==='train'&&!ab.hidden)tw=t;else t.stop()}).catch(()=>{const w=nb.querySelector('#tw');if(w)w.hidden=true})};
-  const tog=v=>{ab.hidden=!v;$('#info').setAttribute('aria-expanded',v);if(v){page(pg);$('#aboutx').focus({preventScroll:true})}else{if(tw){tw.stop();tw=null}if(byKey)$('#info').focus();else document.activeElement&&document.activeElement.blur()}};
-  $('#info').onclick=e=>{byKey=e.detail===0;tog(ab.hidden)};$('#aboutx').onclick=()=>tog(false);
+  about=v=>{ab.hidden=!v;$('#info').setAttribute('aria-expanded',v);if(v){page(pg);$('#aboutx').focus({preventScroll:true})}else{if(tw){tw.stop();tw=null}if(byKey)$('#info').focus();else document.activeElement&&document.activeElement.blur()}};
+  $('#info').onclick=e=>{byKey=e.detail===0;about(ab.hidden)};$('#aboutx').onclick=()=>about(false);
   ab.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b&&b.dataset.n!==pg)page(b.dataset.n)});
-  nb.addEventListener('click',e=>{const b=e.target.closest('.see');if(b){byKey=false;tog(false);goView(b.dataset.v)}});
-  ab.addEventListener('click',e=>{if(e.target===ab)tog(false)});
-  $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-bay]');if(b)tab(b.dataset.bay)});
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!ab.hidden){tog(false);return}if(!ab.hidden)return;if(e.target.closest('button:not(#crank),select,textarea,input:not([type=range])')&&e.key===' '||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();if(k===' '){e.preventDefault();if(!e.repeat)$('#run').click()}else if(k==='.')$('#step').click();else if(k==='f'&&!e.repeat)$('#follow').click()});
-  app.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='crank'&&e.detail>0)b.blur()}); // after a click the space bar is for the machine again; from the keyboard (detail 0) a button keeps its focus
-  crank();document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden&&sound.ctx)sound.ctx.suspend();else if(sound.on)sound.ctx.resume()});
+  nb.addEventListener('click',e=>{const b=e.target.closest('.see');if(b){byKey=false;about(false);goView(b.dataset.v)}});
+  ab.addEventListener('click',e=>{if(e.target===ab)about(false)});
 }
 function tab(b){document.querySelectorAll('#tabs [data-bay]').forEach(t=>t.setAttribute('aria-selected',t.dataset.bay===b));document.querySelectorAll('.bay').forEach(x=>x.classList.toggle('show',x.id===b))}
 function gesture(){$('#hint').classList.add('off');if(sound.want&&!sound.on){sound.start();drawSnd()}}
@@ -215,4 +221,6 @@ function adapt(dt){if(stage.fixed||document.hidden)return;if(dt>1.5)return;ft+=(
   if(ft<17.6&&stage.q<stage.max&&stage.q+1<tooMuch&&++fastN>300){stage.setQuality(stage.q+1);fastN=-400}}
 let tooMuch=9; // a quality that was too slow once is not tried again
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();const v=$('#veil');v.hidden=false;v.classList.remove('off');$('#prog').hidden=true;$('#vmsg').textContent='The picture was lost. Reload the page to see it again.'});
-boot().catch(e=>{console.error(e);let gl=false;try{gl=!!document.createElement('canvas').getContext('webgl2')}catch(_){}$('#prog').hidden=true;$('#vmsg').textContent=gl?'The machine could not be unpacked. Reload the page to try again.':'This browser cannot draw the machine: it needs WebGL 2, which is missing or turned off.'});
+boot().catch(e=>{console.error(e);let gl=false;try{gl=!!document.createElement('canvas').getContext('webgl2')}catch(_){}$('#prog').hidden=true;$('#vmsg').textContent=gl?'The machine didn’t load. Reload the page to try again.':'The 3D picture needs WebGL 2, and this browser either doesn’t have it or has it turned off. You can still read how the machine works.';readOnly()});
+// no picture: the pages about the machine can be read all the same
+function readOnly(){if(!$('#about').firstChild)buildAbout();app.classList.add('nopic');const b=document.createElement('button');b.className='btn main';b.textContent='How it works';b.onclick=()=>about(true);$('#veil>div').append(b);addEventListener('keydown',e=>{if(e.key==='Escape')about(false)})}

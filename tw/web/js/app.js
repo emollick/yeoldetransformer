@@ -29,7 +29,7 @@ const BACK=app.dataset.start==='machine'; // the page begins with the finished m
 const FIRST=BACK?'GEDCABFP':'GHRIJKLNP',THEN=BACK?'NMHRIJKL':'CDEABFM',MACHINE=['A','B','C','D','E','Er','Ek','Et','F','Gt'],WORKS=['H','I','J','K','L','Lt','M','N','Pb','Pc','R','X'];
 let mode='works',visit=null,dia=null; // works: training, cutting, assembly; ask: the machine's own controls
 const sound=new Sound();
-let stage,W,sim,rig,hands,S,prev=null,free={l:0,t:0,r:1,b:1},cur='whole',follow=!reduce.matches,since=0,night=false,started=false,rate=0,air=0,needPlace=true,shake=0,clock=1e4;
+let stage,W,sim,rig,hands,S,prev=null,free={l:0,t:0,r:1,b:1},cur='whole',follow=!reduce.matches,since=0,night=null,started=false,rate=0,air=0,needPlace=true,shake=0,clock=1e4;
 
 /* ------------------------------------------------------------------ loading */
 async function boot(){
@@ -38,7 +38,8 @@ async function boot(){
   const small=Math.min(innerWidth,innerHeight)<600;const q=Qp.has('q')?+Qp.get('q'):(coarse||small?1:2);
   stage=new Stage(canvas,{quality:q});stage.first=true;stage.max=coarse||small?2:3;stage.fixed=Qp.has('q');W=stage.init(man.mats);W.setMat('W.lamp',{emit:[5,2.2,.5]});stage.wide=[.15,-3.7,2.4];
   const files=k=>[...k].map(c=>man.files.find(f=>f.st===c)),first=files(FIRST);
-  const total=first.reduce((a,f)=>a+f.bytes,0);let got=0;const bar=$('#prog i');const prog=n=>{got+=n;bar.style.width=Math.min(100,got/total*96)+'%'};
+  const total=first.reduce((a,f)=>a+f.bytes,0);let got=0,made=0;const bar=$('#prog i'),draw=()=>{bar.style.width=Math.min(100,got/total*66+made*32)+'%'},prog=n=>{got+=n;draw()};
+  const shaders=stage.prepare(dark(),k=>{made=k;draw()});
   // where every moving part stands at rest: it decides which parts are drawn together
   sim=new Sim(model);S=sim.state();const pose=new Map(),rec={node:(n,p,q)=>pose.set(n,[p[0],p[1],p[2],...(q||[0,0,0,1])]),cord(){}},R=restState();R.asm={b:[0,1].map(k=>({on:1,x:k?.83:-2.25,q:0,v:null,off:[0,-1.7]})),rack:{dy:-1.45,dz:.95},crane:1};
   for(const k in stations)try{stations[k].place(S,rec,sim.M)}catch(e){console.error(k,e)}for(const k in works)try{works[k].place(R,rec)}catch(e){console.error(k,e)}
@@ -62,6 +63,7 @@ async function boot(){
   if(BACK)enterAsk();else visit.go('intro');layout();const ro=new ResizeObserver(layout);for(const s of['#app','#top','#views','#label','#desk','#guide','#wviews'])ro.observe($(s));
   stage.newStation=true;rig.lim.d[1]=24;if(!BACK){visit.place();rig.jump(visit.goal())}
   if(!BACK&&!reduce.matches&&!stage.fixed){const g=visit.goal();rig.jump({...g,a:g.a-.30,e:g.e+.05,d:g.d*.86})} // the first look: step in from the left
+  $('#vmsg').textContent='Polishing the brass';await shaders; // the parts are here, but the graphics driver may still be at work
   frame(performance.now());bar.style.width='100%';$('#veil').classList.add('off');
   if(!BACK&&!reduce.matches&&!stage.fixed)visit.look('open',3600);
   setTimeout(()=>{$('#veil').hidden=true;$('#veil').classList.add('dip')},800);
@@ -77,7 +79,7 @@ async function unpack(list,add,m){
     for(const {f,p} of jobs){const D=await p;if(!visit.waiting&&!want)await calm();const sts=add(f,D);if(f.st==='F')makeHands();for(const st of sts){W.show(st,false);stage.warm(st)}left.shift();done++;await new Promise(r=>setTimeout(r,30))}
     m.ready=true;m.frac=1}catch(e){console.error(e);m.failed=true;m.retry=()=>unpack(left,add,m)}
   visit.need=true}
-function theme(){const n=dark();if(n===night&&stage.env)return;night=n;stage.setTheme(n)}
+function theme(){const n=dark();if(n===night)return;night=n;if(!window.READY)stage.setTheme(n);else stage.prepare(n).then(()=>{if(night===n)stage.setTheme(n)})} // day and night have different shader programs: the picture changes over once they are made
 
 /* ------------------------------------------------------------------ the machine */
 const out={node:(n,p,q)=>W.node(n,p,q),cord:(n,p,r,m)=>stage.cords.add(p,r,m)};
@@ -158,21 +160,25 @@ function buildDesk(){
   $('#again').onclick=()=>BACK?mode==='works'?leave():toParts():toWorks();const lb=$('#lb');if(lb)lb.addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b)b.dataset.b==='swap'?swap():toParts()});
   $('#snd').onclick=()=>{if(sound.on)sound.mute();else sound.unmute();drawSnd()};drawSnd();
   $('#bare').onclick=()=>{const on=app.classList.toggle('bare');$('#bare').setAttribute('aria-pressed',on);$('#bare').setAttribute('aria-label',on?'Show the controls':'Hide the controls');layout();if(mode==='works')visit.again_();else if(VIEWS[cur]&&!rig.goal)rig.to(()=>goal(cur),{ms:700})};
-  // how it works: pages of words behind the button; they leave the machine alone, except that "show me" closes them and goes to a view
-  const ab=$('#about'),PAGES=BACK?NOTES2:NOTES;ab.innerHTML=`<div class="nw plate"><nav aria-label="Pages"><ul>${PAGES.map(n=>`<li><button data-n="${n.id}" aria-current="false">${n.n}</button></li>`).join('')}</ul></nav><div class="nb" tabindex="-1"></div><button class="btn nx" id="aboutx">Close</button></div>`;
-  const nb=ab.querySelector('.nb');let byKey=false,pg='what';
-  const page=id=>{pg=id;nb.innerHTML=PAGES.find(n=>n.id===id).h;nb.scrollTop=0;ab.querySelectorAll('[data-n]').forEach(b=>{const on=b.dataset.n===id,n=ab.querySelector('nav');b.setAttribute('aria-current',on);if(on&&n.scrollWidth>n.clientWidth+4)n.scrollTo({left:b.offsetLeft-n.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})});fill(nb,{log:visit.log,cards:visit.total});
-    const can={bench:mode==='works'&&visit.bench.on.has('H'),machine:mode==='ask'};nb.querySelectorAll('.see').forEach(b=>{b.hidden=!can[b.dataset.m]})}; // a view of a part that is not in the hall just now has no button
-  const tog=v=>{ab.hidden=!v;$('#info').setAttribute('aria-expanded',v);if(v){page(pg);$('#aboutx').focus({preventScroll:true})}else{if(byKey)$('#info').focus();else document.activeElement&&document.activeElement.blur()}};
-  $('#info').onclick=e=>{byKey=e.detail===0;tog(ab.hidden)};$('#aboutx').onclick=()=>tog(false);
-  ab.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b&&b.dataset.n!==pg)page(b.dataset.n)});
-  nb.addEventListener('click',e=>{const d=e.target.closest('[data-dia]');if(d){dia.open(d.dataset.dia);return}const b=e.target.closest('.see');if(b){byKey=false;tog(false);if(mode==='works')visit.show(b.dataset.v);else goView(b.dataset.v)}});
-  ab.addEventListener('click',e=>{if(e.target===ab)tog(false)});
+  buildAbout();const ab=$('#about');
   $('#diab').onclick=()=>dia.index();$('#le').addEventListener('click',e=>{const b=e.target.closest('[data-dia]');if(b)dia.open(b.dataset.dia)});
   $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-bay]');if(b)tab(b.dataset.bay)});
-  addEventListener('keydown',e=>{if(dia&&dia.shown){if(e.key==='Escape')dia.close();return}if(e.key==='Escape'&&!ab.hidden){tog(false);return}if(!ab.hidden||mode==='works')return;if(e.target.closest('button:not(#crank),select,textarea,input:not([type=range])')&&e.key===' '||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();if(k===' '){e.preventDefault();if(!e.repeat)$('#run').click()}else if(k==='.')$('#step').click();else if(k==='f'&&!e.repeat)$('#follow').click()});
+  addEventListener('keydown',e=>{if(dia&&dia.shown){if(e.key==='Escape')dia.close();return}if(e.key==='Escape'&&!ab.hidden){about(false);return}if(!ab.hidden||mode==='works')return;if(e.target.closest('button:not(#crank),select,textarea,input:not([type=range])')&&e.key===' '||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();if(k===' '){e.preventDefault();if(!e.repeat)$('#run').click()}else if(k==='.')$('#step').click();else if(k==='f'&&!e.repeat)$('#follow').click()});
   app.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='crank'&&e.detail>0&&!b.closest('#dia'))b.blur()}); // after a click the space bar is for the machine again; from the keyboard (detail 0) a button keeps its focus
   crank();document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden&&sound.ctx)sound.ctx.suspend();else if(sound.on)sound.ctx.resume()});
+}
+// how it works: pages of words behind the button; they leave the machine alone, except that "show me" closes them and goes to a view
+let about=()=>{};
+function buildAbout(){
+  const ab=$('#about'),PAGES=BACK?NOTES2:NOTES;ab.innerHTML=`<div class="nw plate"><nav aria-label="Pages"><ul>${PAGES.map(n=>`<li><button data-n="${n.id}" aria-current="false">${n.n}</button></li>`).join('')}</ul></nav><div class="nb" tabindex="-1"></div><button class="btn nx" id="aboutx">Close</button></div>`;
+  const nb=ab.querySelector('.nb');let byKey=false,pg='what';
+  const page=id=>{pg=id;nb.innerHTML=PAGES.find(n=>n.id===id).h;nb.scrollTop=0;ab.querySelectorAll('[data-n]').forEach(b=>{const on=b.dataset.n===id,n=ab.querySelector('nav');b.setAttribute('aria-current',on);if(on&&n.scrollWidth>n.clientWidth+4)n.scrollTo({left:b.offsetLeft-n.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})});fill(nb,visit?{log:visit.log,cards:visit.total}:{});
+    const can=visit?{bench:mode==='works'&&visit.bench.on.has('H'),machine:mode==='ask'}:{};nb.querySelectorAll('.see').forEach(b=>{b.hidden=!can[b.dataset.m]})}; // a view of a part that is not in the hall just now has no button
+  about=v=>{ab.hidden=!v;$('#info').setAttribute('aria-expanded',v);if(v){page(pg);$('#aboutx').focus({preventScroll:true})}else{if(byKey)$('#info').focus();else document.activeElement&&document.activeElement.blur()}};
+  $('#info').onclick=e=>{byKey=e.detail===0;about(ab.hidden)};$('#aboutx').onclick=()=>about(false);
+  ab.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b&&b.dataset.n!==pg)page(b.dataset.n)});
+  nb.addEventListener('click',e=>{const d=e.target.closest('[data-dia]');if(d){dia.open(d.dataset.dia);return}const b=e.target.closest('.see');if(b){byKey=false;about(false);if(mode==='works')visit.show(b.dataset.v);else goView(b.dataset.v)}});
+  ab.addEventListener('click',e=>{if(e.target===ab)about(false)});
 }
 function tab(b){document.querySelectorAll('#tabs [data-bay]').forEach(t=>t.setAttribute('aria-selected',t.dataset.bay===b));document.querySelectorAll('.bay').forEach(x=>x.classList.toggle('show',x.id===b))}
 function gesture(){$('#hint').classList.add('off');if(sound.want&&!sound.on){sound.start();drawSnd()}}
@@ -300,4 +306,6 @@ function adapt(dt){if(stage.fixed||document.hidden)return;if(dt>1.5)return;ft+=(
   if(ft<17.6&&stage.q<stage.max&&stage.q+1<tooMuch&&++fastN>300){stage.setQuality(stage.q+1);fastN=-400}}
 let tooMuch=9; // a quality that was too slow once is not tried again
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();const v=$('#veil');v.hidden=false;v.classList.remove('off');$('#prog').hidden=true;$('#vmsg').textContent='The 3D picture has stopped working. Reload the page to get it back.'});
-boot().catch(e=>{console.error(e);let gl=false;try{gl=!!document.createElement('canvas').getContext('webgl2')}catch(_){}$('#prog').hidden=true;$('#vmsg').textContent=gl?'The machine didn’t load. Reload the page to try again.':'The 3D picture needs WebGL 2, and this browser either doesn’t have it or has it turned off.'});
+boot().catch(e=>{console.error(e);let gl=false;try{gl=!!document.createElement('canvas').getContext('webgl2')}catch(_){}$('#prog').hidden=true;$('#vmsg').textContent=gl?'The machine didn’t load. Reload the page to try again.':'The 3D picture needs WebGL 2, and this browser either doesn’t have it or has it turned off. You can still read how the machine works.';readOnly()});
+// no picture: the pages about the machine can be read all the same
+function readOnly(){if(!$('#about').firstChild)buildAbout();app.classList.add('nopic');const b=document.createElement('button');b.className='btn main';b.textContent='How it works';b.onclick=()=>about(true);$('#veil>div').append(b);addEventListener('keydown',e=>{if(e.key==='Escape')about(false)})}

@@ -143,13 +143,20 @@ export function patchMaterial(mat,kind){ // kind: 'plain' (static / instanced), 
         if(vPalB.z<1.5){vec3 w=vObj*vec3(4.5,38.,38.);float d=amNoise(vObj*2.2);float g=amNoise(w+vec3(0.,d*7.,0.))*.6+amNoise(w*2.3+3.)*.4,h=amNoise(vObj*vec3(30.,420.,420.));diffuseColor.rgb=mix(vPalA.rgb*.5,vPalA.rgb*1.55,smoothstep(.3,.72,g));diffuseColor.rgb=mix(diffuseColor.rgb,vPalA.rgb*.2,smoothstep(.5,.85,h)*.5);}
         else if(vPalB.z<2.5){vec2 c=floor(vWP.xy/1.1);float w=amHash(vec3(c,.5)*7.31);vec3 o=vec3(vWP.xy,0.)+w*19.;float a=amNoise(o*1.6)*.6+amNoise(o*4.1)*.4,f=amNoise(o*26.);diffuseColor.rgb*=mix(.93,1.05,w);diffuseColor.rgb=mix(diffuseColor.rgb,vPalA.rgb*vec3(.86,.82,.75),smoothstep(.35,.7,a)*.5);diffuseColor.rgb*=1.-.16*smoothstep(.5,.8,f);}
         else if(vPalB.z<3.5){float a=amNoise(vWP*.55)*.6+amNoise(vWP*1.3)*.4;diffuseColor.rgb*=mix(.94,1.04,smoothstep(.3,.7,a));}
-        else{float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));diffuseColor.rgb=vPalA.rgb*(.7+.6*amNoise(vObj*160.))+fr*fr*fr*vec3(.16,.03,.028);}
+        else if(vPalB.z<4.5){float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));diffuseColor.rgb=vPalA.rgb*(.7+.6*amNoise(vObj*160.))+fr*fr*fr*vec3(.16,.03,.028);}
       }
       #endif`)
      .replace('#include <envmap_physical_pars_fragment>',THREE.ShaderChunk.envmap_physical_pars_fragment.replace('textureCubeUV( envMap, envMapRotation * reflectVec, roughness )','textureCubeUV( envMap, amBox( reflectVec ), roughness )'))
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vPalA.w+amN*.032*vPalB.x+amN*.026,.045,1.);')
      .replace('#include <metalnessmap_fragment>','float metalnessFactor=vPalB.x;')
-     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vPalE;')
+     .replace('#include <emissivemap_fragment>',/*glsl*/`
+      {vec3 em=vPalE;
+       if(vPalB.z>9.5){ // the lobby behind the door: a lamp hangs under its ceiling, and its walls have the panelling of the gallery
+        vec3 wn=inverseTransformDirection(normal,viewMatrix),L=vec3(8.9,6.1,3.25)-vWP;float d2=dot(L,L);
+        em*=(.10+2.1*max(dot(wn,L)/sqrt(d2)*.85+.15,0.)/(d2+.55))*mix(vec3(.22,.25,.21),vec3(1.),smoothstep(1.125,1.15,vWP.z)*(1.-.5*smoothstep(.02,0.,abs(vWP.z-1.17))));}
+       else if(vPalB.z>8.5){ // a lit globe of opal glass: brightest in the middle, darker and warmer towards its edge
+        float nv=saturate(dot(normalize(vNormal),normalize(vViewPosition)));em*=mix(vec3(.05,.03,.011),vec3(.17,.175,.185),pow(nv,1.6))+vec3(.16,.165,.18)*pow(nv,7.);}
+       totalEmissiveRadiance+=em;}`)
      .replace('#include <aomap_fragment>',/*glsl*/`
       {float ao=amAO();if(vPalB.w>0.){vec3 wn=inverseTransformDirection(geometryNormal,viewMatrix);reflectedLight.indirectDiffuse=diffuseColor.rgb*amRoom(vWP,wn)*vPalB.w;reflectedLight.directDiffuse*=uRoomD;
         if(uSun.x>0.){float sh=1.;
@@ -185,8 +192,8 @@ export function prepassMaterial(kind){
 
 /* ------------------------------------------------------------------ world */
 const ROOMBOOST={'G.plaster':1,'G.ceiling':1,'G.wain':1,'G.stone':1,'G.sill':1,'G.joint':1,'G.paper':1,'G.mount':1,'G.moquette':1,cream:1}; // the room's own surfaces get the light the shortened environment leaves out
-// surfaces with a pattern of their own (see the fragment shader): 1 walnut, 2 stone flags, 3 plaster and paint, 4 velvet
-const PATTERN={walnut:1,'G.stone':2,'G.plaster':3,'G.ceiling':3,'G.wain':3,'G.paper':3,'G.velvet':4,'G.moquette':4};
+// surfaces with a pattern of their own (see the fragment shader): 1 walnut, 2 stone flags, 3 plaster and paint, 4 velvet, 9 the glass of the lamps, 10 the lobby behind the door
+const PATTERN={walnut:1,'G.stone':2,'G.plaster':3,'G.ceiling':3,'G.wain':3,'G.paper':3,'G.velvet':4,'G.moquette':4,'G.opal':9,'G.glow':10};
 // the graphics card has its own copy: let ours go once it is there
 const drop=a=>{a.onUpload(function(){this.array=null})};
 const worth=(n,nv)=>n>=16&&nv>=24||n>=3&&(n-1)*nv>=9000; // instance it, or merge it with its neighbours

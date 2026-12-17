@@ -181,6 +181,7 @@ export function patchMaterial(mat,kind){ // kind: 'plain' (static / instanced), 
       }
       #endif`)
      .replace('#include <envmap_physical_pars_fragment>',THREE.ShaderChunk.envmap_physical_pars_fragment.replace('textureCubeUV( envMap, envMapRotation * reflectVec, roughness )','textureCubeUV( envMap, amBox( reflectVec ), roughness )'))
+     .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace('RE_Direct(','if(directLight.visible)RE_Direct(')) // the candle: out of its reach, or while it is not lit, it costs nothing
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vPalA.w+amN*.032*vPalB.x+amN*.026+amR,.045,1.);')
      .replace('#include <metalnessmap_fragment>','float metalnessFactor=vPalB.x;')
      .replace('#include <emissivemap_fragment>',/*glsl*/`
@@ -329,7 +330,8 @@ export class World{
     for(const[n,id]of this.index){const g=this.ga[id];if(g&&g.st===st)this.index.delete(n)}for(const c of this.dyn)if(c.st===st)this.freeIds.push(...c.ids);
     this.groups=this.groups.filter(g=>g.st!==st);this.statics=this.statics.filter(s=>s.st!==st);this.dyn=this.dyn.filter(c=>c.st!==st);this.stations.delete(st);this.shift.delete(st);this.gone.delete(st);this.dirtyNodes=this.newStatics=this.moved=true}
   // a flat sheet with a picture on it. P: corners (lower left, lower right, upper right, upper left) in its own frame; mat: the palette's colour behind it (gloss, metal)
-  addTex(P,texture,mat,order=0){const std=patchMaterial(Object.assign(new THREE.MeshStandardMaterial({side:THREE.FrontSide}),{userData:{tex:texture}}),'tex');const a=new THREE.Vector3(...P[0]),n=new THREE.Vector3(...P[1]).sub(a).cross(new THREE.Vector3(...P[3]).sub(a)).normalize(),nm=new Int16Array(16);for(let i=0;i<4;i++)nm.set([n.x*32767,n.y*32767,n.z*32767,this.mat(mat)*256],i*4);
+  texStd(tex=null){return patchMaterial(Object.assign(new THREE.MeshStandardMaterial({side:THREE.FrontSide}),{userData:{tex}}),'tex')}
+  addTex(P,texture,mat,order=0){const std=this.texStd(texture),a=new THREE.Vector3(...P[0]),n=new THREE.Vector3(...P[1]).sub(a).cross(new THREE.Vector3(...P[3]).sub(a)).normalize(),nm=new Int16Array(16);for(let i=0;i<4;i++)nm.set([n.x*32767,n.y*32767,n.z*32767,this.mat(mat)*256],i*4);
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P.flat(),3));g.setAttribute('aNM',new THREE.BufferAttribute(nm,4,true));g.setAttribute('aUV',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));g.setIndex([0,1,2,0,2,3]);g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e5);
     const o=this.add(new THREE.Mesh(g,std),'plain',order);o.material=std;const d=this.draw[this.draw.length-1];d.std=std;o.place=(p,q)=>{o.position.set(...p);if(q)o.quaternion.set(...q);o.updateMatrix();o.matrixWorldNeedsUpdate=true;this.moved=true};return o}
   // planes and eye as seen from a shifted station
