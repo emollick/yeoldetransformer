@@ -20,7 +20,7 @@ export class Bench{
     this.W=W;this.stage=stage;this.signs=signs;const F=n=>new Float32Array(n),S=this.S=restState();
     this.rods=new Follow(S.sc,12,.62);this.dx=new Follow(S.hx,13,.6);this.dy=new Follow(S.hy,13,.6);this.flags=new Follow(S.flag,18,.8);
     this.w=0;this.wT=0;this.gear=0;this.right=-1;this.ink=[];this.vis=[0,0,0];this.cur=-1;this.live=true;this.gT=F(732);this.pT=null;this.rate=14;this.on=new Set(MODE);this.plates=this.sets=false;
-    this.out={node:(n,p,q)=>W.node(n,p,q),cord:(n,p,r,m)=>stage.cords.add(p,r,m)};this.rest(true)}
+    this.out={node:(n,p,q,k)=>W.node(n,p,q,k),cord:(n,p,r,m)=>stage.cords.add(p,r,m)};this.rest(true)}
   /* ---- readings */
   rest(now){const lo=new Float32Array(24).fill(-1.5),o8=new Float32Array(8),o12=new Float32Array(12);if(now){this.rods.jump(lo);this.dx.jump(o8);this.dy.jump(o12);this.flags.jump(new Float32Array(24))}else{this.rods.aim(lo);this.dx.aim(o8);this.dy.aim(o12);this.flags.aim(new Float32Array(24))}this.live=true}
   raise(ctx){const f=new Float32Array(24);for(const w of ctx)f[w]=1;this.flags.aim(f)}

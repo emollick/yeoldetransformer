@@ -151,9 +151,9 @@ export function patchMaterial(mat,kind){ // kind: 'plain' (static / instanced), 
      .replace('#include <metalnessmap_fragment>','float metalnessFactor=vPalB.x;')
      .replace('#include <emissivemap_fragment>',/*glsl*/`
       {vec3 em=vPalE;
-       if(vPalB.z>9.5){ // the lobby behind the door: a lamp hangs under its ceiling, and its walls have the panelling of the gallery
+       if(vPalB.z>9.5){ // the lobby behind the door: a lamp hangs under its ceiling, and its walls have the panelling of the gallery. By day it is lighter and less yellow
         vec3 wn=inverseTransformDirection(normal,viewMatrix),L=vec3(8.9,6.1,3.25)-vWP;float d2=dot(L,L);
-        em*=(.10+2.1*max(dot(wn,L)/sqrt(d2)*.85+.15,0.)/(d2+.55))*mix(vec3(.22,.25,.21),vec3(1.),smoothstep(1.125,1.15,vWP.z)*(1.-.5*smoothstep(.02,0.,abs(vWP.z-1.17))));}
+        em*=(mix(.27,.10,uNight)+2.1*max(dot(wn,L)/sqrt(d2)*.85+.15,0.)/(d2+.55))*mix(mix(vec3(.38,.60,.92),vec3(.22,.25,.21),uNight),mix(vec3(1.2,1.4,1.8),vec3(1.),uNight),smoothstep(1.125,1.15,vWP.z)*(1.-.5*smoothstep(.02,0.,abs(vWP.z-1.17))));}
        else if(vPalB.z>8.5){ // a lit globe of opal glass: brightest in the middle, darker and warmer towards its edge
         float nv=saturate(dot(normalize(vNormal),normalize(vViewPosition)));em*=mix(vec3(.05,.03,.011),vec3(.17,.175,.185),pow(nv,1.6))+vec3(.16,.165,.18)*pow(nv,7.);}
        totalEmissiveRadiance+=em;}`)

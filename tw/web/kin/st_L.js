@@ -50,5 +50,6 @@ export function place(S,o){
   });
   for(let v=0;v<24;v++)o.node('L.ram.'+v,[colX(v),RAM.y0-RAM.stroke*K.ram[v],K.bare?-50:RACK.z],qy(K.flip[v]));
   for(const q of[1,2])o.node('L.cas.'+q,[0,gy(BANK[q].g0)+CAS[q].y+CAS[q].dy*K.cas[q],gz(BANK[q].g0)]);
-  o.node('L.heap',[0,0,.500+.050*K.heap-(K.heap<=0?.2:0)]);
+  // the filings: a thin layer on the floor of the tray, which grows wider and higher while the carriages work. Before that they wait far below the hall
+  const u=clamp(K.heap/.9,0,1),w=.92+.08*u;o.node('L.heap',[0,-9.7425*(1-w),u?.5375+.0075*u:-50],null,[1,w,.06+.94*u]);
 }

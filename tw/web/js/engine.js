@@ -186,9 +186,9 @@ export function patchMaterial(mat,kind){ // kind: 'plain' (static / instanced), 
      .replace('#include <metalnessmap_fragment>','float metalnessFactor=vPalB.x;')
      .replace('#include <emissivemap_fragment>',/*glsl*/`
       {vec3 em=vPalE;
-       if(vPalB.z>9.5){ // the lobby behind the door: a lamp hangs under its ceiling, and its walls have the panelling of the gallery
+       if(vPalB.z>9.5){ // the lobby behind the door: a lamp hangs under its ceiling, and its walls have the panelling of the gallery. By day it is lighter and less yellow
         vec3 wn=inverseTransformDirection(normal,viewMatrix),L=vec3(8.9,6.1,3.25)-vWP;float d2=dot(L,L);
-        em*=(.10+2.1*max(dot(wn,L)/sqrt(d2)*.85+.15,0.)/(d2+.55))*mix(vec3(.22,.25,.21),vec3(1.),smoothstep(1.125,1.15,vWP.z)*(1.-.5*smoothstep(.02,0.,abs(vWP.z-1.17))));}
+        em*=(mix(.27,.10,uNight)+2.1*max(dot(wn,L)/sqrt(d2)*.85+.15,0.)/(d2+.55))*mix(mix(vec3(.38,.60,.92),vec3(.22,.25,.21),uNight),mix(vec3(1.2,1.4,1.8),vec3(1.),uNight),smoothstep(1.125,1.15,vWP.z)*(1.-.5*smoothstep(.02,0.,abs(vWP.z-1.17))));}
        else if(vPalB.z>8.5){ // a lit globe of opal glass: brightest in the middle, darker and warmer towards its edge
         float nv=saturate(dot(normalize(vNormal),normalize(vViewPosition)));em*=mix(vec3(.05,.03,.011),vec3(.17,.175,.185),pow(nv,1.6))+vec3(.16,.165,.18)*pow(nv,7.);}
        totalEmissiveRadiance+=em;}`)
@@ -308,11 +308,11 @@ export class World{
   }
   reg(name,kind,a,b,sc){const id=this.kind.length;this.index.set(name,id);this.kind.push(kind);this.ga.push(a);this.gb.push(b);this.last.push({x:NaN,y:0,z:0,a:0,b:0,c:0,d:0,s:sc||null})}
   centre(g,i){const M=g.mat,o=i*16,c=g.ctr;g.cx[i*3]=M[o]*c[0]+M[o+4]*c[1]+M[o+8]*c[2]+M[o+12];g.cx[i*3+1]=M[o+1]*c[0]+M[o+5]*c[1]+M[o+9]*c[2]+M[o+13];g.cx[i*3+2]=M[o+2]*c[0]+M[o+6]*c[1]+M[o+10]*c[2]+M[o+14]}
-  // world transform of a node; cheap when nothing changed
-  node(name,p,q){
+  // world transform of a node; cheap when nothing changed. k: how much larger along its three axes, for the few that grow while they move
+  node(name,p,q,k){
     const id=this.index.get(name);if(id===undefined){if(this.missing.size<400)this.missing.add(name);return}
     const L=this.last[id],x=p[0],y=p[1],z=p[2];let a=0,b=0,c=0,d=1;if(q){a=q[0];b=q[1];c=q[2];d=q[3]}
-    if(L.x===x&&L.y===y&&L.z===z&&L.a===a&&L.b===b&&L.c===c&&L.d===d)return;
+    if(L.x===x&&L.y===y&&L.z===z&&L.a===a&&L.b===b&&L.c===c&&L.d===d)return;if(k)L.s=k;
     L.x=x;L.y=y;L.z=z;L.a=a;L.b=b;L.c=c;L.d=d;this.dirtyNodes=true;
     let m,o;const g=this.ga[id],i=this.gb[id];if(this.kind[id]===2){g.position.set(x,y,z);g.quaternion.set(a,b,c,d);g.placed=true;return}
     let r00=1-2*(b*b+c*c),r01=2*(a*b-c*d),r02=2*(a*c+b*d),r10=2*(a*b+c*d),r11=1-2*(a*a+c*c),r12=2*(b*c-a*d),r20=2*(a*c-b*d),r21=2*(b*c+a*d),r22=1-2*(a*a+b*b);
