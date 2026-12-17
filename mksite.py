@@ -9,7 +9,7 @@ s=re.sub(r'<title>.*?</title>\s*','',s,1,re.S);s=re.sub(r'<meta name="claude:[^>
 m=re.match(r'\s*<style>(.*?)</style>(.*)$',s,re.S);css,body=m.group(1),m.group(2)
 assert '<div id="app">' in body
 body=body.replace('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js','./vendor/three.module.min.js');assert 'vendor/three' in body
-D='A small language model made of rods, cords, cams and falling tablets. Ask it whether the tea is hot and watch it work out the answer, one word per turn of the drum. Every part moves because the part before it moved.'
+D='A small language model made of rods, cords, cams and falling tablets. Ask it whether the tea is hot and watch it work out the answer, one word per turn of the drum.'
 head=f'''<!doctype html>
 <html lang="en">
 <head>

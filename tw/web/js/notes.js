@@ -7,12 +7,9 @@ const T=(a,b)=>`<tr><th scope="row">${a}</th>${b.map(c=>`<td>${c}</td>`).join(''
 const bench=v=>` <button class="see" data-v="${v}" data-m="bench">show me</button>`,mach=v=>` <button class="see" data-v="${v}" data-m="machine">show me</button>`;
 const W=s=>`<b class="w">${s}</b>`,dg=(id,t='diagram')=>` <button class="dg" data-dia="${id}">${t}</button>`; // opens one of the interactive diagrams
 const HOME='https://the-answering-machine.netlify.app',link=t=>`<a href="${HOME}" target="_blank" rel="noopener">${t}</a>`;
-// the sibling page: the same visit taken in the other order. The sentence below is written for the page that starts at the
-// bench; `turned` swaps it for the other way round on the page that starts at the machine
+// the other version of this page: the same visit in the other order. Each version names the other at the end of its first page
 const TRAINFIRST='https://train-the-answering-machine.netlify.app',MACHINEFIRST='https://ask-and-train-the-answering-machine.netlify.app';
 const to=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
-const ORDER1=`<p>This visit goes forwards, from the empty bench to the finished machine. If you would rather start at the machine and work back to the bench it came from, that is ${to(MACHINEFIRST,'Ask and Train the Answering Machine')}.</p>`;
-const ORDER2=`<p>This visit goes backwards, from the finished machine to the bench its parts came from. If you would rather start at the empty bench and build up to the machine, that is ${to(TRAINFIRST,'Train the Answering Machine')}.</p>`;
 
 // what the machine is, and what its design settles before any training: the same on both pages
 const ABOUT=`<p>The Answering Machine is a language model. It’s the same kind of program that’s inside ChatGPT, except that it’s made of brass, levers and cords. A language model reads the text so far and works out which word should come next. This one knows 24 words.</p>
@@ -43,7 +40,9 @@ ${ABOUT}
 <dt>Train</dt><dd>You train it, starting with one card and one screw and then with all of them.</dd>
 <dt>Cut</dt><dd>Cutters copy the heights of the screws into brass plates.</dd>
 <dt>Assemble</dt><dd>You put the missing parts into the machine.</dd>
-<dt>Ask</dt><dd>You ask the machine questions, and it answers with the numbers you trained.</dd></dl>`},
+<dt>Ask</dt><dd>You ask the machine questions, and it answers with the numbers you trained.</dd></dl>
+<h3>If you’d rather start with the machine</h3>
+<p>There’s another version of this page where you ask the finished machine questions first. Then you take out the parts that hold its trained numbers and train the model again yourself. It’s called ${to(MACHINEFIRST,'Ask and Train the Answering Machine')}.</p>`},
 
 {id:'train',n:'Training',h:`<h2>How training works</h2>
 <h3>The examples</h3>
@@ -143,8 +142,6 @@ ${T('Perplexity after training',['about 1.02, on its own cards','20.5, on newspa
 <p>The model was trained 480 times as a test, each time from new random numbers and often with other facts on the board. It learned all 56 facts every time.</p>
 <h3>The first Answering Machine</h3>
 <p>This page works with a copy of it. The first machine’s own numbers took 65,000 nudges and were the best of twelve trainings. ${link('Visit the first Answering Machine')}</p>
-<h3>The other way round</h3>
-${ORDER1}
 <p class="note">The bench, the machine and this page were designed, modelled in Blender, programmed and tested with a large language model.</p>`},
 
 {id:'use',n:'Using this page',h:`<h2>Using this page</h2>
@@ -171,7 +168,9 @@ ${ABOUT}
 <dt>Parts</dt><dd>You see what each of the three parts with trained numbers does, and then you take them out.</dd>
 <dt>Train</dt><dd>You go back to the bench where the machine was trained, turn the screws back to random heights, and train the model yourself.</dd>
 <dt>Cut</dt><dd>Cutters copy the heights of the screws into brass plates.</dd>
-<dt>Assemble</dt><dd>You put the parts back into the machine, this time with your own numbers.</dd></dl>`,
+<dt>Assemble</dt><dd>You put the parts back into the machine, this time with your own numbers.</dd></dl>
+<h3>If you’d rather start with the training</h3>
+<p>There’s another version of this page that starts at the empty bench, so you train the model before you see the machine run. It’s called ${to(TRAINFIRST,'Train the Answering Machine')}.</p>`,
 use:`<h2>Using this page</h2>
 <p>Drag to look around, and scroll or pinch to zoom in. A “show me” button on these pages closes the page and moves the camera to the part it’s about. With the buttons at the top right you can turn the sound on or off and hide the text.</p>
 ${DIAS('the machine')}
@@ -189,8 +188,7 @@ ${BLOCKS}
 ${KEYS}`},
 turned=[['and none of the results are stored in advance. Every training starts','and none of the results are stored in advance. (The only stored numbers are the ones the machine has when you arrive.) Every training starts'],
  ['<li>If the first guess isn’t clearly wrong','<li>When you undo the training, the screws go straight to new random heights. The steps of the machine’s own training weren’t kept.</li>\n<li>If the first guess isn’t clearly wrong'],
- ['This page works with a copy of it. The first machine’s own numbers took 65,000 nudges and were the best of twelve trainings.','This page works with a copy of it, which starts out with the first machine’s numbers. Those took 65,000 nudges and were the best of twelve trainings.'],
- [ORDER1,ORDER2]];
+ ['This page works with a copy of it. The first machine’s own numbers took 65,000 nudges and were the best of twelve trainings.','This page works with a copy of it, which starts out with the first machine’s numbers. Those took 65,000 nudges and were the best of twelve trainings.']];
 for(const [a] of turned)if(!NOTES.some(n=>n.h.includes(a)))console.error('notes.js: not found',a);
 export const NOTES2=NOTES.map(n=>({...n,h:other[n.id]||turned.reduce((h,[a,b])=>h.replace(a,b),n.h)}));
 
