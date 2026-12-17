@@ -165,8 +165,9 @@ CUT = """(async()=>{const v=AM.visit,rest=()=>new Promise(r=>setTimeout(r,60));v
 # the carriages at work, until the heap of filings in the tray has grown to h (.9 when all is cut)
 CUTTING = """(()=>{const v=AM.visit;if(v.id!=='cut2'){v.go('cut1');AM.skip(4);v.go('cut2');AM.skip(1)}AM.until(()=>v.S.cut.heap>%s,120,1/30);v.look('stacks');AM.skip(1.2);return v.S.cut.heap})()"""
 
-# close above the tray with the filings
-TRAY = "(()=>{AM.rig.jump({x:.62,y:-9.75,z:.58,w:.55,h:.3,a:-.35,e:.55});AM.rig.goal=AM.rig.fly=null;AM.stage.dirty=true})()"
+# close above the tray with the filings, without the plates of text; and the plates back again
+TRAY = "(()=>{document.querySelector('#app').classList.add('bare');AM.rig.lim.d[0]=.3;AM.rig.s={...AM.rig.s,x:.62,y:-9.8,z:.58,d:1.3,a:-.35,e:.55};AM.rig.goal=AM.rig.fly=null;AM.stage.dirty=true})()"
+PLATES = "document.querySelector('#app').classList.remove('bare')"
 
 # How much do the filings flicker? One view is drawn six times, each time shifted by another part of a pixel, and the pictures are shifted back again. What still differs between them is flicker.
 # Gives for a view and a height h of the heap: pixels of the heap, brightness, contrast of the grain, flicker of single pixels, flicker after a soft filter (as the eye sees it)
@@ -220,7 +221,7 @@ def fps(page, ver, scheme, n):
         if page == 1:
             t.until('AM.visit.machine.ready'); take('opening'); t.js("AM.visit.go('meter');AM.skip(6)"); take('meter')
             for v in ('bench', 'screws', 'cards', 'rec'): t.js(f"AM.visit.look({json.dumps(v)});AM.skip(3)"); take('view_' + v)
-            t.js("(()=>{const v=AM.visit;v.go('run');v.guide=false;v.halt=null;v.leg++;AM.skip(5)})()"); take('training'); t.js(TRAIN_ON); t.js(CUTTING % .5); take('cutting'); t.js(TRAY); take('filings'); t.js(CUT); t.js('AM.skip(4)'); take('finished_machine'); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); time.sleep(2.5); take('asking')
+            t.js("(()=>{const v=AM.visit;v.go('run');v.guide=false;v.halt=null;v.leg++;AM.skip(5)})()"); take('training'); t.js(TRAIN_ON); t.js(CUTTING % .5); take('cutting'); t.js(TRAY); take('filings'); t.js(PLATES); t.js(CUT); t.js('AM.skip(4)'); take('finished_machine'); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); time.sleep(2.5); take('asking')
         else: time.sleep(2); take('asking')
         t.js("document.querySelector('#go').click()"); time.sleep(1); take('answering'); t.js('AM.sim.speed=20'); take('answering_fast')
     except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]
@@ -267,7 +268,7 @@ def pics(page, ver, scheme, n):
             for v in ('bench', 'tabs', 'screws', 'cards', 'cutters'): t.js(f"AM.visit.look({json.dumps(v)});AM.skip(3)"); shot('2_' + v)
             t.js(TO_READY); t.js('AM.skip(3)'); shot('3_trained'); t.js("AM.visit.look('rec');AM.skip(3)"); shot('3_recorder')
             for k, h in (('early', .1), ('half', .5)): t.js(CUTTING % h); shot('3_cutting_' + k, .6)
-            t.js(TRAY); shot('3_tray_half', .6); t.js(CUT); t.js('AM.skip(4)'); shot('4_finished'); t.js(TRAY); shot('4_tray', .6); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); shot('5_machine', 2.5)
+            t.js(TRAY); shot('3_tray_half', .6); t.js(PLATES); t.js(CUT); t.js('AM.skip(4)'); shot('4_finished'); t.js(TRAY); shot('4_tray', .6); t.js(PLATES); t.js('AM.visit.toMachine()'); t.until('AM.mode==="ask"'); shot('5_machine', 2.5)
         t.js("document.querySelector('#bare').click()")
         for k, g in room: cam(g); shot('6_' + k)
     except Exception as e: r['failed'] = f'{type(e).__name__}: {e}'[:700]

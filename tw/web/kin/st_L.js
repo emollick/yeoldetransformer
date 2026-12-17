@@ -51,5 +51,5 @@ export function place(S,o){
   for(let v=0;v<24;v++)o.node('L.ram.'+v,[colX(v),RAM.y0-RAM.stroke*K.ram[v],K.bare?-50:RACK.z],qy(K.flip[v]));
   for(const q of[1,2])o.node('L.cas.'+q,[0,gy(BANK[q].g0)+CAS[q].y+CAS[q].dy*K.cas[q],gz(BANK[q].g0)]);
   // the filings: a ridge along the middle of the tray, which grows wider and higher while the carriages work. Before that it waits far below the hall
-  const h=Math.sqrt(clamp(K.heap/.9,0,1));o.node('L.heap',[0,-9.7425*(1-h),h?.541+.004*h:-50],null,[1,h,h]);
+  const h=Math.sqrt(clamp(K.heap/.9,0,1)),w=.986*h;o.node('L.heap',[0,-9.7425*(1-w),h?.541+.004*h:-50],null,[1,w,h]); // .986: at its full width the heap ends inside the walls of the tray, not in front of them
 }
