@@ -186,10 +186,10 @@ export function patchMaterial(mat,kind){ // kind: 'plain' (static / instanced), 
           vec2 q=vWP.xy*210.,d=max(abs(dFdx(q))+abs(dFdy(q)),1e-3);float s;
           if(dot(vObj,vObj)<1.)s=amHash(floor(vObj*210.)); // a chip that flies
           else{
-            vec2 l=max(vec2(0.),log2(d*2.)),k=floor(l),f=l-k,e=exp2(-k);float a=length(f),w=a/(a+length(1.-f)),v0=.7*(1.-w),v1=.7*w+.3*(1.-w),v2=.3*w;
+            vec2 l=max(vec2(0.),log2(d*2.)),k=floor(l),f=l-k,e=exp2(-k);float L=l.x+l.y,a=length(f),w=a/(a+length(1.-f)),v0=.7*(1.-w),v1=.7*w+.3*(1.-w),v2=.3*w;
             vec3 g=amGrain(q*e,min(d*e,1.),k)*v0+amGrain(q*e*.5,d*e*.5,k+1.)*v1+amGrain(q*e*.25,d*e*.25,k+2.)*v2;
-            g=(g-.5)*sqrt(.58/(v0*v0+v1*v1+v2*v2))/(1.+.25*(l.x+l.y)); // as strong at every step, and a little weaker with the distance
-            s=.5+g.x;amT=(viewMatrix*vec4(g.yz*.8,2.5,0.)).xyz;}
+            g=(g-.5)*sqrt(.58/(v0*v0+v1*v1+v2*v2))/(1.+.25*L); // as strong at every step, and a little weaker with the distance
+            s=.5+g.x;amT=(viewMatrix*vec4(g.yz*.8/(1.+.25*L*L),2.5,0.)).xyz;} // from far off the tilt fades: hundreds of tiny glints would only flicker
           diffuseColor.rgb*=mix(.3,1.7,s*s);amR=(s-.5)*.3;}
         #ifdef AM_CURT
         else if(vPalB.z<7.5){float fr=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));float nap=amNoise(vec3(vObj.x*9.,0.,vObj.z*2.6))*.55+amNoise(vec3(vObj.x*60.,1.,vObj.z*14.))*.45;diffuseColor.rgb=(vPalA.rgb*(.55+.75*nap)+pow(fr,2.2)*vPalA.rgb*5.)*mix(.22,1.,vFold);}
