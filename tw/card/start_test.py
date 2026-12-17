@@ -1,9 +1,10 @@
 """Measures the three machine pages in a real Chrome: the version that is live against the new one.
 Both are read from this computer (a small file server on 127.0.0.1), so that the internet makes no difference.
 
-  python start_test.py --live <folder> --new <folder> --out <folder> [--chrome <chrome.exe>] [--parts cold,fps,grain,pics,ladder,gpu] [--quick] [--headless]
+  python start_test.py --live <folder> --new <folder> --out <folder> [--chrome <chrome.exe>] [--parts cold,fps,grain,pics,ladder,gpu] [--public] [--quick] [--headless]
 
 <folder> for --live and --new: a copy of the repository (tw/web holds the two training pages, site the machine page).
+With --public the new version is not read from --new but from the three public addresses, so its times include the internet.
 Every "cold" run begins with an empty Chrome profile inside --out, so Chrome has none of the page's shader programs in store. Python 3.9 or newer, nothing to install."""
 import argparse, base64, functools, http.server, json, os, pathlib, shutil, socket, struct, subprocess, sys, threading, time, urllib.request
 
@@ -12,7 +13,7 @@ A.add_argument('--live', required=True); A.add_argument('--new', required=True);
 A.add_argument('--chrome', default=r'C:\Program Files\Google\Chrome\Application\chrome.exe')
 A.add_argument('--parts', default='cold,fps,grain,pics'); A.add_argument('--only', default=''); A.add_argument('--repeat', type=int, default=2)
 A.add_argument('--schemes', default='light,dark'); A.add_argument('--variants', default='', help='for gpu: filings,lamps,normals,all,engine'); A.add_argument('--pages', default='1,2,3', help='for gpu')
-A.add_argument('--quick', action='store_true'); A.add_argument('--headless', action='store_true')
+A.add_argument('--public', action='store_true', help='read the new version from the public addresses'); A.add_argument('--quick', action='store_true'); A.add_argument('--headless', action='store_true')
 a = A.parse_args(); OUT = pathlib.Path(a.out).resolve(); OUT.mkdir(parents=True, exist_ok=True); (OUT / 'pics').mkdir(exist_ok=True)
 HERE = pathlib.Path(__file__).resolve().parent; HOOK = (HERE / 'hook.js').read_text(encoding='utf-8')
 LOG = open(OUT / 'log.txt', 'a', encoding='utf-8')
@@ -46,7 +47,8 @@ for v in filter(None, a.variants.split(',')):
     if v == 'engine': PORT['live_new-engine'] = {'tw': serve(pathlib.Path(a.live) / 'tw' / 'web', variant([]))} # the other way round: the live pages with the new shader
     else: PORT['new_live-' + v] = {'tw': serve(pathlib.Path(a.new) / 'tw' / 'web', variant(CUTS if v == 'all' else [v]))}
 PAGE = {1: ('tw', 'index.html'), 2: ('tw', 'index2.html'), 3: ('site', 'index.html')}
-def url(page, ver, q=''): k, f = PAGE[page]; return f'http://127.0.0.1:{PORT[ver][k]}/{f}{q}'
+PUBLIC = {1: 'https://train-the-answering-machine.netlify.app/', 2: 'https://ask-and-train-the-answering-machine.netlify.app/', 3: 'https://the-answering-machine.netlify.app/'}
+def url(page, ver, q=''): k, f = PAGE[page]; return PUBLIC[page] + q if a.public and ver == 'new' else f'http://127.0.0.1:{PORT[ver][k]}/{f}{q}'
 
 # ---------------------------------------------------------------- a small WebSocket client for Chrome's DevTools
 class Tools:
