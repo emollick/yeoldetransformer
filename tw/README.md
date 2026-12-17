@@ -103,7 +103,33 @@ Every test can read the page straight from the folder `web/`: put `--import ./di
 - `node lab/lesson.mjs 0 130`: 130 trainings that begin with the one-card lesson.
 - `python card/start_test.py --live <folder> --new <folder> --out <folder>`: for a computer with a graphics card. It compares two copies of the repository in a real Chrome, all three pages: how long the first visit takes with an empty browser profile and how long the page stands still, whether *Ask it something* and *Set it going* answer at once (`--parts cold`), pictures a second without the screen's limit (`fps`), which quality the page settles on (`ladder`), how much the brass filings flicker when the camera moves by less than a pixel (`grain`), how many milliseconds the card and the page each spend on one picture (`gpu`), and pictures of the works, the lamps and the doorway (`pics`). With `--variants`, `gpu` also times the new pages with single parts of the live shader, to find out what a part costs. It needs Python 3.9 and Chrome, nothing else. The browser here draws in software and has no driver that compiles, so it shows none of this.
 
-Results on 2026-12-17: both pages were run on a real graphics card for the first time (an RTX 3090, in Chrome on Windows). The whole visit works on both: training to 56 of 56 facts, cutting, assembly by dragging, and right answers. The rate was 56 pictures a second on a 60 Hz screen. The two pages now name each other at the end of the first "How it works" page; `lnk_check` passes, and no other text changed. Phones, other browsers and other graphics cards are still untested.
+Results later on 2026-12-17, after the changes to the look and the start, on the same computer (`card/start_test.py`, every first visit with an empty browser profile, 12 to 16 visits to each version of each page):
+
+| First visit | Ready after, before | now | Longest standstill, before | now |
+|---|---|---|---|---|
+| Training first | 6.3 to 7.2 s | 2.4 to 3.6 s | 5.4 to 5.7 s | 0.4 to 0.7 s |
+| Machine first | 5.0 to 6.3 s | 2.8 to 3.9 s | 3.8 to 5.1 s, and 1.5 to 2.3 s more when the bench arrives | 0.7 to 1.1 s, and none later |
+| The machine page | 4.3 to 5.3 s | 2.2 to 3.2 s | 3.0 to 3.2 s | 0.7 s, once 1.1 s |
+
+In the dark look the training page stood still for 3.0 to 3.3 s after *Ask it something*; the machine is now there after 0.6 s. From the second visit on, the training pages went down to quality 1; now they stay at 2.
+
+Pictures a second on the training page, before → now, at quality 3 and without the limit of the screen (mean of two rounds):
+
+| | The machine answers | The finished machine | Above the filings | First look at the perplexity | The same view later in the run |
+|---|---|---|---|---|---|
+| By day | 92 → 96 | 271 → 265 | 433 → 435 | 745 → 553 | 785 → 784 |
+| In the dark look | 95 → 96 | 278 → 267 | 456 → 406 | 697 → 582 | 785 → 779 |
+
+The first look at the perplexity comes seconds after Chrome has started. Both versions give the card the same 156 drawing commands for a picture there, and later in the run they draw that view equally fast.
+
+| Flicker of the filings as the eye sees it, before → now | Close up | `stacks` | `cards` | `bench` |
+|---|---|---|---|---|
+| By day | 3.7 → 1.6 | 1.2 → 0.7 | 2.6 → 1.0 | 2.0 → 0.5 |
+| In the dark look | 4.8 → 2.5 | 1.6 → 0.9 | 3.3 → 1.3 | 2.4 → 0.7 |
+
+The visits `act1`, `act2`, `bk1`, `bk2`, `pg2`, `first`, `notes`, `over` and `lnk_check` pass in the headless browser (`act2` and `bk2` once more after the last change to the filings), and all 120 notes on the recorder's sheets of 24 trainings can be read. Phones, other browsers and other graphics cards are still untested.
+
+Results earlier on 2026-12-17: both pages were run on a real graphics card for the first time (an RTX 3090, in Chrome on Windows). The whole visit works on both: training to 56 of 56 facts, cutting, assembly by dragging, and right answers. The rate was 56 pictures a second on a 60 Hz screen. The two pages now name each other at the end of the first "How it works" page; `lnk_check` passes.
 
 Results on 2026-12-12, after all texts had been rewritten: `act0`, `act1`, `act2`, `act3`, `touch0`, `slow`, `words`, `first`, `verd`, `cap`, `top`, `ex1` (390 x 844, touch), `ex2`, `notes` (both pages), `cards2`, `bk1` and `bk2` (1440 x 810, and 390 x 844 with touch), `bk3`, `pg2` and `walk2` pass. `act3` breaks the connection on purpose, so it counts 13 errors. `over`: all steps fit at 390 x 844, 414 x 896, 844 x 390, on upright tablets and from 1024 x 768 on. `dfit`: all diagrams fit from 1024 x 768 on; on phones and tablets their panel scrolls, as it did before. `capt`: all captions fit on upright phones and tablets and from 1024 x 768 on. In smaller windows some texts scroll by a line or two, about as many as before the rewrite. `ex2` is for computer sizes only, because on a phone the button of the diagram stands elsewhere.
 
