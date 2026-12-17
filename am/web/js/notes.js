@@ -28,7 +28,7 @@ export const NOTES=[
 <p>Between turns the machine keeps nothing at all except the tablets standing in the carousel, so it cannot plan ahead. When it says ${W('GREAT')}, it has not yet worked out whether the tea is hot.</p>
 <h3>Where the 732 numbers come from</h3>
 <p>Nobody cut those notches to a plan. The depths, and the other settings that decide the scores, were all found by training, and there are 732 of them:</p>
-<ul><li>312 notch depths, thirteen for each of the 24 words;</li>
+<ul><li>312 notch depths, 13 for each of the 24 words;</li>
 <li>384 positions of pulleys on the two walls of levers;</li>
 <li>12 marks on dials;</li>
 <li>24 resting heights, one for each word’s rod.</li></ul>
@@ -38,8 +38,8 @@ export const NOTES=[
 {id:'look',n:'Words and attention',h:`<h2>Words and attention</h2>
 <p>This page and the next follow one turn of the machine: the turn after it has said ${W('GREAT QUESTION !')} ${W('THE TEA IS')}. What comes next could be ${W('HOT')}, ${W('NOT')} or ${W('PERHAPS')}, and which one it is depends on what you asked.</p>
 <h3>Each word is a list of numbers</h3>
-<p>A language model can do nothing but arithmetic, so each word has to reach it as a list of numbers. That list is the word’s embedding, and here it is cut into metal: thirteen notches along the edges of the word’s tablets, each notch as deep as its number. Every word has twelve identical tablets, so it can stand in the context up to twelve times.${see('head')}</p>
-<p>The thirteen are not interchangeable. Two on the top edge make the word’s key and four more its value; three on the bottom edge make its query, and the last four its residual. Attention, below, uses the key, the value and the query. The residual waits for the next page.</p>
+<p>A language model can do nothing but arithmetic, so each word has to reach it as a list of numbers. That list is the word’s embedding, and here it is cut into metal: 13 notches along the edges of the word’s tablets, each notch as deep as its number. Every word has twelve identical tablets, so it can stand in the context up to twelve times.${see('head')}</p>
+<p>Those 13 numbers are not interchangeable. Two on the top edge make the word’s key and four more its value; three on the bottom edge make its query, and the last four its residual. Attention, below, uses the key, the value and the query. The residual waits for the next page.</p>
 <h3>Attention: reaching back for the right word</h3>
 <p>To choose between ${W('HOT')}, ${W('NOT')} and ${W('PERHAPS')}, the machine needs the adjective out of your question, and by now that tablet is seven slots back in the carousel. Attention is the step that reaches back and brings numbers from earlier words forward to the newest one:</p>
 <ol class="steps"><li><b>Compare.</b> The newest word’s query is held against the key of every word in the context, itself included. How far the two lie apart is the mismatch.</li>
@@ -119,7 +119,7 @@ ${T(W('MOON'),['perhaps asleep','not late'])}
 <dt>By 2,100</dt><dd>All 56 are right at once, for a short while.</dd>
 <dt>4,100</dt><dd>The tea question goes wrong for the last time, as ${W('THE TEA IS PERHAPS HOT')}. Training then carries on widening the gap between each right word’s rod and the next tallest, so that a little slack in a lever cannot change an answer.</dd></dl>
 <h3>What the numbers turned out to mean</h3>
-<p>Nobody told the machine what any of its numbers should stand for, but patterns appeared anyway. Six of the eight nouns ended up sharing a key, so attention weighs them alike and it is their values that tell them apart. All seven adjectives ended up sharing a residual, which is why the machine says the full stop after any of them. The query of ${W('IS')} drifted into matching the position number of the fourth slot, where every taught question keeps its adjective. And the full stop’s own thirteen numbers never moved from their random start: no example has a full stop in front of the word being predicted, so nothing those numbers did could change the loss.</p>`},
+<p>Nobody told the machine what any of its numbers should stand for, but patterns appeared anyway. Six of the eight nouns ended up sharing a key, so attention weighs them alike and it is their values that tell them apart. All seven adjectives ended up sharing a residual, which is why the machine says the full stop after any of them. The query of ${W('IS')} drifted into matching the position number of the fourth slot, where every taught question keeps its adjective. And the full stop’s own 13 numbers never moved from their random start: no example has a full stop in front of the word being predicted, so nothing those numbers did could change the loss.</p>`},
 
 {id:'try',n:'Train it yourself',h:`<h2>Train it yourself</h2>
 <p>Everything on this page runs on the 732 numbers that training left behind. Two companion pages let you go and find those numbers instead of inheriting them. You start at a bench of brass screws, one screw per number, turn one by hand to see what it does to the loss, then let the engine nudge all 732 until the machine has learned its facts. A cutter stamps your numbers into brass, and you put the parts into the machine and ask it something. The training is real arithmetic running in your browser, not a recording, so the machine at the end answers on the numbers you found.</p>
