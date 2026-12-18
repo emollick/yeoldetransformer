@@ -6,7 +6,7 @@ A working language model designed as a machine of rods, cords, cams and falling 
 
 It was modelled part by part in Blender, by code, from a single description of how every part moves. The same description runs the interactive page, so the film and the page are two views of one machine.
 
-**Interactive page:** https://the-answering-machine.netlify.app (open *How it works* for the explanations, including the real training, which you can scrub through).
+**Interactive page:** https://the-answering-machine.netlify.app (open *How it works* for the explanations, including the real training, which you can scrub through). Two further pages let you do the training yourself: https://train-the-answering-machine.netlify.app and https://ask-and-train-the-answering-machine.netlify.app, both built from `tw/` (see *The training works* below).
 
 **Films:** *The Answering Machine* (3 min 36 s) and *The Works* (6 min 51 s), a making-of that shows each mechanism at work, drawn as moving engineer's plates. The films themselves are kept outside this repository, because they are too large for it. Their subtitles are here (`v/film_v4.srt` and `mk/works.srt`), and `am/mkblend.py` rebuilds the Blender file (see below).
 
@@ -44,6 +44,21 @@ The 732 numbers were found by gradient descent (PyTorch, Adam, all 489 examples 
 
 A re-run of the same code and seed (`mk/train_snap.py`, log in `mk/train_snap.log`) saved 580 snapshots along the way and ended on exactly the numbers in `am/m11.json` and `am/model.json` (PyTorch 2.15 on the CPU, one thread; other builds may not reproduce it bit for bit). `mk/train_say.py` records what it answered at each snapshot, and `mk/train_json.py` turns both into the page's training chart (`am/web/data/train.json`); the snapshots and answers are included (`mk/train_snap.npz`, `mk/train_say.npz`). Every answer opened "GREAT QUESTION !" after seven steps; its first facts (two at once) came after 45.
 
+## The training works
+
+Two more pages, in `tw/`, where a visitor trains the 732 numbers. A bench of brass screws stands in the same gallery, one screw for every number, in three sloping banks. You guess a covered word, see what the model guesses, turn one screw by hand and watch what that does to the loss on this card and on all of them. Then a steam engine turns all 732 screws at once until the model has learned its facts. A pen marks the loss on a roll of paper, and number plates from 1 to 24, with one more marked OVER 24, show the perplexity and drop as it falls. Three cutters copy the heights of the screws into brass tablets and pulley plates, you put the parts into the machine, and it answers with the numbers you trained.
+
+The training runs in the browser, and none of its results are stored in advance. `tw/web/js/net.js` holds the model and its gradient, and `tw/lab/train.c`, compiled to `tw/web/data/trainer.wasm`, does the same sums faster (the JavaScript runs if the wasm will not load). It does not use the optimiser of `am/train.py`. Its rule is momentum with a limit on each correction, weight decay and a margin term, chosen so that the training finishes during a visit. `tw/README.md` writes it out. In a test of 480 trainings, all of them learned all 56 facts.
+
+Both pages come from one code folder:
+
+- **Train the Answering Machine** (`tw/web/index.html`): https://train-the-answering-machine.netlify.app. The bench comes first and the finished machine last.
+- **Ask and Train the Answering Machine** (`tw/web/index2.html`, written by `node tw/mk2.mjs`, never edited by hand): https://ask-and-train-the-answering-machine.netlify.app. The working machine comes first. Then the visitor takes out its three trained parts and trains the model again at the bench.
+
+Stations H to R are the works themselves (`tw/am/st_H.py` … `tw/am/st_R.py`, kinematics in `tw/web/kin/`). J is the recorder, with the perplexity plates and the fact board you can change; R is the 24 tablets with movable steps that hang below the screws during the training. `tw/README.md` has the folders, the build and the tests.
+
+One thing from the source archive is left out here: its copy of `am/web`, a stale snapshot of the first machine's page. Nothing in the training works reads it, its `kin/core.js` is older than the page's, and `tw/am/export.py` rebuilds what it held.
+
 ## What is where
 
 The page server, the kinematics, the Blender build (`am/mkblend.py`, `am/scene.py`, `am/export.py`, `am/film_worker.py`), the training and the audit (`am/rev/e2e.mjs`) find their files relative to themselves or to the repository root, and run from a clone. Much of the rest still has the original workspace's paths written in: `/home/user/w` (`mksite.py`, the render and assembly scripts, `snd/mix.py`, `v/srt.py`, all of `mk/` and `pgfix/t/`), the shared render folder `/mnt/project-files/answering-machine/` (`pull3.py`, `local4.sh`, `mkbundle.sh`, `worker3.sh`, `am/args.txt`), and `/opt/node-tools` for Playwright (`pgfix/t/lib.mjs`, `am/H_shot.mjs`). The layout below mirrors that workspace.
@@ -64,6 +79,7 @@ The page server, the kinematics, the Blender build (`am/mkblend.py`, `am/scene.p
 | `am/web/` | the interactive page (three.js). `js/notes.js` holds the *How it works* pages, `data/*.wasm` the packed geometry, `data/train.json` the training record. `index.html` is a fragment for the Claude artifact viewer |
 | `site/`, `mksite.py` | the standalone site deployed to Netlify, built from `am/web` |
 | `pgfix/t/` | browser checks used while fixing the page (Playwright): keyboard, sizes, panels, the built site. They print what they find and save screenshots; there is no pass or fail. They expect the page at `http://localhost:8130` (`node am/H_serve.mjs 8130`) |
+| `tw/` | the training works: the two pages above (`tw/web/`), their Blender stations H to R and the shared machine stations A to G (`tw/am/`), the trainer in C with the experiments behind its rule (`tw/lab/`), and the browser checks at the top level (`tw/*.mjs`, run with `node --import ./disk.mjs <test>`, which needs no server). It is a self-contained copy that works on its own numbers and never touches the first machine's page; its paths expect the folder at `/home/user/tw`. `tw/README.md` explains it |
 | `mk/` | *The Works*, the making-of film: a software renderer that draws the machine as hand-coloured engineering plates (`draw.cpp`, built with `g++ -O3 -march=native -ffast-math -fopenmp -o draw draw.cpp`; `sheet.py`, `ink.py`; the style frame is `mk/t4.png`), the scenes (`mk/scenes/`, rendered with `run.py`), the narration (`script.md`, `nar.py`, word times in `timing.json`), and the cut, sound and subtitles (`cut.py`, `works.srt`). It does not run from this repository: it needs the full-resolution geometry (`mk/pack.py` builds `geo.bin` and `inst.json` from `am/H_cache`, which `am/export.py` writes), skia-python, and paths from the original workspace |
 
 ## Running things

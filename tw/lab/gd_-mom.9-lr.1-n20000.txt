@@ -1,0 +1,8 @@
+-mom .9 -lr .1 -n 20000
+seed 0 facts 56 acc 1.0000 gap 0.319 loss 0.0071 first56 2500 hold 2600 x 1.09 y 1.00 L -2.52 2.78  4.18s 0.209 ms/step
+seed 1 facts 56 acc 1.0000 gap 0.403 loss 0.0049 first56 2000 hold 2000 x 1.00 y 1.00 L -2.61 2.52  4.51s 0.226 ms/step
+seed 2 facts 56 acc 1.0000 gap 0.389 loss 0.0078 first56 1500 hold 4250 x 1.00 y 1.10 L -2.68 2.55  4.17s 0.209 ms/step
+seed 3 facts 55 acc 0.9980 gap -0.155 loss 0.0187 first56 -1 hold -1 x 1.00 y 1.10 L -2.54 3.17  3.94s 0.197 ms/step
+seed 4 facts 56 acc 1.0000 gap 0.451 loss 0.0056 first56 2400 hold 2500 x 1.00 y 1.00 L -2.94 2.74  4.50s 0.225 ms/step
+seed 5 facts 56 acc 1.0000 gap 0.112 loss 0.0133 first56 3050 hold 9700 x 1.03 y 1.10 L -2.80 2.60  4.89s 0.244 ms/step
+GOOD 5 / 6  ND 489  mean 4.36s

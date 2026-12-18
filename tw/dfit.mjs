@@ -1,0 +1,12 @@
+// do the texts of the 20 diagrams fit beside the drawing? For each diagram the height that has to be scrolled, at first and at most after pressing its buttons: node --import ./disk.mjs dfit.mjs [sizes] [page] (DIR=... compares another folder)
+import {createRequire} from 'module';const require=createRequire(import.meta.url);const {chromium}=require('playwright');
+const [sz='1440x810,1280x720,1024x768,960x540,390x844t,844x390t,768x1024t',page='index2.html']=process.argv.slice(2),L='loop cards calc softmax loss slope back nudge wheel first spread plates step round pulley tablet attention row score tea'.split(' ');
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});let err=0;
+for(const s of sz.split(',')){const t=s.endsWith('t'),[W,H]=s.replace('t','').split('x').map(Number),ctx=await b.newContext({viewport:{width:W,height:H},reducedMotion:'reduce',hasTouch:t,isMobile:t}),p=await ctx.newPage();p.setDefaultTimeout(600000);p.on('pageerror',e=>{err++;console.log('ERR',e.message)});
+  await p.goto('http://127.0.0.1:8202/'+page+'?q=0');await p.waitForFunction('window.READY&&AM.visit.hall.ready',null,{timeout:300000});await p.evaluate(()=>AM.skip(2));const out=[];
+  const m=()=>p.evaluate(()=>{const w=document.querySelector('#dia .dw'),v=document.querySelector('#dia .dv svg'),r=v?v.getBoundingClientRect():{width:0,height:0},cut=[...document.querySelectorAll('#dia .dc button,#dia .dc label,#dia .dc .sl,#dia .dc .fx')].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').map(e=>e.textContent.slice(0,20));return {o:w.scrollHeight-w.clientHeight,sw:w.scrollWidth-w.clientWidth,d:Math.round(r.width)+'x'+Math.round(r.height),cut}});
+  for(const id of L){await p.evaluate(id=>AM.dia.open(id),id);await p.waitForFunction(id=>AM.dia.shown&&AM.dia.cur&&AM.dia.cur.id===id,id);await p.waitForTimeout(id==='first'?4500:350);const a=await m();let mx=a.o,cut=new Set(a.cut);const n=await p.evaluate(()=>document.querySelectorAll('#dia .dc button').length);
+    for(let i=0;i<Math.min(n,8);i++){const ok=await p.evaluate(i=>{const e=document.querySelectorAll('#dia .dc button')[i];if(!e||e.disabled)return 0;e.click();return 1},i);if(!ok)continue;await p.waitForTimeout(160);const r=await m();mx=Math.max(mx,r.o);r.cut.forEach(c=>cut.add(c))}
+    out.push(`${id} ${a.o}/${mx}${a.sw>1?' WIDE':''}${cut.size?' CUT '+[...cut]:''} ${a.d}`)}
+  console.log(s.padEnd(10),out.join(' | '));await ctx.close()}
+await b.close();console.log('errors',err);

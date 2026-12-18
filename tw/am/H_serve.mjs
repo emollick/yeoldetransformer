@@ -1,0 +1,7 @@
+// H_serve.mjs: local preview. node H_serve.mjs [port]. Wraps web/index.html the way the Artifact viewer does (the file itself has no doctype/head/body).
+import http from 'http';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
+const W=path.join(path.dirname(fileURLToPath(import.meta.url)),'web'),port=+process.argv[2]||8123;
+const T={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.wasm':'application/wasm','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
+const pre=`<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>`;
+http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';const f=path.join(W,p);if(!f.startsWith(W)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end('no')}
+ r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});if(p==='/index.html')return r.end(pre+fs.readFileSync(f,'utf8')+'</body></html>');fs.createReadStream(f).pipe(r)}).listen(port,()=>console.log('http://localhost:'+port));

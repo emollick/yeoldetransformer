@@ -1,0 +1,20 @@
+import {b,p,ev,load,errors} from './act.mjs';
+await load();
+const rep=async n=>{const r=await ev(()=>{const W=AM.W,st=AM.stage;let adv=0;const N=60;const t=performance.now();for(let i=0;i<N;i++){if(AM.mode==='works')AM.visit.advance(1/60);else{AM.sim.dirty=true;AM.placeAll()}}adv=(performance.now()-t)/N;
+  const R=st.renderer||st.r||null;let info=null;if(R){R.info.autoReset=false;R.info.reset();st.dirty=true;st.forceShadow=true;const a=performance.now();AM.skip(0.001);const c={calls:R.info.render.calls,tri:R.info.render.triangles};R.info.autoReset=true;info=c}
+  return {adv:+adv.toFixed(2),info}});console.log(n.padEnd(22),JSON.stringify(r))};
+console.log(await ev(()=>Object.keys(AM.stage).join(' ')));
+const V=async(a,n)=>{await ev(a);await rep(n)};
+await V(()=>{AM.skip(5)},'opening');await V(()=>{AM.visit.go('facts');AM.skip(3)},'facts');
+await V(()=>{const v=AM.visit;v.go('cards');AM.skip(.2);v.go('guess');AM.skip(.2);v.go('loss');AM.skip(.2);v.go('corr');AM.skip(5)},'corrections');
+await V(()=>{AM.visit.go('turn');AM.skip(2.2)},'nudge close by');
+await V(()=>{AM.visit.go('run');AM.skip(8)},'training, bench');
+await V(()=>{AM.visit.speed=4;AM.until(()=>AM.visit.id==='trained',80,1/30,true);AM.visit.speed=1;AM.visit.go('cut1');AM.skip(5)},'cut one');
+await V(()=>{AM.visit.go('cut2');AM.skip(5)},'cut rest');await V(()=>{AM.until(()=>AM.visit.ph===1,60);AM.skip(1)},'stacks');
+await p.waitForFunction('AM.visit.machine.ready||AM.visit.machine.failed');
+await V(()=>{AM.visit.go('curtain');AM.skip(2.3)},'curtain flight 2.3 s');await V(()=>{AM.skip(1)},'curtain flight 3.5 s');await V(()=>{AM.skip(6)},'curtain, whole');
+await V(()=>{AM.visit.go('rack');AM.skip(2)},'rack');await V(()=>{AM.visit.asm.finish('rack');AM.visit.go('set1');AM.visit.asm.cur.goal=1;AM.skip(4)},'ladder 1');
+await V(()=>{AM.visit.asm.finish('set1');AM.visit.go('push1');AM.skip(1)},'push 1');await V(()=>{AM.visit.asm.finish('push1');AM.visit.go('set2');AM.visit.asm.cur.goal=1;AM.skip(4)},'ladder 2');
+await ev(()=>{for(const k of ['set2','push2','keys']){AM.visit.go(k);AM.visit.asm.finish(k)}AM.visit.go('ready');AM.skip(2);AM.visit.toMachine()});await p.waitForFunction('AM.mode==="ask"');await p.waitForTimeout(1500);await rep('the machine, whole');
+await V(()=>{AM.go('wall2');AM.skip(3)},'second wall');
+console.log('errors',errors());await b.close();

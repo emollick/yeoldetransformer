@@ -1,0 +1,1 @@
+[["@tabs", "AM.visit.go('tabs');AM.skip(4)", 200], ["@tab1", "AM.visit.go('tab1');AM.skip(4)", 200], ["@tab1b", "AM.visit.setNum(.8);AM.skip(1)", 200], ["@p1", "AM.visit.go('caps');AM.skip(5)", 200], ["@p2", "AM.visit.nextKind();AM.skip(5)", 200], ["@dial", "AM.visit.nextKind();AM.skip(5)", 200], ["@rod", "AM.visit.nextKind();AM.skip(5)", 200]]

@@ -1,0 +1,23 @@
+// the page that starts with the finished machine, step by step: node bk1.mjs W H theme tag [touch] [only,only] -> shots/k/<tag>_<n>_<name>.png ; prints text overflow and errors
+import {createRequire} from 'module';const require=createRequire(import.meta.url);const {chromium}=require('playwright');import fs from 'fs';
+const [W=1440,H=810,theme='light',tag='k',touch='',only='']=process.argv.slice(2);fs.mkdirSync('/home/user/tw/shots/k',{recursive:true});const O=only?only.split(','):null;
+const b=await chromium.launch({...(process.env.PX?{proxy:{server:process.env.HTTPS_PROXY}}:{}),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const ctx=await b.newContext({viewport:{width:+W,height:+H},colorScheme:theme,reducedMotion:process.env.CALM?'reduce':'no-preference',hasTouch:!!touch,isMobile:!!touch});const p=await ctx.newPage();p.setDefaultTimeout(600000);let bad=0;
+p.on('console',m=>{const t=m.text();if(!/GPU stall|GL Driver/.test(t)){if(m.type()==='error')bad++;console.log('>',t.slice(0,700))}});p.on('pageerror',e=>{bad++;console.log('ERR',e.message,e.stack?.split('\n').slice(0,6).join(' | '))});
+const t0=Date.now();await p.goto(`${process.env.URL||"http://127.0.0.1:8202/index2.html"}?q=${process.env.Q||1}`);await p.waitForFunction('window.READY',null,{timeout:300000});console.log('ready',((Date.now()-t0)/1000).toFixed(1)+'s');
+let i=0;
+const shot=async n=>{i++;if(O&&!O.includes(n))return;await p.waitForTimeout(260);await p.evaluate(()=>AM.skip(.7,1/20));await p.waitForTimeout(90);await p.screenshot({path:`/home/user/tw/shots/k/${tag}_${String(i).padStart(2,'0')}_${n}.png`});console.log(n,((Date.now()-t0)/1000).toFixed(0)+'s',await p.evaluate(()=>{const on=AM.mode==='works',g=document.querySelector(on?'#gs':'#label');return JSON.stringify({m:AM.mode,id:AM.visit.id,ph:AM.visit.ph,made:AM.visit.made,step:document.querySelector('#steps .now')?.textContent,over:g.scrollHeight-g.clientHeight,side:document.documentElement.scrollWidth-innerWidth,labs:[...document.querySelectorAll('.lab')].filter(e=>!e.hidden).map(e=>e.textContent),on:document.querySelector('#labs').classList.contains('on')})}))};
+const skip=s=>p.evaluate(s=>AM.skip(s,1/20),s),until=(f,m=60)=>p.evaluate(([f,m])=>AM.until(new Function('return '+f),m,1/20),[f,m]),press=t=>p.evaluate(t=>{const b=[...document.querySelectorAll('#gb button,#lb button')].filter(b=>b.offsetParent).find(b=>b.textContent.startsWith(t));if(!b)throw Error('no button '+t+' in '+document.querySelector('#gb').textContent+' / '+document.querySelector('#lb').textContent);b.click()},t);
+const one=async L=>{for(const t of L)try{await press(t);return}catch(e){}throw Error('none of '+L)},ev2=()=>one(['Follow another','Another']),backTo=()=>one(['Undo the training']);
+const mode=m=>p.waitForFunction(m=>AM.mode===m,m);
+await skip(3);await shot('start');
+await p.waitForFunction('AM.visit.hall.ready',null,{timeout:400000});console.log('bench loaded',((Date.now()-t0)/1000).toFixed(1)+'s');
+await press('See how');await mode('works');await p.waitForTimeout(900);await skip(3);await shot('parts');
+if(!process.env.SHORT){await press('See');await skip(2.6);await shot('rackt0');await until('AM.visit.ph===1');await skip(1.5);await shot('rackt1');await press('Continue');await until('AM.visit.ph===1');await skip(6);await shot('wall1t');await press('Continue');await skip(3);await shot('wall2t0');await until('AM.visit.ph===1');await skip(1.5);await shot('wall2t1');await press('Take the')}else await press('Take');
+await skip(2.2);await shot('out0');await skip(2.6);await shot('out1');await until('AM.visit.ph===1');await skip(1.5);await shot('out');
+await press('Go to the training');for(const k of[1,2,3,4,5,6,7]){await skip(.5);await shot('fly'+k)}await until('AM.visit.ph===1');await skip(1.2);await shot('then');
+await press('Follow one');await until('AM.visit.ph===2');await skip(2);await shot('trace');await ev2();await skip(2);await shot('trace2');
+await one(['What the blue','The blue']);await skip(3);await shot('caps1');for(const k of['caps2','caps3','caps4']){await one(['Show another screw','Another screw']);await skip(2.5);await shot(k)}
+await backTo();await skip(3);await shot('blank0');await press('Turn the screws');await skip(2.9);await shot('blank1');await skip(1.4);await shot('blank1b');await until('AM.visit.ph===2');await skip(1);await shot('blank2');
+await press('Turn one');await skip(1.6);await shot('tab1a');await until('!AM.visit.busy');await p.evaluate(()=>{const v=AM.visit;v.hold(v.grabs[2]);v.setNum(.95)});await skip(1);await shot('tab1b');await press('Choose');await skip(3);await shot('facts');
+console.log('errors',bad);await b.close();

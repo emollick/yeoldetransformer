@@ -1,0 +1,15 @@
+STATION F interface (drive; as built). World metres. Single source of truth: F_kin.js (LAY, ARB, GEAR, BEV, MUT, laws). Tell F's owner (st_F) if you need something else.
+Shafts   S1 y=.70 z=.55 r .020, x -3.9235...5.4235, +S.s1 about +x (1 rev per cycle). TS tick camshaft on the same line, x -5.118...-3.9265, r .020, stands still in t 1.2-22.2, one rev in t 22.2-25.2 (F_kin.tsTurns): S1 and TS meet in the standard at x=-3.925.
+         S0 y=.70 z=.25 (24 rev), x 4.72-5.59. GD y=.45 z=.55 r .015, x -4.733...-.200, +S.gd about +x (17 rev per cycle, in ticks 1-17 and 23-24). J (y .857 z .738), L3 (y .98 z .55), O2, L2 behind them, x -4.28...-2.47.
+F -> A   20T m.006 bevel on GD, apex (-4.757,.45,.55), gap straight down at S.gd=0 ; F's last bearing on GD x=-4.620. Riser tappet r .010 butt end (-4.90, .40-.04(S.rise+1.6)/4.6, .55), pusher tappet (-5.02, .40-.04 S.seat, .55),
+         both from roller cams on TS (x -4.90, -5.02 ; base circle .115) ; their guide block y .422-.506, foot plate on the floor x -5.065...-4.872, y .406-.522. Standards at x -4.620 and -5.100 (foot .08 long).
+F -> B   TS plain r .020 for x -4.119...-3.951 (B's clamp cam -3.998, reset cam -4.060). GD plain r .015 for x -3.585...-3.045 (B's 20T mitre, apex -3.2165).
+F -> D   GD ends at x=-.200 (last bearing -.48). Bail pushrod (5.45,.70) r .010, plain z 3.08-4.04, +z S.bailCam/5 (cam on S1 at x=5.414, lever, link) ; guides z .95, 2.06, 3.06, 4.06 ; top of the rod z 4.172+S.bailCam/5 (cap r .0135).
+         In the keyed words F's prop (question / answer lever) holds the rod up at S.bailCam=.36 while the cam falls away.
+D -> F   gate wire of '.' (v=6, x=1.32, y=.015): F clamps a collar r .0112 on it, z 4.474-4.490 - .011 trig ; its pull of .011 works F's bell crank (pivot 1.380,.040,4.470).
+         F pillars stand on D's girder top (z 4.041, y .075, foot r .017) at x 1.380, 2.48, 3.58, 4.68 ; wire y .040, z 4.535 from x 1.38 to the pulley (6.4536,.040,4.505) on the tower head, then down at x 6.4836 to the catch of the starting lever.
+F -> E   half coupling, rear shaft: face y=.44 at (-4.315, z 1.75), disc r .034, angle (12.76 cycle + S.chain)/.20008050 about +y. Upright shaft with two Hooke joints: (-4.315,.98) z .40-.93, (-4.315,.80) z 1.52-1.72 ; column (-4.315,1.13) r .030 z 0-1.83.
+         S1 plain r .020 for x -1.44...-.74 (E's griffe cam at -.95).
+Brake    br = F_kin.brakeOf(S): first word t 0-.5 lever thrown from STOP to RUN ; last word ('.' chosen): catch tripped by S.trig at 18.14, detent roller runs on the stop disc of the dial arbor, drops into its gap 23.1-23.93, shoe on the flywheel rim.
+Tower    bed x 5.28-6.69, y -.70...1.08, z 0-.10 ; columns (5.97|6.53, .13|.77) ; head z 4.45-5.2 ; weight axis (6.25,.45), centre z 3.76 falling .2 rev x 2 pi x .1532 = .1925 m per word (2.50 m in 13 words).
+         Enamel word scale x 6.50-6.56, y .075 ; dial (5.33,-.53,.694) r .156 ; starting lever Q (6.30,-.21,.66) ; question/answer lever (5.554,-.655,.145).
