@@ -1,0 +1,24 @@
+{
+ "code": 0,
+ "seconds": 29.0,
+ "cmd": [
+  "D:\\cth\\blender-5.2.5-windows-x64\\blender.exe",
+  "-b",
+  "D:\\cth\\explainer/scene/base2.blend",
+  "-P",
+  "D:\\cth\\explainer\\src/ex/still.py",
+  "--",
+  "--cams",
+  "wide,ring",
+  "--spp",
+  "48",
+  "--thr",
+  "0.03",
+  "--res",
+  "1280x720",
+  "--out",
+  "D:\\cth\\explainer\\res\\0004_look",
+  "--sets",
+  "{\"a\":{\"moon\":4,\"sky\":6,\"room\":4,\"table\":3,\"exposure\":0.5,\"spots\":2.5},\"b\":{\"moon\":10,\"sky\":14,\"room\":2,\"table\":3,\"exposure\":0.5,\"spots\":2.5},\"c\":{\"moon\":6,\"sky\":10,\"room\":7,\"table\":4,\"exposure\":0.8,\"spots\":4},\"d\":{\"moon\":16,\"sky\":25,\"room\":4,\"table\":4,\"exposure\":0.3,\"spots\":5}}"
+ ]
+}
