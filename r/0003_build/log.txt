@@ -4,3 +4,37 @@ C: objects 915 unique verts 96718 top [('C.j57', 10736), ('C.j76', 6164), ('C.j3
 built C 4.2 s
 built D 17.0 s
 built E 32.1 s
+built F 37.6 s
+built G 1.7 s
+flat 850 105 s
+objects 8096 moving 5432 meshes 1354 unique triangles 1898245 all triangles 10051843
+   D.j80 D.cell.0.0 288 2212
+   D.j30 D.gl.0.0 576 1064
+   D.j43 D.car.0.0 288 1560
+   D.j13 D.lev.0.0 288 1546
+   D.j26 D.pul.0.0 288 1340
+   C.j5 C.gl.0.0 288 1224
+   E.j101 E.ln.0 441 632
+   E.j106 E.ln.1 441 632
+   C.j38 C.sad.0.0 96 2222
+   D.j21 D.clp.0.0 288 712
+   D.j404 D.bar.0 12 16312
+   D.j445 D.rod.0 24 7060
+   C.j57 C.rail.0 12 13948
+   D.j494 D.trl.0 24 6086
+   C.j16 C.lev.0.0 96 1282
+   C.j24 C.rid.0.0 96 1178
+   A.j159 A.slot.0 16 7004
+   D.j410 D.rl.0.0 120 832
+   C.j76 C.rod.0 8 12224
+   E.j114 E.hk.0 126 754
+   C.j342 C.drum.0 12 7843
+   E.j121 E.fg.0 126 592
+   C.j390 C.brk.0 12 6199
+   C.j416 C.tun.0 12 5776
+   D.j1310 D.nc.0 24 2852
+Info: Saved as "base2.blend"
+saved D:\cth\explainer\scene\base2.blend 24.0 MB 107 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
+
+Blender quit
