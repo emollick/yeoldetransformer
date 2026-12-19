@@ -103,7 +103,8 @@ def main():
     if not want and not lim:
         for f in os.listdir(P):
             if f.endswith('.mkv') and f not in keep:os.remove(os.path.join(P,f))
-    ls=os.path.join(P,'list.txt');open(ls,'w').write(''.join("file '%s'\n"%p.replace('\\','/') for p in parts));C=[FF,'-y','-v','error','-f','concat','-safe','0','-i',ls];col=['-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709'];x='aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.10:colorprim=bt709:transfer=bt709:colormatrix=bt709'
+    # the pictures are counted anew: the times inside the parts are rounded to milliseconds, and over 143 parts that made one picture come twice and the rest late by one
+    ls=os.path.join(P,'list.txt');open(ls,'w').write(''.join("file '%s'\n"%p.replace('\\','/') for p in parts));C=[FF,'-y','-v','error','-f','concat','-safe','0','-i',ls,'-vf','setpts=N/(24*TB)','-r','24'];col=['-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709'];x='aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.10:colorprim=bt709:transfer=bt709:colormatrix=bt709'
     if a.fast:r=subprocess.run([*C,'-an','-c:v','libx264','-preset','fast','-crf','20',*col,'-movflags','+faststart+write_colr',a.out],**NW).returncode
     else:
         log=os.path.join(P,'two');b=['-an','-c:v','libx264','-preset','slow','-b:v',f'{a.kb}k','-maxrate','16M','-bufsize','32M','-profile:v','high','-level','4.2','-g','72','-x264-params',x,*col,'-passlogfile',log]
