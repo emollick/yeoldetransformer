@@ -1,0 +1,60 @@
+00:00.593  blend            | Read blend: "D:\cth\explainer\scene\base2.blend"
+00:05.125  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+twins 795 objects 9238 gpu True ready 3.7 s
+cup 60 steam 6
+00:10.750  render           | Saved: 'D:\cth\explainer\res\0014_second\01a_000.39.jpg'
+P 01a 0.39 1.72 4.27 0
+00:13.000  render           | Saved: 'D:\cth\explainer\res\0014_second\01a_004.90.jpg'
+P 01a 4.9 0.07 1.73 0
+00:14.797  render           | Saved: 'D:\cth\explainer\res\0014_second\01a_009.40.jpg'
+P 01a 9.4 0.06 1.74 0
+00:16.578  render           | Saved: 'D:\cth\explainer\res\0014_second\01b_010.03.jpg'
+P 01b 10.03 0.11 1.67 0
+00:18.312  render           | Saved: 'D:\cth\explainer\res\0014_second\01b_012.27.jpg'
+P 01b 12.27 0.07 1.68 0
+00:20.062  render           | Saved: 'D:\cth\explainer\res\0014_second\01b_014.51.jpg'
+P 01b 14.51 0.07 1.69 0
+00:21.843  render           | Saved: 'D:\cth\explainer\res\0014_second\01c_015.09.jpg'
+P 01c 15.09 0.1 1.67 0
+00:23.625  render           | Saved: 'D:\cth\explainer\res\0014_second\01c_018.94.jpg'
+P 01c 18.94 0.07 1.71 0
+00:25.359  render           | Saved: 'D:\cth\explainer\res\0014_second\01c_022.79.jpg'
+P 01c 22.79 0.07 1.66 0
+00:27.140  render           | Saved: 'D:\cth\explainer\res\0014_second\02a_023.40.jpg'
+P 02a 23.4 0.1 1.7 0
+00:28.906  render           | Saved: 'D:\cth\explainer\res\0014_second\02a_026.08.jpg'
+P 02a 26.08 0.06 1.71 0
+00:30.734  render           | Saved: 'D:\cth\explainer\res\0014_second\02a_028.77.jpg'
+P 02a 28.77 0.07 1.75 0
+00:32.515  render           | Saved: 'D:\cth\explainer\res\0014_second\02b_029.17.jpg'
+P 02b 29.17 0.11 1.67 0
+00:34.265  render           | Saved: 'D:\cth\explainer\res\0014_second\02b_030.69.jpg'
+P 02b 30.69 0.06 1.68 0
+00:35.953  render           | Saved: 'D:\cth\explainer\res\0014_second\02b_032.20.jpg'
+P 02b 32.2 0.06 1.65 0
+00:38.000  render           | Saved: 'D:\cth\explainer\res\0014_second\02c_032.47.jpg'
+P 02c 32.47 0.16 1.87 0
+00:39.765  render           | Saved: 'D:\cth\explainer\res\0014_second\02c_033.54.jpg'
+P 02c 33.54 0.06 1.69 0
+00:41.484  render           | Saved: 'D:\cth\explainer\res\0014_second\02c_034.62.jpg'
+P 02c 34.62 0.06 1.66 0
+00:43.250  render           | Saved: 'D:\cth\explainer\res\0014_second\02d_034.90.jpg'
+P 02d 34.9 0.1 1.66 0
+00:44.984  render           | Saved: 'D:\cth\explainer\res\0014_second\02d_036.62.jpg'
+P 02d 36.62 0.07 1.68 0
+00:46.734  render           | Saved: 'D:\cth\explainer\res\0014_second\02d_038.35.jpg'
+P 02d 38.35 0.06 1.68 0
+00:48.531  render           | Saved: 'D:\cth\explainer\res\0014_second\02e_038.79.jpg'
+P 02e 38.79 0.1 1.71 0
+00:50.297  render           | Saved: 'D:\cth\explainer\res\0014_second\02e_041.63.jpg'
+P 02e 41.63 0.06 1.69 0
+00:52.031  render           | Saved: 'D:\cth\explainer\res\0014_second\02e_044.46.jpg'
+P 02e 44.46 0.08 1.65 0
+00:53.828  render           | Saved: 'D:\cth\explainer\res\0014_second\03a_044.99.jpg'
+P 03a 44.99 0.11 1.71 0
+00:55.609  render           | Saved: 'D:\cth\explainer\res\0014_second\03a_047.77.jpg'
+P 03a 47.77 0.08 1.69 0
+00:57.343  render           | Saved: 'D:\cth\explainer\res\0014_second\03a_050.55.jpg'
+P 03a 50.55 0.07 1.66 0
+00:59.203  render           | Saved: 'D:\cth\explainer\res\0014_second\03b_051.14.jpg'
+P 03b 51.14 0.11 1.77 0
