@@ -186,9 +186,10 @@ def m_glow(name,strength,far,colour=LAMP):
     "globes and strips; far = 1: they fade into the ground's even glow with the distance"
     m,nt=newmat(name);g=nd(nt,'Group');g.node_tree=GM;e=nd(nt,'Emission');e.inputs[0].default_value=(*colour,1);v=vals(nt);d=S(nt,nd(nt,'CameraData').outputs['View Distance']);on=S(nt,g.outputs['on'])
     st=smooth((v['camz']-LZ)/maxi(d,1.),.08,.32)                                 # looking down on the rows they no longer stand one behind the other
-    if far:nt.links.new((on*strength*(1.+1.6*st)).o,e.inputs[1])
+    up=1.+1.3*smooth(v['camz'],80.,600.)                                        # and from higher up the lamps are nearly all there is to see
+    if far:nt.links.new((on*strength*(1.+2.65*st)*up).o,e.inputs[1])
     else:                                                                       # single lamps are white-hot near by; from far away, row behind row, they must not add up to white
-        q=smooth(d,110.,430.)*(1.-st);nt.links.new((on*strength*(1.-.74*q)).o,e.inputs[1]);mc=nd(nt,'Mix',data_type='RGBA');nt.links.new(q.o,mc.inputs[0]);mc.inputs[6].default_value=(*colour,1);mc.inputs[7].default_value=(1.,.50,.09,1);nt.links.new(mc.outputs[2],e.inputs[0])
+        q=smooth(d,110.,430.);nt.links.new((on*strength*(1.-.74*q*(1.-st))*up).o,e.inputs[1]);mc=nd(nt,'Mix',data_type='RGBA');nt.links.new(q.o,mc.inputs[0]);mc.inputs[6].default_value=(*colour,1);mc.inputs[7].default_value=(1.,.50,.09,1);nt.links.new(mc.outputs[2],e.inputs[0])
     sh=e.outputs[0]
     if far:gf=nd(nt,'Group');gf.node_tree=GF;oi=nd(nt,'ObjectInfo');nt.links.new(oi.outputs['Location'],gf.inputs[0]);ef=nd(nt,'Emission');nt.links.new(gf.outputs['C'],ef.inputs[0]);nt.links.new(on.o,ef.inputs[1]);mf=nd(nt,'MixShader');nt.links.new(gf.outputs['k'],mf.inputs[0]);nt.links.new(e.outputs[0],mf.inputs[1]);nt.links.new(ef.outputs[0],mf.inputs[2]);sh=mf.outputs[0]
     fogmix(nt,sh,S(nt,g.outputs['fog']),v);m.cycles.emission_sampling='NONE';return m
