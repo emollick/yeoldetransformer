@@ -12,11 +12,11 @@ _x=np.linspace(0,1,8193);SRGB=np.where(_x<=.0031308,_x*12.92,1.055*_x**(1/2.4)-.
 def srgb(a):
     np.clip(a,0,1,out=a);a*=8192;return SRGB[(a+.5).astype(np.int32)]
 def glow(L,k,thr=.10):
-    "light that spreads from bright places, as in a lens: near and far, in linear light. Small copies are enough for the wide parts"
+    "light that spreads from bright places into the dark beside them, as in a lens: near and far, in linear light; a bright place itself gets no brighter (else white cards burn out). Small copies are enough for the wide parts"
     if k<=0:return L
-    y=L.max(2);hi=L*np.clip((y-thr)/(1-thr),0,1)[...,None];o=L+k*.30*cv2.GaussianBlur(hi,(0,0),3.);s=cv2.resize(hi,(W//4,H//4),interpolation=cv2.INTER_AREA);g=.22*cv2.GaussianBlur(s,(0,0),3.5)
-    s=cv2.resize(s,(W//16,H//16),interpolation=cv2.INTER_AREA);e=.17*cv2.GaussianBlur(s,(0,0),3.75)+.08*cv2.GaussianBlur(s,(0,0),10.6);g+=cv2.resize(e,(W//4,H//4),interpolation=cv2.INTER_CUBIC)
-    o+=k*cv2.resize(g,(W,H),interpolation=cv2.INTER_CUBIC);return o
+    y=L.max(2);hi=L*np.clip((y-thr)/(1-thr),0,1)[...,None];o=.30*np.maximum(cv2.GaussianBlur(hi,(0,0),3.)-hi,0);s=cv2.resize(hi,(W//4,H//4),interpolation=cv2.INTER_AREA);h=s.copy();g=.22*np.maximum(cv2.GaussianBlur(s,(0,0),3.5)-h,0)
+    s=cv2.resize(s,(W//16,H//16),interpolation=cv2.INTER_AREA);e=.17*cv2.GaussianBlur(s,(0,0),3.75)+.08*cv2.GaussianBlur(s,(0,0),10.6);g+=np.maximum(cv2.resize(e,(W//4,H//4),interpolation=cv2.INTER_CUBIC)-.25*h,0)
+    o+=cv2.resize(g,(W,H),interpolation=cv2.INTER_LINEAR);return L+k*o
 _g=None
 def grain(F,n):
     "very fine grain, strongest in the middle greys; it also hides the steps in dark gradients"
@@ -40,7 +40,7 @@ FADE_IN=(0.,1.1)
 def level(t,over):
     "how much light the picture has: from black at the start, to black at the end"
     a=sm((t-FADE_IN[0])/(FADE_IN[1]-FADE_IN[0]));e=over.T_PLATE[1];return a*(1-sm((t-e+.1)/1.45))
-GLOW=dict(F1=1.5,F2=1.5,F3=1.3)
+GLOW={**{k:.55 for k in('02a','02b','02c','02d','10m','10n','10o','10p','10q','10r')},'F1':2.6,'F2':2.6,'F3':2.4}      # times --glow; less where white cards fill the picture, more for the lights in the landscape
 def codec(f):return ['-c:v','libx264','-preset','veryfast','-crf','7','-pix_fmt','yuv420p','-x264-params','keyint=24:colorprim=bt709:transfer=bt709:colormatrix=bt709',f]
 VF=['-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709']
 def pipe(out):return subprocess.Popen([FF,'-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-',*VF,*codec(out)],stdin=subprocess.PIPE,**NW)
@@ -76,7 +76,7 @@ def sig(*fs):
     for f in fs:h.update(open(os.path.join(X,f),'rb').read())
     return h.hexdigest()
 def main():
-    A=argparse.ArgumentParser();A.add_argument('fr');A.add_argument('out');A.add_argument('--jobs',type=int,default=6);A.add_argument('--shots',default='');A.add_argument('--t0',type=float);A.add_argument('--t1',type=float);A.add_argument('--kb',type=int,default=5600);A.add_argument('--glow',type=float,default=1.);A.add_argument('--holes',action='store_true');A.add_argument('--parts',default='');A.add_argument('--res',default='1920x1080');A.add_argument('--spp',type=int,default=48);A.add_argument('--mb',type=int,default=1);A.add_argument('--fast',action='store_true');a=A.parse_args()
+    A=argparse.ArgumentParser();A.add_argument('fr');A.add_argument('out');A.add_argument('--jobs',type=int,default=6);A.add_argument('--shots',default='');A.add_argument('--t0',type=float);A.add_argument('--t1',type=float);A.add_argument('--kb',type=int,default=5600);A.add_argument('--glow',type=float,default=.45);A.add_argument('--holes',action='store_true');A.add_argument('--parts',default='');A.add_argument('--res',default='1920x1080');A.add_argument('--spp',type=int,default=48);A.add_argument('--mb',type=int,default=1);A.add_argument('--fast',action='store_true');a=A.parse_args()
     import over
     S=over.Shots();P=a.parts or os.path.join(os.path.dirname(os.path.abspath(a.fr)),'comp');os.makedirs(P,exist_ok=True);want=[q for q in a.shots.split(',') if q];L=[q for q in S.L if not want or q['id'] in want];lim=(a.t0,a.t1) if a.t0 is not None else None
     if lim:L=[q for q in L if q['t1']>lim[0] and q['t0']<lim[1]]
@@ -101,9 +101,9 @@ def main():
         for f in os.listdir(P):
             if f.endswith('.mkv') and f not in keep:os.remove(os.path.join(P,f))
     ls=os.path.join(P,'list.txt');open(ls,'w').write(''.join("file '%s'\n"%p.replace('\\','/') for p in parts));C=[FF,'-y','-v','error','-f','concat','-safe','0','-i',ls];col=['-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709'];x='aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.10:colorprim=bt709:transfer=bt709:colormatrix=bt709'
-    if a.fast:r=subprocess.run([*C,'-an','-c:v','libx264','-preset','fast','-crf','20',*col,'-movflags','+faststart',a.out],**NW).returncode
+    if a.fast:r=subprocess.run([*C,'-an','-c:v','libx264','-preset','fast','-crf','20',*col,'-movflags','+faststart+write_colr',a.out],**NW).returncode
     else:
         log=os.path.join(P,'two');b=['-an','-c:v','libx264','-preset','slow','-b:v',f'{a.kb}k','-maxrate','16M','-bufsize','32M','-profile:v','high','-level','4.2','-g','72','-x264-params',x,*col,'-passlogfile',log]
-        r=subprocess.run([*C,*b,'-pass','1','-f','null','-'],**NW).returncode or subprocess.run([*C,*b,'-pass','2','-movflags','+faststart',a.out],**NW).returncode
+        r=subprocess.run([*C,*b,'-pass','1','-f','null','-'],**NW).returncode or subprocess.run([*C,*b,'-pass','2','-movflags','+faststart+write_colr',a.out],**NW).returncode
     print('done',r,round(os.path.getsize(a.out)/1e6,1),'MB',round(time.time()-t0),'s',flush=True);sys.exit(r)
 if __name__=='__main__':main()

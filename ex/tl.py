@@ -9,6 +9,7 @@ GAP={'01a':3.6,'01b':2.0,'01c':1.1,'02a':1.0,'02b':.9,'03a':1.6,'03b':5.2,'03c':
  '09a':1.4,'09b':.6,'10a':1.4,'10b':.8,'10c':.9,'10d':1.0,'10e':1.2,'11a':1.4,'11b':1.6,'11c':.8,'11d':.7,'11e':.8,
  '12a':1.2,'12b':1.0,'12c':2.6,'13a':3.0,'13b':1.4,'13c':1.2}
 TAIL=17.
+FIRST={'10b_22':.08,'11b_20':.05,'04d_2':.07,'05a_10':.03,'06c_20':.01,'07b_20':.03}     # where the first word is really heard, where the recording's own list of times is wrong
 def words(k,n):
     d=json.load(open(f'{V}/{k}_{n}.json'));c=d['characters'];a=d['character_start_times_seconds'];b=d['character_end_times_seconds'];i=0
     if c[0]=='[':i=c.index(']')+1
@@ -22,6 +23,7 @@ def words(k,n):
             continue
         if cur is None:cur=[c[j],a[j],b[j]];W.append(cur)
         else:cur[0]+=c[j];cur[2]=b[j]
+    if f'{k}_{n}' in FIRST:W[0][1]=FIRST[f'{k}_{n}']
     return W
 def plan():
     best=json.load(open(V+'/best.json'));t=0.;L=[]

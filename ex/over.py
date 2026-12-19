@@ -440,7 +440,7 @@ class Rounds:
 card(w('08d',"that's" if 0 else 'training')-.15,Shots.__name__ and w('08d','And')-.3,'training',[],y=985)
 # --- 9: temperature
 card(w('09a','sixty-four')-.1,a('09b')-.4,'64',['different answers'],bf='i',size=72,pl=1)
-card(w('09b','called')-.1,a('10a')-.5,'temperature',['the higher it is, the more often','a shorter rod gets there first'],x=1330,y=740)
+card(w('09b','called')-.1,a('10a')-.5,'temperature',['the higher it is, the more often','a shorter rod ends up on top'],x=1330,y=740)
 # --- 10: the machine's hundred answers
 TALLY=[('THE TEA IS HOT',23),('THE TEA IS PERHAPS HOT',20),('THE EGG IS HOT',12),('THE GHOST IS PERHAPS HOT',11),('THE QUEEN IS PERHAPS HOT',8),('THE MOON IS NOT HOT',5),('THE CAT IS PERHAPS HOT',5),('THE CHEESE IS NOT HOT',5),('THE GHOST IS NOT HOT',3),('THE TRAIN IS PERHAPS HOT',1),('no proper sentence',7)]
 @lab('10o')
