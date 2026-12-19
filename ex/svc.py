@@ -58,19 +58,21 @@ def fetch():
         except OSError:pass
         return False
     head[0]=sha;log('now at',sha[:9]);return True
-conf={};done=set();running={}
-try:done=set(open(J('done.txt'),encoding='utf-8').read().split())
-except OSError:pass
-def finish(n):
+conf={};done=set();failed=set();running={}
+for q,F in((done,'done.txt'),(failed,'failed.txt')):
+    try:q.update(open(J(F),encoding='utf-8').read().split())
+    except OSError:pass
+def finish(n,ok=True):
     with lk:
-        done.add(n)
-        with open(J('done.txt'),'a',encoding='utf-8') as f:f.write(n+'\n')
+        for q,F in((done,'done.txt'),)+(() if ok else ((failed,'failed.txt'),)):
+            q.add(n)
+            with open(J(F),'a',encoding='utf-8') as f:f.write(n+'\n')
 dirty=threading.Event()
 def push(msg):
     "small results travel on their own branch; the folders of the last 60 jobs stay in it"
     with gl:
         try:
-            os.makedirs(os.path.join(OUTR,'r'),exist_ok=True);st={'time':time.strftime('%Y-%m-%d %H:%M:%S'),'head':head[0][:9],'running':{k:round(time.time()-v['t0']) for k,v in running.items()},'ram':ram(),'gpu':gpu(),'done':len(done),'disk':round(shutil.disk_usage(B).free/2**30)}
+            os.makedirs(os.path.join(OUTR,'r'),exist_ok=True);st={'time':time.strftime('%Y-%m-%d %H:%M:%S'),'head':head[0][:9],'running':{k:round(time.time()-v['t0']) for k,v in running.items()},'ram':ram(),'gpu':gpu(),'done':len(done),'failed':sorted(failed)[-20:],'disk':round(shutil.disk_usage(B).free/2**30)}
             json.dump(st,open(os.path.join(OUTR,'state.json'),'w'),indent=1)
             L=sorted(os.listdir(os.path.join(OUTR,'r')),key=lambda x:os.path.getmtime(os.path.join(OUTR,'r',x)))
             for x in L[:-60]:shutil.rmtree(os.path.join(OUTR,'r',x),ignore_errors=True)
@@ -108,9 +110,9 @@ def job(n,j):
             if n in conf.get('kill',[]) or conf.get('rest',0)>t0 or os.path.exists(J('STOP')):kill(p);code='stopped';break
             if time.time()-last>j.get('beat',90):last=time.time();give(n,out,lg,{'running':round(time.time()-t0)});dirty.set()
     except Exception:code=traceback.format_exc()[-800:]
-    s=round(time.time()-t0,1);log(n,'ended',code,s,'s');give(n,out,lg,{'code':code,'seconds':s,'cmd':c})
-    if code!='stopped' or n in conf.get('kill',[]):finish(n)
-    if j.get('clean',1):shutil.rmtree(out,ignore_errors=True)
+    s=round(time.time()-t0,1);log(n,'ended',code,s,'s');x={'code':code,'seconds':s,'cmd':c};give(n,out,lg,x);big=x.get('big')
+    if code!='stopped' or n in conf.get('kill',[]):finish(n,code==0)
+    if j.get('clean',1) and not big:shutil.rmtree(out,ignore_errors=True)   # files too big for the branch stay here
     running.pop(n,None);dirty.set()
 def pusher():
     last=0
@@ -136,7 +138,7 @@ def main():
             L.sort(key=lambda x:(x[0].get('prio',5),x[1]))
             for j,k in L:
                 if new or conf.get('rest',0)>started and conf.get('rest',0)!=0:break
-                if j.get('after') and j['after'] not in done:continue
+                if j.get('after') and (j['after'] not in done or j['after'] in failed):continue
                 g=j.get('gpu',1);use=sum(v['g'] for v in running.values());cp=sum(1 for v in running.values() if not v['g'])
                 if g and use+g>conf.get('gpu',1) or not g and cp>=conf.get('cpu',2):continue
                 if running and ram()[1]<conf.get('minram',5):continue

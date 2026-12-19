@@ -93,7 +93,7 @@ def night(scene,moon=1.,sky=1.,room=1.,table=1.,exposure=0.):
         if o.get('Gc') or o.name.startswith(('G.sky','G.card')):o.hide_render=True
     L0.refine();world(scene,sky)
     # moonlight through the windows
-    s=lamp('N.moon','SUN',(0,0,30),(0,0,30)-MOON*10 if False else Vector((0,0,30))-MOON*10,1.15*moon,(.60,.74,1.));s.data.angle=math.radians(1.6)
+    s=lamp('N.moon','SUN',(0,0,30),Vector((0,0,30))-MOON*10,1.15*moon,(.60,.74,1.));s.data.angle=math.radians(1.6)
     # the glass ceiling lets in the night: a broad, weak, cool light from above; polished metal sees it
     emit('G.laysky',COOL,.050*sky);lc=bpy.data.objects.get('G.laycard')
     if lc:lc.visible_diffuse=lc.visible_glossy=lc.visible_transmission=True;lc.visible_shadow=False

@@ -341,7 +341,14 @@ def rope(b):
     me=b.join(ob)
     for i in range(N-1):b.put(me,((xs[i]+xs[i+1])/2,y,.842))
 def lamps(b):
-    globe=b.lathe([(.052,.0),(.085,-.03),(.135,-.085),(.160,-.15),(.160,-.20),(.140,-.255),(.10,-.295),(.05,-.318),(0,-.325)],'G.opal',36,60)
+    GP=[(.052,.0),(.085,-.03),(.135,-.085),(.160,-.15),(.160,-.20),(.140,-.255),(.10,-.295),(.05,-.318),(0,-.325)]
+    def cr(P,k=6):   # a smooth line through the points, so that the lamp looks round from near by too
+        Q=[P[0]]+P+[(-P[-2][0],P[-2][1])];o=[]
+        for i in range(1,len(Q)-2):
+            for j in range(k):
+                t=j/k;a,b_,c,d=Q[i-1:i+3];o.append(tuple(.5*(2*b_[q]+(c[q]-a[q])*t+(2*a[q]-5*b_[q]+4*c[q]-d[q])*t*t+(-a[q]+3*b_[q]-3*c[q]+d[q])*t**3) for q in(0,1)))
+        return [(max(0,r),z) for r,z in o]+[P[-1]]
+    globe=b.lathe(cr(GP),'G.opal',96,70)
     fit=b.join([(b.lathe([(0,.16),(.012,.158),(.016,.13),(.03,.12),(.034,.10),(.03,.085),(.04,.07),(.066,.04),(.072,.02),(.070,-.006),(.058,-.012),(.05,-.004),(0,0)],'brass',36),Matrix()),
       (b.cyl(.009,ZC-LAMPZ-.12,'brass',14,z0=.14),Matrix()),(b.lathe([(0,0),(.09,0),(.088,-.012),(.06,-.03),(.03,-.04),(.014,-.06),(0,-.06)],'brass',30),xf((0,0,ZC-LAMPZ)))]+[(b.sphere(.016,'brass',14),xf((0,0,.45))),(b.sphere(.016,'brass',14),xf((0,0,.9)))])
     for i,x in enumerate(LAMPX):

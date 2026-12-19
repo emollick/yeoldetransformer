@@ -9,7 +9,7 @@ MS=xf((0,0,0),(pi/2,0,pi/2))         # local x->y, y->z, z->x
 H=os.path.dirname(os.path.abspath(__file__))
 FONT=os.path.join(H,'font.ttf')
 def geo():
-    return json.loads(subprocess.check_output(['node','--input-type=module','-e',f"import('file://{H}/st_E.js').then(m=>process.stdout.write(JSON.stringify(m.geo())))"],cwd=H))
+    return json.loads(subprocess.check_output(['node','--input-type=module','-e',"import('./st_E.js').then(m=>process.stdout.write(JSON.stringify(m.geo())))"],cwd=H))
 # ------------------------------------------------------------------ 2D
 def circ(r,n=16,c=(0,0),a0=0.):return [(c[0]+r*cos(a0+2*pi*i/n),c[1]+r*sin(a0+2*pi*i/n)) for i in range(n)]
 def arc(c,r,a0,a1,n=6):return [(c[0]+r*cos((a0+(a1-a0)*i/n)*RAD),c[1]+r*sin((a0+(a1-a0)*i/n)*RAD)) for i in range(n+1)]
