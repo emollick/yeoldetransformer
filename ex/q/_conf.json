@@ -1,1 +1,1 @@
-{"gpu": 2, "cpu": 1, "rest": 0, "kill": ["0020_run_a", "0021_run_b"], "minram": 4}
+{"gpu": 1, "cpu": 1, "rest": 0, "kill": ["0020_run_a", "0021_run_b"], "minram": 4}

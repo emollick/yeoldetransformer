@@ -1,0 +1,489 @@
+"""Words, numbers and labels over the finished pictures.
+   O=Over(); O.draw(F,t)      F: 1080 x 1920 x 3, float32, 0..1, red first; changed in place
+   python over.py OUT "ID@T,ID@T"      tries it on the stills of the second round (EX_STILLS = folder with ID_time.jpg)
+Every number comes from the machine itself (kin.mjs) at the time of the picture, or from data/*.json, where it was counted."""
+import os,re,sys,math,json
+import numpy as np,cv2
+from PIL import Image,ImageDraw,ImageFont
+from shotlib import Shots,place,X,FPS,W,H,ev
+TL=json.load(open(X+'/data/tl.json'));LN={l['id']:l for l in TL['lines']};norm=lambda s:re.sub(r'[^a-z0-9]','',s.lower())
+def w(k,word,n=1,end=0):
+    for x in LN[k]['words']:
+        if norm(x[0])==norm(word):
+            n-=1
+            if n==0:return x[2 if end else 1]
+    raise KeyError((k,word))
+a=lambda k:LN[k]['t0'];b=lambda k:LN[k]['t1']
+VOC="IS THE ? GREAT QUESTION ! . NOT PERHAPS TEA CAT MOON TRAIN QUEEN CHEESE GHOST EGG HOT LATE ASLEEP ROUND REAL HUNGRY MINE".split()
+CREAM=(.965,.93,.86);DIM=(.80,.75,.66);GOLD=(1.,.79,.43);BRASS=(.86,.69,.40);WHITE=(1.,1.,1.)
+FN=dict(o='OldStandard-Regular.ttf',ob='OldStandard-Bold.ttf',oi='OldStandard-Italic.ttf',i='Inter-Medium.otf',ir='Inter-Regular.otf',is_='Inter-SemiBold.otf')
+sm=lambda x:0. if x<=0 else 1. if x>=1 else x*x*(3-2*x)
+def fade(t,t0,t1,fi=.35,fo=.30):
+    "0..1: comes at t0, is gone at t1"
+    return min(sm((t-t0)/fi) if fi else float(t>=t0),sm((t1-t)/fo) if fo else float(t<t1))
+def num(v,d=2,plus=0):
+    s=f'{abs(v):.{d}f}';z=float(s)==0
+    return ('' if z else '\u2212' if v<0 else '+' if plus else '')+s
+SS=3;_f={};_t={}
+def font(n,s):
+    k=(n,round(s*SS*4)/4)
+    if k not in _f:_f[k]=ImageFont.truetype(X+'/fonts/'+FN[n],k[1])
+    return _f[k]
+class Sp:
+    "a drawn thing with its shadow: A = colour (already multiplied) and cover at three times the size, S = shadow at the real size; ox, oy = where its own point lies"
+    def __init__(s,A,ox,oy,wd,shadow=1.,m=30):
+        s.wd=wd;s.ox,s.oy=ox,oy;s.A=cv2.blur(A,(SS,SS));s.S=None;s.m=m
+        if shadow:
+            c=cv2.resize(A[...,3],(A.shape[1]//SS,A.shape[0]//SS),interpolation=cv2.INTER_AREA);c=cv2.copyMakeBorder(c,m,m,m,m,cv2.BORDER_CONSTANT,value=0)
+            s.S=np.clip(np.clip(cv2.GaussianBlur(c,(0,0),6.5)*1.5,0,1)*.62+cv2.GaussianBlur(c,(0,0),1.7)*.55,0,.88)*shadow
+def text(parts,size,font_='o',col=CREAM,track=0.,shadow=1.):
+    "parts: a string or [(string, font, colour, size factor), ...] on one line"
+    key=(str(parts),size,font_,col,track,shadow)
+    if key in _t:return _t[key]
+    if isinstance(parts,str):parts=[(parts,)]
+    P=[(p[0],p[1] if len(p)>1 and p[1] else font_,p[2] if len(p)>2 and p[2] else col,p[3] if len(p)>3 else 1.) for p in parts]
+    wd=0.;L=[]
+    for s_,fn,c,k in P:
+        f=font(fn,size*k);tr=track*size*k*SS
+        if tr:
+            for ch in s_:L.append((wd,ch,f,c));wd+=f.getlength(ch)+tr
+        else:L.append((wd,s_,f,c));wd+=f.getlength(s_)
+    pad=int(8*SS);hgt=int(size*1.75*SS)+2*pad;hgt+=(-hgt)%SS;ww=int(wd)+2*pad+int(size*.5*SS);ww+=(-ww)%SS;base=pad+int(size*1.25*SS);base-=base%SS
+    A=np.zeros((hgt,ww,4),np.float32)
+    for x,s_,f,c in L:
+        im=Image.new('L',(ww,hgt),0);ImageDraw.Draw(im).text((pad+x,base),s_,font=f,fill=255,anchor='ls');m=np.asarray(im,np.float32)/255
+        for i in range(3):A[...,i]=A[...,i]*(1-m)+c[i]*m
+        A[...,3]=A[...,3]*(1-m)+m
+    if len(_t)>4000:_t.clear()
+    r=_t[key]=Sp(A,pad/SS,base/SS,wd/SS,shadow);return r
+def put(F,s,x,y,al=1.,ax=0.,k=1.):
+    "x, y: where the start of its line comes (ax .5: middle, 1: end); k: size"
+    if al<=.004:return
+    x-=s.wd*ax*k
+    if s.S is not None:
+        m=s.m;x0,y0=x-(s.ox+m)*k,y-(s.oy+m)*k;blit(F,s.S,x0,y0,1./k,al,shadow=1)
+    blit(F,s.A,x-s.ox*k,y-s.oy*k,SS/k,al)
+def blit(F,A,x0,y0,sc,al,shadow=0):
+    "A lies with its corner at x0,y0; sc: dots of A for a dot of the picture"
+    h,w_=A.shape[:2];X0,Y0=math.floor(x0),math.floor(y0);X1,Y1=math.ceil(x0+w_/sc)+1,math.ceil(y0+h/sc)+1
+    a0,b0,a1,b1=max(0,X0),max(0,Y0),min(F.shape[1],X1),min(F.shape[0],Y1)
+    if a1<=a0 or b1<=b0:return
+    M=np.array([[sc,0,(a0-x0+.5)*sc-.5],[0,sc,(b0-y0+.5)*sc-.5]],np.float64)
+    R=cv2.warpAffine(A,M,(a1-a0,b1-b0),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_CONSTANT,borderValue=0)
+    G=F[b0:b1,a0:a1]
+    if shadow:G*=1-(R*al)[...,None]
+    else:G*=1-R[...,3:]*al;G+=R[...,:3]*al
+def shape(F,x0,y0,x1,y1,dist,wd,col,al,soft=1.):
+    "everything nearer than wd/2 to a line; dist(X,Y) gives the distance"
+    a0,b0,a1,b1=max(0,int(x0-3)),max(0,int(y0-3)),min(F.shape[1],int(x1+4)),min(F.shape[0],int(y1+4))
+    if a1<=a0 or b1<=b0 or al<=.004:return
+    yy,xx=np.mgrid[b0:b1,a0:a1].astype(np.float32);m=np.clip((wd/2-dist(xx,yy))/soft+.5,0,1)*al;G=F[b0:b1,a0:a1];m=m[...,None];G*=1-m;G+=m*np.array(col,np.float32)
+def line(F,p,q,wd=1.7,col=CREAM,al=.9,shadow=.55,dash=None):
+    (x0,y0),(x1,y1)=p,q;L=math.hypot(x1-x0,y1-y0)
+    if L<.5:return
+    ux,uy=(x1-x0)/L,(y1-y0)/L
+    def d(xx,yy):
+        s=(xx-x0)*ux+(yy-y0)*uy;n=np.abs((xx-x0)*uy-(yy-y0)*ux)
+        e=np.maximum(np.maximum(-s,s-L),0)
+        if dash:g=np.mod(s,dash[0]+dash[1]);e=np.maximum(e,np.where(g>dash[0],np.minimum(g-dash[0],dash[0]+dash[1]-g),0))
+        return np.hypot(n,e)
+    bx=(min(x0,x1),min(y0,y1),max(x0,x1),max(y0,y1))
+    if shadow:shape(F,bx[0]-6,bx[1]-6,bx[2]+6,bx[3]+6,d,wd+3.,(0,0,0),al*shadow,5.)
+    shape(F,bx[0]-2,bx[1]-2,bx[2]+2,bx[3]+2,d,wd,col,al)
+def ring(F,x,y,r=5.,wd=1.8,col=CREAM,al=.95,shadow=.5):
+    d=lambda xx,yy:np.abs(np.hypot(xx-x,yy-y)-r)
+    if shadow:shape(F,x-r-6,y-r-6,x+r+6,y+r+6,d,wd+3,(0,0,0),al*shadow,5.)
+    shape(F,x-r-2,y-r-2,x+r+2,y+r+2,d,wd,col,al)
+def dot(F,x,y,r=3.,col=CREAM,al=1.):shape(F,x-r-2,y-r-2,x+r+2,y+r+2,lambda xx,yy:np.hypot(xx-x,yy-y),2*r,col,al)
+def box(F,x0,y0,x1,y1,col,al,r=0.):
+    "a filled rectangle with round corners"
+    cx,cy,hx,hy=(x0+x1)/2,(y0+y1)/2,(x1-x0)/2-r,(y1-y0)/2-r
+    shape(F,x0-1,y0-1,x1+1,y1+1,lambda xx,yy:np.hypot(np.maximum(np.abs(xx-cx)-hx,0),np.maximum(np.abs(yy-cy)-hy,0))+np.minimum(np.maximum(np.abs(xx-cx)-hx,np.abs(yy-cy)-hy),0),2*r,col,al)
+def shade(F,x0,y0,x1,y1,al,soft=90.):
+    "the picture gets darker behind writing: a soft patch"
+    if al<=.004:return
+    a0,b0,a1,b1=max(0,int(x0-soft)),max(0,int(y0-soft)),min(F.shape[1],int(x1+soft)),min(F.shape[0],int(y1+soft))
+    if a1<=a0 or b1<=b0:return
+    g=lambda n0,n1,p,q:(lambda v:v*v*(3-2*v))(np.clip((np.minimum(np.arange(n0,n1)-(p-soft),(q+soft)-np.arange(n0,n1)))/(2*soft) if q-p<2*soft and False else np.minimum(np.arange(n0,n1)-(p-soft),(q+soft)-np.arange(n0,n1))/soft,0,1)).astype(np.float32)
+    F[b0:b1,a0:a1]*=1-al*(g(b0,b1,y0,y1)[:,None]*g(a0,a1,x0,x1)[None,:])[...,None]
+def topshade(F,al,y0=90,y1=300):
+    y=np.arange(0,y1,dtype=np.float32);v=np.clip((y1-y)/(y1-y0),0,1);F[:y1]*=(1-al*v*v*(3-2*v))[:,None,None]
+# ---------------------------------------------------------------- the tablets as small plates
+_m={}
+def model(n):
+    "the numbers of the words: main, nomoon, or after so many rounds (r0, r15, ...)"
+    if n not in _m:
+        if n in('main','nomoon'):_m[n]=json.load(open(X+'/am/'+dict(main='model.json',nomoon='model_nomoon.json')[n]))
+        else:
+            v=np.fromfile(X+'/data/rounds.i16',np.int16).reshape(-1,732)[int(n[1:])]/16384.;i=0;m={}
+            for k,h_,q in(('K',24,2),('Q',24,3),('V',24,4),('R',24,4)):m[k]=v[i:i+h_*q].reshape(h_,q).tolist();i+=h_*q
+            _m[n]=m
+    return _m[n]
+def edges(m,v):
+    "outline of a tablet, in metres: x to the right, z up"
+    t=list(m['K'][v])+list(m['V'][v]);d=list(m['Q'][v])+list(m['R'][v]);p=[]
+    for i,e in enumerate(t):z=.10+.025*max(-1.2,min(1.2,e));p+=[(-.105+.035*i,z),(-.105+.035*(i+1),z)]
+    for i,e in reversed(list(enumerate(d))):z=-.10+.025*max(-1.2,min(1.2,e));p+=[(-.105+.03*(i+1),z),(-.105+.03*i,z)]
+    return p
+_p={}
+def plate(mn,v,px,hot=0):
+    "a small plate, px dots wide; hot: the bright one that is laid over it when it has just dropped"
+    k=(mn,v,round(px,2),hot)
+    if k in _p:return _p[k]
+    s=px/.21*SS;m=26*SS;hw,hh=int(px*SS/2)+m,int(px*SS*.62)+m;hw+=(-hw)%SS;hh+=(-hh)%SS;P=[(hw+x*s,hh-z*s) for x,z in edges(model(mn),v)];im=Image.new('L',(2*hw,2*hh),0);D=ImageDraw.Draw(im);D.polygon(P,fill=255);fill=np.asarray(im,np.float32)/255
+    im=Image.new('L',(2*hw,2*hh),0);D=ImageDraw.Draw(im);D.line(P+[P[0],P[1]],fill=255,width=int(1.7*SS),joint='curve');ol=np.asarray(im,np.float32)/255
+    f0=25.*px/108;wd=font('ob',f0).getlength(VOC[v])/SS;f=min(f0,f0*(.88*px)/wd);im=Image.new('L',(2*hw,2*hh),0);ImageDraw.Draw(im).text((hw,hh+f*.33*SS),VOC[v],font=font('ob',f),fill=255,anchor='ms');tx=np.asarray(im,np.float32)/255
+    A=np.zeros((2*hh,2*hw,4),np.float32)
+    def over(c,mk):
+        for i in range(3):A[...,i]=A[...,i]*(1-mk)+c[i]*mk
+        A[...,3]=A[...,3]*(1-mk)+mk
+    if hot==2:over((1.,.80,.42),np.clip(cv2.dilate(ol,np.ones((4,4)))*1.1,0,1))
+    elif hot:
+        g=np.clip(cv2.GaussianBlur(fill,(0,0),7*SS)*1.1,0,1)
+        for i in range(3):A[...,i]=np.array((1.,.66,.25))[i]*g*.55
+        over((.60,.375,.105),fill*.94);over((1.,.87,.58),ol);over((1.,.975,.92),tx)
+    else:over((.075,.055,.032),fill*.74);over(BRASS,ol*.95);over(CREAM,tx)
+    r=_p[k]=Sp(A,hw/SS,hh/SS,0.,0. if hot else .8);return r
+def gapplate(px):
+    k=('gap',round(px,2))
+    if k in _p:return _p[k]
+    m=20*SS;hw,hh=int(px*SS/2)+m,int(px*SS*.5)+m;hw+=(-hw)%SS;hh+=(-hh)%SS;im=Image.new('L',(2*hw,2*hh),0);D=ImageDraw.Draw(im);x0,y0,x1,y1=hw-px*SS/2,hh-px*SS*.48,hw+px*SS/2,hh+px*SS*.48;d=7*SS
+    for(p,q)in(((x0,y0),(x1,y0)),((x1,y0),(x1,y1)),((x1,y1),(x0,y1)),((x0,y1),(x0,y0))):
+        L=math.hypot(q[0]-p[0],q[1]-p[1]);n=round(L/(1.75*d));u=L/(n+.57)
+        for i in range(n+1):f0,f1=i*u/L,min(1.,(i*u+u*.57)/L);D.line((p[0]+(q[0]-p[0])*f0,p[1]+(q[1]-p[1])*f0,p[0]+(q[0]-p[0])*f1,p[1]+(q[1]-p[1])*f1),fill=255,width=int(1.6*SS))
+    o=np.asarray(im,np.float32)/255;A=np.zeros((2*hh,2*hw,4),np.float32)
+    for i in range(3):A[...,i]=BRASS[i]*o*.9
+    A[...,3]=o*.9;r=_p[k]=Sp(A,hw/SS,hh/SS,0.,.6);return r
+TABS=dict(r0='r0',r15='r15',r30='r30',r100='r100',moon='nomoon')                   # which plates belong to a question of kin.mjs
+STY=92.                                                                            # height of the middle of the strip
+class Strip:
+    "the words that are in the ring, in the order in which they went in"
+    #      shots, places in all, what else
+    G=[(('04e','04f','04g','04h','04i','04j'),13,{}),(('04l','04m'),13,{}),(('06a','06b'),13,dict(new=1)),(('06e',),13,dict(bars=1)),(('06h',),13,dict(bars=1)),(('06k',),13,{}),(('06l','06m'),13,{}),(('07k','07l','07m'),13,{}),
+       (('08i','08j'),16,dict(empty=1)),(('08p',),16,{}),(('08r',),13,{}),(('08t',),13,{}),(('09h',),13,{}),(('10b',),13,{}),(('10d','10e'),13,{}),(('10g',),13,{}),(('10i',),13,{}),(('11e','11f'),14,{}),(('13c',),13,{})]
+    def __init__(s,S):
+        s.S=S;s.by={}
+        for ids,n,o in s.G:
+            for i,k in enumerate(ids):s.by[k]=(ids,n,o)
+        s.ev={}
+    def words(s,q,t):
+        x=s.S.kin(q,t)['x'];L=list(x['ctx'])
+        if x['t']>=x['arrive']+.20 and not(q['kin']['s']=='gap' and x['cyc']==2 and len(L)==2 and x['ch']==0):L.append(x['ch'])
+        elif x['t']>=x['arrive']+.20:L.append(None)
+        return L,x
+    def events(s,q):
+        "when a word came in this shot: {number of the word: film time}"
+        if q['id'] not in s.ev:
+            E={};n0=None
+            for i in range(round((q['t1']-q['t0'])*FPS)):
+                t=q['t0']+(i+.5)/FPS;L,_=s.words(q,t);n=len(L)
+                if n0 is not None and n>n0:
+                    for j in range(n0,n):E[j]=t
+                n0=n
+            s.ev[q['id']]=E
+        return s.ev[q['id']]
+    def geo(s,n):
+        g=34. if n<16 else 26.;p=min(121.,(1920-2*70-g)/n);x0=(1920-(p*n+g))/2+p/2
+        return p,lambda i:x0+i*p+(g if i>=5 else 0.)
+    def draw(s,F,q,t):
+        if q['id'] not in s.by:return
+        ids,n,o=s.by[q['id']];first,last=s.S.by[ids[0]],s.S.by[ids[-1]];al=fade(t,first['t0']+.05,last['t1']-.02,.35,.25);L,x=s.words(q,t);E=s.events(q)
+        if not L and not o.get('empty'):return
+        k0=1.
+        if ids[0]=='04e':k0=sm((t-min(s.events(first).values())+.15)/.4)
+        topshade(F,(.80 if o.get('bars') else .66)*al*k0,130 if o.get('bars') else 80,400 if o.get('bars') else 270);p,X_=s.geo(n);px=p*108/121.;mn=TABS.get(q['kin']['s'],'main')
+        if o.get('empty'):
+            for i in range(len(L),n):line(F,(X_(i)-px*.36,STY+px*.40),(X_(i)+px*.36,STY+px*.40),1.5,BRASS,.55*al,0)
+        for i,v in enumerate(L):
+            u=t-E.get(i,-99.);k=sm(u/.20) if i in E else 1.;y=STY-22*(1-k);A=al*k
+            if v is None:put(F,gapplate(px),X_(i),STY,al*(sm(u/.3) if i in E else 1.));continue
+            put(F,plate(mn,v,px),X_(i),y,A)
+            g=0. if i not in E else max(0.,1-max(0.,u-.45)/.9)**1.6
+            if g>.004:put(F,plate(mn,v,px,1),X_(i),y,A*g)
+        if o.get('bars'):s.bars(F,q,t,x,L,X_,px,al)
+        else:
+            y=STY+px*.62+13
+            for i0,i1,tx in((0,min(5,len(L)),'the question'),(5,len(L),'the answer')):
+                if i1<=i0:continue
+                r=X_(i1-1)+px/2;kk=al
+                if (i1-1) in E:u=t-E[i1-1];r=(X_(i1-2)+px/2 if i1-1>i0 else X_(i0)-px/2)*(1-sm(u/.25))+r*sm(u/.25)
+                if i0==5 and 5 in E:kk*=sm((t-E[5])/.4)
+                if i0==0 and 0 in E:kk*=sm((t-E[0])/.4)
+                line(F,(X_(i0)-px/2+2,y),(r-2,y),1.5,BRASS,.8*kk,.4);put(F,text(tx,23,'oi',DIM),X_(i0)-px/2+2,y+25,kk)
+        if o.get('new') or o.get('bars'):
+            i=len(L)-1;kk=al*(sm((t-w('06a','newest')+.1)/.4) if o.get('new') else 1.);put(F,plate(mn,L[i],px,2),X_(i),STY,kk);put(F,text('the newest word',22,'oi',GOLD),X_(i),STY+px*.62+13+25,kk,.5)
+    def bars(s,F,q,t,x,L,X_,px,al):
+        "how much of every word is let in: the weights"
+        y=STY+px*.60+10;q1=s.S.by['06h']['t0'];Wt=x['w']
+        for i,v in enumerate(L):
+            if i==len(L)-1:continue
+            e=Wt[i]
+            if e<.004:continue
+            h=150*e;box(F,X_(i)-17,y,X_(i)+17,y+max(2.,h),GOLD,.92*al,2.);put(F,text(num(e),25,'i',CREAM),X_(i),y+h+31,al*min(1.,.35+e*12),.5)
+# ---------------------------------------------------------------- terms and big numbers, lower left
+class Card:
+    "a term with a line of plain words under it"
+    def __init__(s,t0,t1,big,small=(),size=58,x=112,y=None,bf='o',sh=.60,gold=0,w_=None,small_size=25,fi=.45,fo=.35):
+        s.t0,s.t1=t0,t1;s.small=[small] if isinstance(small,str) else list(small);s.y=y if y is not None else 1000-34*(len(s.small)-1)-(46 if s.small else 0);s.x=x;s.big=big;s.size=size;s.bf=bf;s.sh=sh;s.ss=small_size;s.fi,s.fo=fi,fo;s.w=w_;s.gold=gold
+    def draw(s,F,t):
+        al=fade(t,s.t0,s.t1,s.fi,s.fo)
+        if al<=0:return
+        B=text(s.big,s.size,s.bf,GOLD if s.gold else CREAM);S_=[text(q,s.ss,'ir',CREAM) for q in s.small];wd=s.w or max([B.wd]+[q.wd for q in S_]);h=34*len(S_);shade(F,s.x-20,s.y-s.size*.75,s.x+wd+20,s.y+h+14,s.sh*al,110.)
+        put(F,B,s.x,s.y,al)
+        for i,q in enumerate(S_):put(F,q,s.x+2,s.y+42+34*i,al*sm((t-s.t0-.15)/.4))
+CARDS=[]
+def card(*p,**k):CARDS.append(Card(*p,**k))
+# ---------------------------------------------------------------- labels at the parts
+def tag(F,P,Q,name,val,al,ax=0,vs=36,ns=25,dotr=5.,gold=0,line_=1,nf='oi'):
+    "a small ring at the part P, a line to Q, there the name (small, slanted) and the number under it; ax 0: writing to the right of Q, 1: to the left"
+    if al<=.004 or P is None:return
+    d=math.hypot(Q[0]-P[0],Q[1]-P[1]);u=((Q[0]-P[0])/d,(Q[1]-P[1])/d) if d>1 else (1,0)
+    if line_ and d>dotr+4:line(F,(P[0]+u[0]*dotr,P[1]+u[1]*dotr),Q,1.7,CREAM,.85*al);ring(F,P[0],P[1],dotr,1.8,CREAM,.95*al)
+    x=Q[0]+(12 if ax==0 else -12 if ax==1 else 0);y=Q[1]
+    if name and val:put(F,text(name,ns,nf,DIM if nf=='oi' else CREAM),x,y-6,al,ax);put(F,text(val,vs,'i',GOLD if gold else CREAM),x,y+vs*.82,al,ax)
+    elif name:put(F,text(name,ns,'oi',CREAM),x,y+ns*.32,al,ax)
+    elif val:put(F,text(val,vs,'i',GOLD if gold else CREAM),x,y+vs*.36,al,ax)
+P2=lambda c,p:(lambda r:None if r is None else (r[0],r[1]))(c.px(p))
+def bracket(F,x0,x1,y,h,al,col=CREAM):
+    "a flat bracket: from x0 to x1 at height y, its ends point h down (h < 0: up)"
+    line(F,(x0,y+h),(x0,y),1.7,col,al,.4);line(F,(x0,y),(x1,y),1.7,col,al,.4);line(F,(x1,y),(x1,y+h),1.7,col,al,.4)
+def group(v,sep='\u2009,'):return f'{int(v):,}'
+LAB={}
+def lab(*ids):
+    def r(f):
+        for i in ids:LAB[i]=f
+        return f
+    return r
+class Q_:
+    "all that a label needs to know at one moment"
+    def __init__(s,S,q,t):
+        s.q,s.t=q,t;s.t0,s.t1=q['t0'],q['t1'];s.S=S
+        if q.get('field'):return
+        s.fr=S.kin(q,t);s.x=s.fr['x'];s.n=s.fr['nodes'];s.c=S.cam(q,t,s.n)
+    def f(s,t0,fi=.35,fo=.25,t1=None):return fade(s.t,t0,t1 if t1 is not None else s.t1,fi,fo)
+    def p(s,v):return P2(s.c,v)
+def spec(q,kind):return (q.get('p') or {}).get(kind)
+# --- 3: title, and where question and answer are
+T_TITLE=(w('03a','here\'s')+.9,a('03b')-.25)
+@lab('03b')
+def l03b(F,Q):
+    al=fade(Q.t,T_TITLE[0],T_TITLE[1],.9,.6)
+    if al<=0:return
+    shade(F,40,120,900,420,.55*al,220.);put(F,text('Is the Tea Hot?',112,'o',CREAM),118,300,al);put(F,text('How a large language model works, shown on one made of gears and pulleys',31,'oi',CREAM),124,362,al*sm((Q.t-T_TITLE[0]-.5)/.8))
+@lab('03l')
+def l03l(F,Q):
+    t0,t1=w('03c','from',1),w('03c','to',2) if 0 else w('03c','answer')
+    al=Q.f(t0-.1);P=Q.p((-5.3,-.62,1.30));tag(F,P,(P[0]-60,P[1]-170),'the question goes in here',None,al,ax=.5,ns=30) if P else None
+    al=Q.f(w('03c','answer')-.15);P=Q.p((2.6,-.12,4.35));tag(F,P,(P[0]+40,P[1]-90),'and the answer comes out here',None,al,ax=.5,ns=30) if P else None
+# --- 5: thirteen steps
+def tabframe(q,t):
+    "the big tablet that hangs in front of the camera: a point of the plate (x, z) in the room"
+    tb=q['p']['tab'][0];v=ev(tb['at'],t);p=v[:3];rx,ry,rz=[math.radians(e) for e in v[3:6]];cz,sz=math.cos(rz),math.sin(rz)
+    return lambda x,z,y=-.006:(p[0]+cz*x-sz*y,p[1]+sz*x+cz*y,p[2]+z)
+@lab('05b')
+def l05b(F,Q):
+    at=tabframe(Q.q,Q.t);m=model('main');T_=list(m['K'][0])+list(m['V'][0]);D=list(m['Q'][0])+list(m['R'][0]);t0=w('05a','thirteen')-.05
+    pt=lambda x,z:Q.p(at(x,z));al0=Q.f(t0-.25)
+    for z in(.10,-.10):                                                       # where a step of nought would be
+        A,B=pt(-.105,z),pt(.105,z);u=(B[0]-A[0],B[1]-A[1]);line(F,(A[0]-.055*u[0],A[1]-.055*u[1]),(B[0]+.055*u[0],B[1]+.055*u[1]),1.6,CREAM,.75*al0,.4,dash=(9,7));put(F,text('0',24,'i',DIM),A[0]-.055*u[0]-9,A[1]-.055*u[1]+8,al0,1)
+    for i,v in enumerate(T_+D):
+        al=Q.f(t0+.10+i*.105,.22);top=i<6;x=(-.105+.035*(i+.5)) if top else (-.105+.03*(i-6+.5));z=(.10 if top else -.10)+.025*v;E=pt(x,z);yy=pt(x,.1222 if top else -.1262)[1]
+        k=sm((Q.t-t0-.10-i*.105)/.3);hw=(.0145 if top else .0122);L_,R_=pt(x-hw,z),pt(x+hw,z);line(F,L_,R_,3.6,GOLD,.95*al,.5)
+        if top:put(F,text(num(v),30,'i',CREAM),E[0],yy+8,al,.5);line(F,(E[0],yy+15),(E[0],E[1]-5),1.5,CREAM,.7*al,.4) if E[1]-5-yy-15>4 else None
+        else:put(F,text(num(v),30,'i',CREAM),E[0],yy+15,al,.5);line(F,(E[0],yy-11),(E[0],E[1]+5),1.5,CREAM,.7*al,.4) if yy-11-E[1]-5>4 else None
+card(w('05a','what',1)-.1,b('05a')+.55,'embedding',['the numbers that','stand for a word'])
+card(w('05a','thousands')-.1,b('05a')+.55,'12,288',['numbers for every','word in GPT-3'],x=1462,bf='i',size=50)
+# --- 6: attention
+def headtab(Q,j=None):
+    "the tablet of the ring that stands under the feelers (or in place j)"
+    an=Q.x['slot'][j] if j is not None else -math.pi/8;ps=(-5.3+.785*math.cos(an),.15+.785*math.sin(an),1.25)
+    return min((k for k in Q.n if k.startswith('E.tab.')),key=lambda k:sum((u-v)**2 for u,v in zip(Q.n[k][:3],ps)))
+def inset(F,X0,Y0,px,mn,v,al,part,col=GOLD,fs=27,gap=34.):
+    "a tablet drawn large, with one group of its steps in gold and their heights under (or over) them: K, V top; Q, R bottom"
+    if al<=.004:return
+    s=px/.21;put(F,plate(mn,v,px),X0,Y0,al);m=model(mn);top=part in 'KV';n0,n=dict(K=(0,2),V=(2,4),Q=(0,3),R=(3,4))[part];st=.035 if top else .03
+    for i in range(n):
+        e=m[part][v][i];x0,x1=X0+(-.105+st*(n0+i))*s,X0+(-.105+st*(n0+i+1))*s;y=Y0-(.10+.025*e)*s if top else Y0+(.10-.025*e)*s;line(F,(x0+2,y),(x1-2,y),5.,col,al,.5);q=(i%2)*gap;xm=(x0+x1)/2
+        yy=(Y0-.128*s-14-q) if top else (Y0+.128*s+14+fs*.75+q);line(F,(xm,y-6 if top else y+6),(xm,yy+7 if top else yy-fs*.75-6),1.4,CREAM,.65*al,.3);put(F,text(num(e),fs,'i',CREAM),xm,yy,al,.5)
+@lab('06c')
+def l06c(F,Q):
+    al=Q.f(w('06b','Some')-.1,.4);X0,Y0=1560,530;shade(F,X0-190,Y0-190,X0+210,Y0+350,.66*al,130.);inset(F,X0,Y0,300.,'main',0,al,'Q',fs=30,gap=36.);put(F,text('what IS looks for',34,'oi',CREAM),X0-150,Y0+318,al,0);put(F,text('query',34,'o',GOLD),X0-150,Y0+364,al*sm((Q.t-w('06b','look')+.1)/.4),0)
+@lab('06d')
+def l06d(F,Q):
+    "what is compared: the first three steps under IS with the first two on top of the word that goes past, and with its place"
+    al=Q.f(Q.t0+.25,.4);x,y=1372,392;m=model('main');shade(F,x-30,y-70,x+470,y+330,.72*al,140.);C=[x+262,x+376,x+490]
+    h=Q.x['h'];j=int(round(h))%16;L=list(Q.x['ctx']);v=L[j] if j<len(L) else None;k=1-min(1.,abs(h-round(h))/.32);k=sm(k)
+    put(F,text([('IS','ob',CREAM),('  looks for','oi',DIM)],30,'o'),x,y,al)
+    for c,e in zip(C,m['Q'][0]):put(F,text(num(e),32,'i',CREAM),c,y,al,1)
+    if v is not None:
+        A=al*k;K=m['K'][v]+[.5*math.sin(2*math.pi*j*3/16)];put(F,text([(VOC[v],'ob',CREAM),('  has','oi',DIM)],30,'o'),x,y+62,A)
+        for c,e in zip(C,K):put(F,text(num(e),32,'i',CREAM),c,y+62,A,1)
+        e=math.exp(-2.5*sum(abs(p-q) for p,q in zip(m['Q'][0],K)));g=A*sm((Q.x['t']%1-.42)/.12);put(F,text('so it fits','30' and 30,'oi',DIM),x,y+150,A);box(F,x+140,y+127,x+140+230*e,y+153,GOLD,.95*g,2.);put(F,text(num(e),36,'i',GOLD),x+140+230*e+14,y+152,g)
+    line(F,(x,y+88),(C[2],y+88),1.4,BRASS,.7*al,.3)
+    for c,tx in zip(C,('step 1','step 2','place')):put(F,text(tx,21,'oi',DIM),c,y-42,al,1)
+@lab('06f')
+def l06f(F,Q):
+    for j,t0,dx in((1,w('06c','The')-.05,1),(3,w('06c','Hot')+.02,1),(2,w('06c','tea')+.02,1)):
+        an=Q.x['slot'][j];P=Q.p((-5.3+.6*math.cos(an),.15+.6*math.sin(an),1.436));tag(F,P,(P[0]+88,P[1]-22),VOC[[0,1,9,17][j]],num(Q.x['w'][j]),Q.f(t0,.3),0,vs=48,ns=26,dotr=30.,nf='ob')
+@lab('06g')
+def l06g(F,Q):
+    P=Q.p(place(Q.n['B.car'],(0,-.03,0)));h=(round(Q.x['h'])%16+16)%16;v=(Q.x['ctx']+[None]*16)[h]
+    tag(F,P,(P[0]-230,P[1]-240),(VOC[v] if v is not None else None) or ' ',num(Q.x['a']),Q.f(Q.t0+.15),1,vs=60,ns=34,dotr=26.,nf='ob')
+card(w('06d','called',1)-.15,a('06e')-.4,'attention',[],y=912)
+card(w('06d','paper')-.1,a('06e')-.4,'\u201cAttention Is All You Need\u201d, Vaswani and seven others, 2017',[],size=29,bf='oi',y=962,sh=.45)
+# --- 7: sums
+@lab('07b')
+def l07b(F,Q):
+    a1=Q.f(w('07a','four',1)-.1)
+    for i in range(4):
+        P=Q.p(Q.n[f'B.hst.{i}'][:3]);put(F,text(num(Q.x['u'][i]),38,'i',CREAM),P[0]+92,P[1]-12,a1)
+    P=Q.p(Q.n['B.hst.0'][:3])
+    for i,s_ in enumerate(('added up from','the other words')):put(F,text(s_,33,'oi',CREAM),P[0]-120,P[1]-40+i*38,a1,1)
+    a2=Q.f(w('07a','four',2)-.1);X0,Y0=1768,246
+    if a2>0:shade(F,X0-150,Y0-190,X0+150,Y0+230,.70*a2,120.);inset(F,X0,Y0,240.,'main',0,a2,'R',fs=28);put(F,text('straight from IS',33,'oi',CREAM),X0,Y0-166,a2,.5)
+card(w('07a','number')-.1,a('07b')-.4,'1.00 = 40 mm',['a rod that has moved 40 millimetres counts as 1'],bf='i',size=54)
+colX=lambda i:-2.84+.297*i
+@lab('07c')
+def l07c(F,Q):
+    t0=w('07a',"They're")
+    for i in range(8):
+        al=Q.f(t0+.05+.09*i);s=.04*Q.x['u'][i];z=.21+.04*i;Z0,Z1=Q.p((colX(i)+.022,-.125,z)),Q.p((colX(i)+.022+s,-.125,z))
+        if Z0 is None:continue
+        yy=Z0[1]-1;line(F,(Z0[0],yy-15),(Z0[0],yy+15),1.8,CREAM,.9*al,.5);line(F,(Z0[0],yy),(Z1[0],yy),6.,GOLD,al,.5) if abs(Z1[0]-Z0[0])>1 else None
+        put(F,text(num(Q.x['u'][i]),29,'i',CREAM),max(Z0[0],Z1[0])+14,yy+10,al)
+@lab('07d')
+def l07d(F,Q):
+    s=abs(ev(Q.q['kin']['o']['u'],Q.t)[1]);k=ev(Q.q['kin']['o']['wt'][0][3],Q.t);e=w('07b','So')-.05
+    a1=Q.f(w('07b','rod')-.1,t1=e);a2=Q.f(w('07b','pulley')-.1,t1=e);a3=Q.f(w('07b','goes')-.1,t1=e);LX,LZ=-2.543,2.74;o=dict(vs=50,ns=33)
+    R=Q.p((LX+.09,-.004,LZ-.052));tag(F,R,(R[0]+120,R[1]+30),'the rod has moved',num(s),a1,0,**o)
+    P=Q.p(place(Q.n['C.pul.7.1'],(0,-.03,0)));tag(F,P,(P[0]-170,P[1]-130),'the pulley is this far along',num(k),a2,1,**o)
+    G=Q.p((LX+.155,-.02,LZ+.1365));tag(F,G,(G[0]+70,G[1]+150),'the string has moved',num(s*k),a3,0,gold=1,**o)
+    al=Q.f(w('07b','multiplying')-.35)
+    if al>0:
+        shade(F,560,760,1400,960,.55*al,140.);X_=(700,850,1000,1150,1300)
+        for x,(tx,c,nm) in zip(X_,((num(1.),CREAM,'the rod'),('\u00d7',DIM,''),(num(.5),CREAM,'the pulley'),('=',DIM,''),(num(.5),GOLD,'the string'))):
+            put(F,text(tx,68,'i',c),x,868,al,.5);put(F,text(nm,30,'oi',DIM),x,914,al,.5) if nm else None
+@lab('07e')
+def l07e(F,Q):
+    W1=model('main')['W1'][7];U_=ev(Q.q['kin']['o']['u'],Q.t);tot=0.
+    for i in range(8):
+        v=U_[i]*W1[i];tot+=v;c=Q.p((colX(i)+.045,-.02,2.74-.078))
+        if c is None:continue
+        al=Q.f(Q.t0+.35)*sm((c[0]-130)/140)*sm((1790-c[0])/140);put(F,text([(num(U_[i]),None,CREAM),(' \u00d7 ',None,DIM),(num(W1[i]),None,CREAM),(' = ',None,DIM),(num(v),None,GOLD)],31,'i'),c[0],c[1],al,.5)
+    al=Q.f(w('07b','everything')-.25);x,y=112,936;shade(F,x-20,y-60,x+420,y+60,.72*al,120.);put(F,text(num(tot),66,'i',GOLD),x,y,al);put(F,text('all eight added together',30,'oi',CREAM),x+3,y+46,al)
+card(a('07c')+1.55,w('07c','In',2)-.15,'448',['multiplications for each word'],bf='i',size=64)
+card(w('07c','something')-.1,a('07d')-.4,'100,000,000,000',['multiplications for each word in the big ones, more or less'],bf='i',size=64)
+@lab('07h')
+def l07h(F,Q):
+    Zd=lambda h:.888+.27*h
+    for h in(5,6,7):
+        z=Q.x['z'][h];P=Q.p((-.52,-.05,Zd(h)));A=Q.f(w('07d','catch')-.2 if h==5 else w('07d','lets') if h==6 else w('07d','above')-.1)
+        if P is None:continue
+        put(F,text(num(z),36,'i',CREAM if z>0 else DIM),P[0]+225,P[1]-8,A,0);put(F,text(('gets through' if z>0 else 'stopped here, 0 gets through'),26,'oi',GOLD if z>0 else DIM),P[0]+226,P[1]+28,A)
+card(w('07d','called')-.15,w('07d','The')+.0,'neuron',[],y=985)
+# --- the rods: how high they are
+ROD0=3.93
+def rods(F,Q,L,zero=1,side=None,al0=1.):
+    "L: [(word, time from which its height is shown)]"
+    if zero:
+        A,B=Q.p((-1.,-.105,ROD0)),Q.p((6.,-.105,ROD0));al=al0*Q.f(min(t for _,t in L)-.4,.5)
+        x0,x1=max(-20,A[0]),min(1940,B[0]);y0=A[1]+(x0-A[0])*(B[1]-A[1])/(B[0]-A[0]);y1=A[1]+(x1-A[0])*(B[1]-A[1])/(B[0]-A[0]);line(F,(x0,y0),(x1,y1),1.5,CREAM,.55*al,.5,dash=(10,9));put(F,text('0',26,'i',DIM),26,y0+(26-x0)*(y1-y0)/(x1-x0)-9,al)
+    for v,t0 in L:
+        k=VOC.index(v);h=Q.x['rod'][k];x=-.05+.22*k;up=h>0;P=Q.p((x,-.115,ROD0+h+(.028 if up else -.028)));al=al0*Q.f(t0-.05)
+        if P is None:continue
+        Z=Q.p((x+.085,-.105,ROD0));T_=Q.p((x+.085,-.105,ROD0+h));line(F,Z,T_,5.,GOLD,.95*al,.5);line(F,(T_[0]-9,T_[1]),(T_[0]+9,T_[1]),2.,GOLD,al,.4);put(F,text([(num(h*1000,0),'i'),(' mm','ir',DIM,.72)],40,'i'),P[0],P[1]-16 if up else P[1]+46,al,.5)
+@lab('07j')
+def l07j(F,Q):rods(F,Q,[('CHEESE',w('07e','cheese')),('PERHAPS',w('07e','perhaps')),('HOT',w('07e','hots') if 0 else w('07e',"HOT's"))])
+@lab('09a')
+def l09a(F,Q):rods(F,Q,[('HOT',Q.t0+.5)])
+@lab('09g')
+def l09g(F,Q):rods(F,Q,[('PERHAPS',w('09b','shorter')-.1),('HOT',Q.t0+.25)])
+@lab('10h')
+def l10h(F,Q):rods(F,Q,[('TEA',w('10c','tea')+.05)])
+# --- 8: single pulleys, rounds of the training
+@lab('08d')
+def l08d(F,Q):
+    k=ev(Q.q['kin']['o']['wt'][0][3],Q.t);P=Q.p(place(Q.n['D.pul.7.10'],(0,-.02,0)));tag(F,P,(P[0]-150,P[1]-150),'the pulley',num(k),Q.f(w('08b','push')-.35),1,vs=48,ns=30,dotr=34.)
+@lab('08f')
+def l08f(F,Q):
+    k=ev(Q.q['kin']['o']['wt'][1][3],Q.t);P=Q.p(place(Q.n['D.pul.7.7'],(0,-.02,0)));tag(F,P,(P[0]-150,P[1]-150),'the pulley',num(k),Q.f(Q.t0+.15),1,vs=48,ns=30,dotr=34.)
+card(w('08b','twenty-two')-.1,w('08b','If',2)-.2,'22 of 56',['answers change'],bf='i',size=60)
+card(w('08b','none')-.1,a('08c')-.4,'0 of 56',['answers change'],bf='i',size=60)
+RIGHT=json.load(open(X+'/data/right.json'))
+class Rounds:
+    "how many rounds of the training, and which of the 56 questions it gets right by then: a small field of cards"
+    SH=['08i','08j','08o','08p','08q','08r','08s','08t','08u','08v'];SET=dict(r0=0,r15=15,r30=30,r100=100)
+    def __init__(s,S):s.S=S
+    def n(s,q,t):
+        k=q['kin']
+        if q['id']=='08v':return 800.
+        return float(s.SET[k['s']]) if k['s'] in s.SET else ev(k['o']['round'],t,'lin')
+    def draw(s,F,q,t):
+        if q['id'] not in s.SH:return
+        A,B=s.S.by['08i'],s.S.by['08j'];C,D=s.S.by['08o'],s.S.by['08v'];al=max(fade(t,A['t0']+.4,B['t1'],.5,.3),fade(t,C['t0']+.1,D['t1'],.4,.4))
+        if al<=0:return
+        r=s.n(q,t);n=int(round(r));bits=RIGHT[min(800,n)];ok=bits.count('1');x,y=112,850;shade(F,x-30,y-150,x+470,y+150,.62*al,120.)
+        put(F,text(str(n),66,'i',CREAM),x,y-62,al);wd=text(str(n),66,'i',CREAM).wd;put(F,text('round of training' if n==1 else 'rounds of training',30,'oi',CREAM),x+wd+16,y-62,al)
+        for i in range(56):
+            c,rw=i//7,i%7;X0,Y0=x+c*38,y-28+rw*25;on=bits[i]=='1'
+            if on:box(F,X0-2,Y0-2,X0+34,Y0+21,GOLD,.16*al,4.);box(F,X0,Y0,X0+32,Y0+19,GOLD,.97*al,2.)
+            else:box(F,X0,Y0,X0+32,Y0+19,(.62,.56,.46),.30*al,2.)
+        put(F,text([(str(ok),'i',CREAM),(' of 56','i',CREAM)],38,'i'),x+330,y+62,al);put(F,text('questions right',26,'oi',DIM),x+331,y+96,al)
+card(w('08d',"that's" if 0 else 'training')-.15,Shots.__name__ and w('08d','And')-.3,'training',[],y=985)
+# --- 9: temperature
+@lab('09c','09d')
+def l09d(F,Q):
+    P=Q.p((-2.245,-1.664,.926))
+    if Q.q['id']=='09d':tag(F,P,(P[0]+330,P[1]-190),'temperature',num(Q.x['tea'],1),Q.f(Q.t0+.05,.15),0,vs=60,ns=32,dotr=0.,line_=0)
+card(w('09a','sixty-four')-.1,a('09b')-.4,'64',['different answers'],bf='i',size=72)
+card(w('09b','called')-.1,a('10a')-.5,'temperature',['how often it takes','a shorter rod'],y=905)
+# --- 10: the machine's hundred answers
+TALLY=[('THE TEA IS HOT',23),('THE TEA IS PERHAPS HOT',20),('THE EGG IS HOT',12),('THE GHOST IS PERHAPS HOT',11),('THE QUEEN IS PERHAPS HOT',8),('THE MOON IS NOT HOT',5),('THE CAT IS PERHAPS HOT',5),('THE CHEESE IS NOT HOT',5),('THE GHOST IS NOT HOT',3),('THE TRAIN IS PERHAPS HOT',1),('no proper sentence',7)]
+@lab('10o')
+def l10o(F,Q):
+    al=Q.f(Q.t0+.05,.4);x,y=1180,300;shade(F,x-40,y-60,x+620,y+610,.70*al,160.)
+    for i,(s_,n) in enumerate(TALLY):
+        A=al*sm((Q.t-Q.t0-.05-i*.05)/.3);yy=y+i*44;put(F,text(s_,25,'oi' if i==10 else 'o',CREAM if i<10 else DIM),x+375,yy,A,1);box(F,x+392,yy-19,x+392+7.2*n,yy+3,GOLD,.95*A,2.);put(F,text(str(n),25,'i',CREAM),x+392+7.2*n+12,yy,A)
+    A=Q.f(w('10d','word')-.35);yy=y+11*44+26;line(F,(x+30,yy-34),(x+580,yy-34),1.5,BRASS,.8*A,.3);put(F,text('says that a word is missing',27,'oi',CREAM),x+375,yy+4,A,1);put(F,text('0',30,'i',CREAM),x+392,yy+4,A)
+card(w('10e','Eight')-.1,w('10e','so')-.15,'8 of 100',['talk about a video'],bf='i',size=60,x=1330)
+# --- 11
+card(w('11d','third')-.75,a('11e')-.4,'37 of 100',['right about the missing fact'],bf='i',size=60)
+card(w('11d','guessed')-.35,a('11e')-.4,'33 of 100',['by guessing'],bf='i',size=60,x=1330)
+card(w('11e','hallucinating')-.15,a('12a')-.5,'hallucination',[],y=985)
+# --- 12: the landscape
+card(w('12b','ninety-six')-.15,w('12b','hundred')-.45,'96',['machines, one after another, for every word'],bf='i',size=72)
+card(w('12b','hundred')-.15,w('12b','In')-.1,'175,000,000,000',['numbers in GPT-3'],bf='i',size=66)
+card(w('12b','two')-.15,w('12b','With')-.1,'240,000,000',['machines like this one, with 732 numbers each'],bf='i',size=66)
+card(w('12b','Wales')-.15,b('12b')+1.4,'Wales',['20,779 km\u00b2: room for 240 million, each with a path round it'],size=72)
+# --- 3: how large
+card(w('03b','large')-.2,w('03b','This')-.25,'large language model',['the thing behind a chatbot'],size=60)
+@lab('03i')
+def l03i(F,Q):
+    al=Q.f(w('03b','T')-.15,.4,.35,b('03b')+.1);x,y=112,930
+    if al<=0:return
+    k=sm((Q.t-w('03b','transformer')+.15)/.4);shade(F,x-20,y-70,x+620,y+80,.6*al,120.);G_=tuple(CREAM[i]+(GOLD[i]-CREAM[i])*1. for i in range(3));put(F,text([('ChatGP',),('T',None,G_)],72,'o'),x,y,al)
+    put(F,text([('generative pre-trained ',None,DIM),('transformer',None,GOLD)],33,'oi'),x+3,y+50,al*sm((Q.t-w('03b','stands')+.1)/.4))
+card(w('03c','seven')-.15,w('03c','and',2)-.15,'732 numbers',['parameters, as they\u2019re called'],size=62)
+card(w('03c','twenty-four')-.1,w('03c','So')-.15,'24 words',[],size=62,y=985)
+card(w('04c','a',2)-.1,a('04d')-.4,'token',['a word, or a piece of one'],size=58)
+card(w('02a','More')-.1,w('02a','This')-.2,'93 of 100',['say the tea is hot, or looks hot'],bf='i',size=60)
+card(w('02a','most')-.1,w('02a','This')-.2,'69 of 100',['see steam'],bf='i',size=60,x=1330)
+class Over:
+    def __init__(s,S=None):s.S=S or Shots();s.strip=Strip(s.S);s.rounds=Rounds(s.S)
+    def draw(s,F,t):
+        q=s.S.at(t);s.strip.draw(F,q,t);s.rounds.draw(F,q,t)
+        for c in CARDS:
+            if c.t0<t<c.t1:c.draw(F,t)
+        if q['id'] in LAB:LAB[q['id']](F,Q_(s.S,q,t))
+        return F
+def stills():
+    D=os.environ.get('EX_STILLS','/home/user/x/out/r/0014_second');L={}
+    for f in sorted(os.listdir(D)):
+        if f.endswith('.jpg'):i,t=f[:-4].split('_');L.setdefault(i,[]).append((float(t),D+'/'+f))
+    return L
+if __name__=='__main__':
+    out,sp=sys.argv[1:3];os.makedirs(out,exist_ok=True);O=Over();L=stills()
+    for q in sp.split(','):
+        i,_,t=q.partition('@')
+        for t0,f in(L[i] if not t else [min(L[i],key=lambda e:abs(e[0]-float(t)))]):
+            tt=float(t) if t else t0;F=cv2.resize(cv2.imread(f),(W,H),interpolation=cv2.INTER_CUBIC)[...,::-1].astype(np.float32)/255;O.draw(F,tt);cv2.imwrite(f'{out}/{i}_{tt:06.2f}.jpg',(np.clip(F,0,1)*255+.5).astype(np.uint8)[...,::-1],[1,93])

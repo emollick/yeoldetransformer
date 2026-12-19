@@ -366,8 +366,20 @@ elif a.mode=='still':
     os.makedirs(a.out,exist_ok=True);J=[(q.split('@')[0],float(q.split('@')[1])) for q in a.at.split(',')] if a.at else [(i,t0+(t1-t0)*(k+.5)/a.n) for i,(t0,t1) in SHOTS.items() if i in a.shots.split(',') for k in range(a.n)]
     for i,t in J:say('P',i,round(t,2),picture(i,t,os.path.abspath(f'{a.out}/{i}_{t:06.2f}.jpg'),round(t*24)))
 else:
+    def whole(d):
+        "the finished pictures of a folder; one that was being written when the computer went off is full of noughts: away with it"
+        o=set()
+        for n in os.listdir(d):
+            if n.endswith('.jpg') and not n.endswith('.t.jpg'):
+                q=d+'/'+n
+                try:
+                    with open(q,'rb') as f_:h=f_.read(2);f_.seek(-2,2);e=f_.read(2)
+                    if h==b'\xff\xd8' and e==b'\xff\xd9':o.add(n)
+                    else:os.remove(q)
+                except OSError:pass
+        return o
     for i in a.shots.split(','):
-        t0,t1=SHOTS[i];n=round((t1-t0)*24);d=os.path.join(a.fr,i+'_'+hashlib.sha1(b''.join(open(H+'/'+f,'rb').read() for f in('field.py','path.py'))).hexdigest()[:8]);os.makedirs(d,exist_ok=True);have=set(os.listdir(d));t2=time.time();k=0
+        t0,t1=SHOTS[i];n=round((t1-t0)*24);d=os.path.join(a.fr,i+'_'+hashlib.sha1(b''.join(open(H+'/'+f,'rb').read() for f in('field.py','path.py'))).hexdigest()[:8]);os.makedirs(d,exist_ok=True);have=whole(d);t2=time.time();k=0
         for f in range(0,n,a.step):
             if f'{f:05d}.jpg' in have:continue
             p=f'{d}/{f:05d}';s=picture(i,t0+(f+.5)/24,os.path.abspath(p+'.t.jpg'),f);os.replace(p+'.t.jpg',p+'.jpg');k+=1

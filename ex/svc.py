@@ -2,7 +2,7 @@
 Everything stays inside the base folder (D:\\cth\\explainer). Start: run.cmd (it starts this again when it ends).   Stop: create a file named STOP in the base folder.
 A job is a file ex/q/NAME.json: {"cmd":["{BL}","-b",...], "gpu":1, "t":3600, "prio":5}.  In cmd: {BL} Blender, {PY} Python, {NODE} node, {FF} ffmpeg, {SRC} the fetched code, {OUT} the job's own folder (what is put there comes back), {B} the base folder.
 ex/q/_conf.json: {"gpu": how many graphics jobs at once, "rest": seconds since 1970; if it is newer than the start of a job, the job is stopped and nothing is begun until it is 0, "kill": [names]}"""
-import os,sys,time,json,subprocess,threading,shutil,hashlib,traceback,ctypes,re
+import os,sys,time,json,subprocess,threading,shutil,hashlib,traceback,ctypes,re,tempfile
 B=os.path.dirname(os.path.abspath(sys.argv[1])) if len(sys.argv)>1 and sys.argv[1].endswith('run.cmd') else os.path.abspath(sys.argv[1] if len(sys.argv)>1 else r'D:\cth\explainer')
 J=lambda *q:os.path.join(B,*q);SRC=J('src');OUTR=J('outrepo');RES=J('res');LOG=J('svc.log');REPO='https://github.com/emollick/yeoldetransformer.git';BR='explainer-film';OB='explainer-out'
 WIN=os.name=='nt';CTH=os.path.dirname(B)
@@ -22,13 +22,23 @@ def log(*q):
     with lk:
         with open(LOG,'a',encoding='utf-8') as f:f.write(s+'\n')
     print(s,flush=True)
-def run(c,cwd=None,t=300):
-    try:r=subprocess.run(c,cwd=cwd,env=ENV,capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=t,stdin=subprocess.DEVNULL,**NW);return r.returncode,r.stdout+r.stderr
-    except subprocess.TimeoutExpired:return 99,'timeout'
-    except Exception as e:return 98,repr(e)
 def kill(p):
-    if WIN:subprocess.run(['taskkill','/F','/T','/PID',str(p.pid)],capture_output=True,**NW)
+    if WIN:
+        try:subprocess.run(['taskkill','/F','/T','/PID',str(p.pid)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=30,**NW)
+        except Exception:pass
     else:p.kill()
+def run(c,cwd=None,t=300):
+    "the output goes into a file, not a pipe: on Windows a grandchild (git-remote-https) keeps a pipe open after its parent was stopped, and the wait for it never ends"
+    try:
+        with tempfile.TemporaryFile() as f:
+            p=subprocess.Popen(c,cwd=cwd,env=ENV,stdout=f,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,**NW)
+            try:code=p.wait(t);x=''
+            except subprocess.TimeoutExpired:
+                kill(p);code=99;x=' timeout'
+                try:p.wait(15)
+                except subprocess.TimeoutExpired:pass
+            f.seek(0);return code,f.read().decode('utf-8','replace')+x
+    except Exception as e:return 98,repr(e)
 def ram():
     if not WIN:return 99.,99.
     class M(ctypes.Structure):_fields_=[('l',ctypes.c_ulong),('load',ctypes.c_ulong)]+[(k,ctypes.c_ulonglong) for k in('tp','ap','tpf','apf','tv','av','aev')]
@@ -36,6 +46,11 @@ def ram():
 def gpu():
     c,o=run(['nvidia-smi','--query-gpu=memory.free,utilization.gpu,temperature.gpu','--format=csv,noheader,nounits'],t=20);return o.strip()[:60]
 def setup():
+    for d in(SRC,OUTR):                                                        # left over when the computer went off in the middle of something
+        for q in('index.lock','HEAD.lock','shallow.lock','config.lock'):
+            try:os.remove(os.path.join(d,'.git',q))
+            except OSError:pass
+    if os.path.exists(os.path.join(OUTR,'.git')) and run(['git','status','--porcelain'],cwd=OUTR,t=120)[0]:broken('status')
     if not os.path.exists(os.path.join(SRC,'.git')):log('clone',run(['git','clone','--depth','1','--single-branch','-b',BR,REPO,SRC],t=900))
     if not os.path.exists(os.path.join(OUTR,'.git')):
         os.makedirs(OUTR,exist_ok=True);run(['git','init','-q','-b',OB],cwd=OUTR);run(['git','remote','add','origin',REPO],cwd=OUTR)
@@ -43,6 +58,11 @@ def setup():
         if c==0:run(['git','checkout','-f','-B',OB,'FETCH_HEAD'],cwd=OUTR)
     for k,v in(('user.name','Claude Code'),('user.email','noreply@anthropic.com'),('core.autocrlf','false'),('gc.auto','0')):
         for d in(SRC,OUTR):run(['git','config',k,v],cwd=d)
+def broken(why):
+    "files written in the last minute before a power cut are full of noughts, git's own files too: begin that folder anew from the branch"
+    n=OUTR+time.strftime('.broken-%m%d-%H%M%S');log('outrepo is broken',str(why)[-200:],'-> kept as',n)
+    try:os.replace(OUTR,n)
+    except OSError as e:log('cannot move it',e)
 head=['']
 def fetch():
     c,o=run(['git','ls-remote','origin','refs/heads/'+BR],cwd=SRC,t=45)
@@ -76,9 +96,10 @@ def push(msg):
             json.dump(st,open(os.path.join(OUTR,'state.json'),'w'),indent=1)
             L=sorted(os.listdir(os.path.join(OUTR,'r')),key=lambda x:os.path.getmtime(os.path.join(OUTR,'r',x)))
             for x in L[:-60]:shutil.rmtree(os.path.join(OUTR,'r',x),ignore_errors=True)
-            run(['git','add','-A'],cwd=OUTR);run(['git','commit','-q','-m',msg],cwd=OUTR)
-            for k in range(4):
-                c,o=run(['git','push','-f','origin',OB],cwd=OUTR,t=600)
+            c,o=run(['git','add','-A'],cwd=OUTR);c2,o2=run(['git','commit','-q','-m',msg],cwd=OUTR)
+            if c or c2 and 'nothing to commit' not in o2 and 'nothing added' not in o2:broken(o+o2);setup();return False
+            for k in range(3):
+                c,o=run(['git','push','-f','origin',OB],cwd=OUTR,t=200)
                 if c==0:return True
                 time.sleep(3*2**k)
             log('push failed',o[-300:])
@@ -118,10 +139,10 @@ def pusher():
     last=0
     while True:
         dirty.wait(60)
-        if dirty.is_set() or running and time.time()-last>180:dirty.clear();push('results');last=time.time()
+        if dirty.is_set() or time.time()-last>(180 if running else 900):dirty.clear();push('results');last=time.time()
         time.sleep(2)
 def main():
-    log('start',MINE[:8],'node',NODE);setup();fetch();push('service started');threading.Thread(target=pusher,daemon=True).start();n=0
+    log('start',MINE[:8],'node',NODE);setup();fetch();dirty.set();threading.Thread(target=pusher,daemon=True).start();n=0
     while not os.path.exists(J('STOP')):
         try:
             fetch();q=os.path.join(SRC,'ex','q');conf.clear()

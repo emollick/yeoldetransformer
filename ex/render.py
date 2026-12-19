@@ -330,9 +330,21 @@ if a.mode=='still':
             import traceback;say('FAILED',s['id'],t,traceback.format_exc()[-900:])
 else:
     V=F.get('ver','1');done=0
+    def whole(d):
+        "the finished pictures of a folder; one that was being written when the computer went off is full of noughts: away with it"
+        o=set()
+        for n in os.listdir(d):
+            if n.endswith('.jpg') and not n.endswith('.t.jpg'):
+                q=d+'/'+n
+                try:
+                    with open(q,'rb') as f:h=f.read(2);f.seek(-2,2);e=f.read(2)
+                    if h==b'\xff\xd8' and e==b'\xff\xd9':o.add(n)
+                    else:say('damaged',q);os.remove(q)
+                except OSError:say('damaged',q)
+        return o
     def folder(s):return os.path.join(a.fr,s['id']+'_'+hashlib.sha1(json.dumps([s,F.get('env'),V,a.res,a.spp,a.mb],sort_keys=True).encode()).hexdigest()[:8])
     def todo(s):
-        d=folder(s);os.makedirs(d,exist_ok=True);have=set(os.listdir(d));return [i for i in range(0,frames(s),a.step) if f'{i:05d}.jpg' not in have]
+        d=folder(s);os.makedirs(d,exist_ok=True);have=whole(d);return [i for i in range(0,frames(s),a.step) if f'{i:05d}.jpg' not in have]
     for s in sorted(L,key=lambda s:s.get('prio',5)):
         m=todo(s)
         if not m:continue
