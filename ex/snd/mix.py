@@ -84,6 +84,12 @@ if on_('sfx'):
                 if sh<'07':g,side,hz=ev.near(q,t,(-3.25,.15,2.17) if sh=='06g' else (-3.6,-.35,.6));hit('tooth',t+rng.normal(0,.003),g,side,hz,.4,pitch=1.12+.02*(j%2),lev=-33.5+rng.uniform(-1.5,1))
                 else:
                     for i in range(6):c=ev.camera(q,t).p;p=(c[0]+rng.uniform(-.7,1.1),0.,c[2]+rng.uniform(-.5,.4));g,side,hz=ev.near(q,t,p);hit('press',t+rng.uniform(-.09,.09),g,side,hz,.45,pitch=rng.uniform(.6,1.5),lev=-41+rng.uniform(-6,2))
+    # the three blue levers: a light tap from each roller as it settles in its V just after the pins have dropped; where the word fits, the rollers go right down
+    for e in E:
+        if e['k']!='pins' or e['shot'] not in('06d','06h'):continue
+        q=SEE[e['shot']]
+        for i,x in enumerate((-3.80,-3.55,-3.30)):t=e['t']+.05+.035*i;g,side,hz=ev.near(q,min(t,q['t1']-.01),(x,-.6,1.42));hit('press',t,g+2,side,hz,.4,pitch=1.25-.12*i)
+        if (e.get('a') or 0)>.3:hit('hang',e['t']+.17,g-3,side,hz,.45,pitch=1.15)
     # one round of the training: every pulley moves a little. Hundreds of tiny taps
     for e in E:
         if e['k'] not in('round','rounds'):continue

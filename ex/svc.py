@@ -1,12 +1,24 @@
 """Titania's end of the explainer film. Fetches the branch explainer-film, runs the jobs in ex/q, sends small results back on the branch explainer-out.
 Everything stays inside the base folder (D:\\cth\\explainer). Start: run.cmd (it starts this again when it ends).   Stop: create a file named STOP in the base folder.
 A job is a file ex/q/NAME.json: {"cmd":["{BL}","-b",...], "gpu":1, "t":3600, "prio":5}.  In cmd: {BL} Blender, {PY} Python, {NODE} node, {FF} ffmpeg, {SRC} the fetched code, {OUT} the job's own folder (what is put there comes back), {B} the base folder.
-ex/q/_conf.json: {"gpu": how many graphics jobs at once, "rest": seconds since 1970; if it is newer than the start of a job, the job is stopped and nothing is begun until it is 0, "kill": [names]}"""
-import os,sys,time,json,subprocess,threading,shutil,hashlib,traceback,ctypes,re,tempfile
+ex/q/_conf.json: {"gpu": how many graphics jobs at once, "rest": seconds since 1970; if it is newer than the start of a job, the job is stopped and nothing is begun until it is 0, "kill": [names]}
+A computer with rules of its own has a file machine.json in the base folder: {"name":"moth","jobs":"qm","out":"explainer-out-moth","hours":[2,10]}. Jobs come from ex/qm then, results go to that branch, and outside
+those hours (the computer's own clock) nothing runs but jobs marked "anytime" (short ones without the graphics card): what is running is stopped three minutes before the end and goes on where it stopped the next night."""
+import os,sys,time,json,subprocess,threading,shutil,hashlib,traceback,ctypes,re,tempfile,glob
 B=os.path.dirname(os.path.abspath(sys.argv[1])) if len(sys.argv)>1 and sys.argv[1].endswith('run.cmd') else os.path.abspath(sys.argv[1] if len(sys.argv)>1 else r'D:\cth\explainer')
-J=lambda *q:os.path.join(B,*q);SRC=J('src');OUTR=J('outrepo');RES=J('res');LOG=J('svc.log');REPO='https://github.com/emollick/yeoldetransformer.git';BR='explainer-film';OB='explainer-out'
+J=lambda *q:os.path.join(B,*q);M={}
+try:M=json.load(open(J('machine.json'),encoding='utf-8-sig'))
+except OSError:pass
+SRC=J('src');OUTR=J('outrepo');RES=J('res');LOG=J('svc.log');REPO=os.environ.get('EX_REPO','https://github.com/emollick/yeoldetransformer.git');BR='explainer-film';OB=M.get('out','explainer-out');JOBS=M.get('jobs','q')
+def mayrun():
+    "is it inside this computer's hours?"
+    h=M.get('hours')
+    if not h:return True
+    x=time.localtime();x=x.tm_hour+x.tm_min/60;return h[0]<=x<h[1]-.05
 WIN=os.name=='nt';CTH=os.path.dirname(B)
-BL=os.path.join(CTH,'blender-5.2.5-windows-x64','blender.exe') if WIN else 'blender';PY=sys.executable;FF=os.path.join(CTH,'py','Lib','site-packages','imageio_ffmpeg','binaries','ffmpeg-win-x86_64-v9.0.2.exe') if WIN else 'ffmpeg'
+BL=os.path.join(CTH,'blender-5.2.5-windows-x64','blender.exe') if WIN else os.environ.get('EX_BL','blender');PY=sys.executable;FF=os.path.join(CTH,'py','Lib','site-packages','imageio_ffmpeg','binaries','ffmpeg-win-x86_64-v9.0.2.exe') if WIN else 'ffmpeg'
+if WIN and not os.path.exists(BL):BL=(glob.glob(os.path.join(CTH,'blender*','blender.exe'))+glob.glob(os.path.join(CTH,'*','blender*','blender.exe'))+[BL])[0]
+if WIN and not os.path.exists(FF):FF=(glob.glob(os.path.join(B,'py','Lib','site-packages','imageio_ffmpeg','binaries','ffmpeg*.exe'))+glob.glob(os.path.join(CTH,'*','Lib','site-packages','imageio_ffmpeg','binaries','ffmpeg*.exe'))+[FF])[0]
 def nodeexe():
     try:
         import nodejs_wheel,glob;d=os.path.dirname(nodejs_wheel.__file__);c=[*glob.glob(os.path.join(d,'**','node.exe'),recursive=True),*glob.glob(os.path.join(d,'**','bin','node'),recursive=True)];return c[0]
@@ -92,7 +104,7 @@ def push(msg):
     "small results travel on their own branch; the folders of the last 60 jobs stay in it"
     with gl:
         try:
-            os.makedirs(os.path.join(OUTR,'r'),exist_ok=True);st={'time':time.strftime('%Y-%m-%d %H:%M:%S'),'head':head[0][:9],'running':{k:round(time.time()-v['t0']) for k,v in running.items()},'ram':ram(),'gpu':gpu(),'done':len(done),'failed':sorted(failed)[-20:],'disk':round(shutil.disk_usage(B).free/2**30)}
+            os.makedirs(os.path.join(OUTR,'r'),exist_ok=True);st={'time':time.strftime('%Y-%m-%d %H:%M:%S'),'head':head[0][:9],'may run':mayrun(),'running':{k:round(time.time()-v['t0']) for k,v in running.items()},'ram':ram(),'gpu':gpu(),'done':len(done),'failed':sorted(failed)[-20:],'disk':round(shutil.disk_usage(B).free/2**30)}
             json.dump(st,open(os.path.join(OUTR,'state.json'),'w'),indent=1)
             L=sorted(os.listdir(os.path.join(OUTR,'r')),key=lambda x:os.path.getmtime(os.path.join(OUTR,'r',x)))
             for x in L[:-60]:shutil.rmtree(os.path.join(OUTR,'r',x),ignore_errors=True)
@@ -128,7 +140,7 @@ def job(n,j):
             try:code=p.wait(2);break
             except subprocess.TimeoutExpired:pass
             if time.time()-t0>j.get('t',3600):kill(p);code='timeout';break
-            if n in conf.get('kill',[]) or conf.get('rest',0)>t0 or os.path.exists(J('STOP')):kill(p);code='stopped';break
+            if n in conf.get('kill',[]) or conf.get('rest',0)>t0 or os.path.exists(J('STOP')) or not mayrun() and not j.get('anytime'):kill(p);code='stopped';break
             if time.time()-last>j.get('beat',90):last=time.time();give(n,out,lg,{'running':round(time.time()-t0)});dirty.set()
     except Exception:code=traceback.format_exc()[-800:]
     s=round(time.time()-t0,1);log(n,'ended',code,s,'s');x={'code':code,'seconds':s,'cmd':c};give(n,out,lg,x);big=x.get('big')
@@ -142,10 +154,10 @@ def pusher():
         if dirty.is_set() or time.time()-last>(180 if running else 900):dirty.clear();push('results');last=time.time()
         time.sleep(2)
 def main():
-    log('start',MINE[:8],'node',NODE);setup();fetch();dirty.set();threading.Thread(target=pusher,daemon=True).start();n=0
+    log('start',MINE[:8],'node',NODE,'blender',BL if os.path.exists(BL) or not WIN else 'NOT FOUND','ffmpeg',FF if os.path.exists(FF) or not WIN else 'NOT FOUND',M or '');setup();fetch();dirty.set();threading.Thread(target=pusher,daemon=True).start();n=0
     while not os.path.exists(J('STOP')):
         try:
-            fetch();q=os.path.join(SRC,'ex','q');conf.clear()
+            fetch();q=os.path.join(SRC,'ex',JOBS);conf.clear()
             try:conf.update(json.load(open(os.path.join(q,'_conf.json'),encoding='utf-8')))
             except Exception:pass
             new=hashlib.sha1(open(os.path.join(SRC,'ex','svc.py'),'rb').read()).hexdigest()!=MINE
@@ -159,12 +171,13 @@ def main():
             L.sort(key=lambda x:(x[0].get('prio',5),x[1]))
             for j,k in L:
                 if new or conf.get('rest',0)>started and conf.get('rest',0)!=0:break
+                if not mayrun() and not j.get('anytime'):continue
                 if j.get('after') and (j['after'] not in done or j['after'] in failed):continue
                 g=j.get('gpu',1);use=sum(v['g'] for v in running.values());cp=sum(1 for v in running.values() if not v['g'])
                 if g and use+g>conf.get('gpu',1) or not g and cp>=conf.get('cpu',2):continue
                 if running and ram()[1]<conf.get('minram',5):continue
                 running[k]={'t0':time.time(),'g':g};log('begin',k);threading.Thread(target=job,args=(k,j),daemon=True).start();time.sleep(1)
         except Exception:log(traceback.format_exc()[-800:])
-        n+=1;time.sleep(4)
+        n+=1;time.sleep(4 if mayrun() else 45)
     log('STOP found');[kill(v['p']) for v in list(running.values()) if v.get('p')];time.sleep(3);os._exit(0)
 main()
