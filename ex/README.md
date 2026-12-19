@@ -29,7 +29,7 @@ Every program says at its top how it is started. After a change in `shots.py`: `
 
 ## What differs from `am/`
 
-The movement of the machine is the same, to the last wheel. The copy can leave a slot of the ring empty (`st_E.js`; `kin.mjs` takes away the tablet that would come in that turn), draws the glass globes of the lamps finer (`st_G.py`), and hides or changes things only where something is different from the picture before (`look.py`), because every such setting makes Blender sort out the whole scene again.
+The movement of the machine is the same, to the last wheel. The copy can leave a slot of the ring empty (`st_E.js`; `kin.mjs` takes away the tablet that would come in that turn, and the START plate where sixteen words fill the ring and the last one needs its slot), draws the glass globes of the lamps finer (`st_G.py`), and hides or changes things only where something is different from the picture before (`look.py`), because every such setting makes Blender sort out the whole scene again.
 
 ## Where the parts are
 

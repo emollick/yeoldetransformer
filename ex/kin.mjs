@@ -51,6 +51,7 @@ export async function state(q){if(!mods)mods=await load(ALL);const o=q.o||{};let
  const out={node(n,p,qq=[0,0,0,1]){nodes[n]=[r6(p[0]),r6(p[1]),r6(p[2]),r6(qq[0]),r6(qq[1]),r6(qq[2]),r6(qq[3])]},cord(n,p,r,c){cords[n]={p:p.map(e=>[r6(e[0]),r6(e[1]),r6(e[2])]),r,c}}};
  for(let i=0;i<mods.length;i++){if(ALL[i]=='G'&&o.tea!=null){const G=Object.assign(Object.create(Object.getPrototypeOf(S)),S);G.T=o.tea;mods[i].place(G,out,M);}else mods[i].place(S,out,M);}
  if(P.gap&&t>18.3){const n=`E.tab.${S.choice}.${P.ctx.filter(v=>v===S.choice).length}`;if(nodes[n])nodes[n]=[0,0,-60,0,0,0,1];} // the turn that leaves a slot empty: no tablet comes, the slot goes on without one
+ if(q.s!='train'&&P.ctx.length>=13&&session(q.s).Ps.length>15)nodes['A.start']=[0,0,-60,0,0,0,1]; // where sixteen words fill the ring, the last one needs the slot in which the START plate stands: it is taken out while nobody sees it
  if(o.lift)for(const n of ['B.car','B.sw','B.ss'])if(nodes[n])nodes[n][1]=r6(nodes[n][1]-o.lift);
  const x={T:S.T,tea:o.tea??S.T,w:weights(P,t).map(r6),a:r6(S.a),u:S.u.map(r6),z:S.z.map((e,h)=>r6(e+M.m.b[h])),y:S.y.map(r6),L:S.L.map(e=>r6(e*.08)),rod:S.rod.map(r6),ch:S.choice,h:S.h,ctx:P.ctx,t,cyc:P.cycle,slot:[...Array(16)].map((_,j)=>r6(S.slotAngle(j))),bail:r6(S.bail),arrive:S.arrive};
  return {nodes,cords,x};}
