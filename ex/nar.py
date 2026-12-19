@@ -12,7 +12,7 @@ TAG={
 '08a':'[conversational, dry]','08b':'[clear, curious]','08c':'[conversational]','08d':'[plain, dry]','09a':'[puzzled, conversational]','09b':'[conversational, amused]',
 '10a':'[a little conspiratorial, unhurried]','10b':'[deadpan, reading it out]','10c':'[clear, conversational]','10d':'[amused, reading through them]','10e':'[thoughtful, conversational]',
 '11a':'[conversational]','11b':'[deadpan, reading it out]','11c':'[quiet, dry]','11d':'[clear, matter-of-fact]','11e':'[thoughtful, plain]','12a':'[conversational, clear]','12b':'[lightly, enjoying the numbers]','12c':'[quieter, honest]',
-'13a':'[quiet, first thing in the morning]','13b':'[deadpan, reading it out]','13c':'[very dry, quiet]'}
+'13a':'[quiet, dry]','13b':'[deadpan, reading it out]','13c':'[very dry, quiet]'}
 def go(a):
     k,n=a;f=f'{D}/{k}_{n}';err=''
     if os.path.exists(f+'.mp3'):return k,n,'there'

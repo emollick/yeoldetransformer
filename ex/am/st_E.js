@@ -111,7 +111,7 @@ export function fingerCatch(S,M){const t=S.t;if(t<18.35||t>=18.8)return 0;const 
 const CARO=[-5.3,.15],RC=.785,ZC=1.25;
 // every tablet: {v,k,p,q,w} w = where it is ('slot','stack','hook','ride','drop')
 export function tablets(S,M){const P=S.P,t=S.t,c=S.choice,o=[],cnt={},pt=G.PITCH;
- P.ctx.forEach((id,j)=>{const k=cnt[id]||0;cnt[id]=k+1;const a=S.slotAngle(j);o.push({v:id,k,w:'slot',j,p:[CARO[0]+RC*cos(a),CARO[1]+RC*sin(a),ZC],q:Z(a)});});
+ P.ctx.forEach((id,j)=>{if(id==null)return;const k=cnt[id]||0;cnt[id]=k+1;const a=S.slotAngle(j);o.push({v:id,k,w:'slot',j,p:[CARO[0]+RC*cos(a),CARO[1]+RC*sin(a),ZC],q:Z(a)});});
  const adv=advance(t);
  for(let v=0;v<C.NV;v++){const u=cnt[v]||0;
   for(let k=u;k<G.NC;k++){
