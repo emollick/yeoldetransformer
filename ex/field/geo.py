@@ -47,7 +47,7 @@ def main(T,out):
     rd=np.zeros((n,n),np.float32)
     for f in J('ne_10m_roads'):
         g=f['geometry']
-        if g is None:continue
+        if g is None or 'erry' in (f['properties'].get('type') or ''):continue
         for L in(g['coordinates'] if g['type']=='MultiLineString' else [g['coordinates']]):
             a=np.array(L)
             if a[:,0].min()<-12 or a[:,0].max()>4 or a[:,1].min()<47.5 or a[:,1].max()>58:continue
@@ -80,7 +80,9 @@ def main(T,out):
     x,y=N,-E;ds=np.hypot(np.maximum(np.maximum(-x,x-1340.),0),y);q=sm(260.,1100.,ds);h0=3.5;h=(h-h0)*q*np.where(land>.5,1,1)+(1-q)*0.-h0*0
     h=np.where(land<.5,-h0+0*h,h);land=np.maximum(land,1-sm(500.,1400.,ds))
     mp=lambda A:cv2.remap(A,(E/P+o).astype(np.float32),(o-N/P).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)
-    wa=mp(W)*land;to_=mp(U.astype(np.float32))
+    wa=mp(W)*land;to_=mp(U.astype(np.float32))*land
+    # single wrong heights stick out like needles
+    m5=nd.median_filter(np.pad(h,((0,0),(3,3)),'wrap'),size=(5,5),mode='nearest')[:,3:-3];bad=np.abs(h-m5)>np.maximum(18.,.055*rr*2*math.pi/NA*8);print('needles',int(bad.sum()));h=np.where(bad&(rr<60e3),m5,h)
     # relief: height above its surroundings (1.5 km and 7 km), to let the valleys glow a little more
     # equal parts of the country from north to south: b = share of Wales that lies further north
     ar=(W*(1)).copy();gE,gN=(xx-o)*P,(o-yy)*P;lo_,la_=inv(gE.ravel(),gN.ravel());H9=D[11].at((D[11].H>.6).astype(np.float32),lo_.reshape(n,n).astype(np.float64),la_.reshape(n,n).astype(np.float64));ar=W*H9;row=ar.sum(1);cum=np.cumsum(row)/row.sum();b=np.interp((o-N/P).ravel(),np.arange(n),cum).reshape(N.shape);print('land in Wales',round(ar.sum()*P*P/1e6),'km2')
