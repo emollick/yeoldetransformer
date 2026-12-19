@@ -1,0 +1,109 @@
+"""Puts the film together from the rendered pictures: a little glow round bright places, the writing (over.py), fades, grain, credits; then ffmpeg.
+   python comp.py FR OUT.mp4 [--jobs 6] [--shots A,B] [--t0 s --t1 s] [--kb 5600] [--glow 1] [--holes] [--parts DIR] [--res 1920x1080 --spp 48 --mb 1]
+Every shot becomes a part of its own first (almost without loss, in DIR); a part is made again only when its pictures, its writing or this file changed. --holes: a missing picture is replaced by the one before it (for looking at)."""
+import os,sys,json,math,time,argparse,hashlib,subprocess
+from concurrent.futures import ProcessPoolExecutor,as_completed
+import numpy as np,cv2
+X=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,X)
+FF=os.environ.get('EX_FF','ffmpeg');FPS=24;W,H=1920,1080;NW=dict(creationflags=0x08000000) if os.name=='nt' else {}
+sm=lambda x:0. if x<=0 else 1. if x>=1 else x*x*(3-2*x)
+_L=np.arange(256,dtype=np.float32)/255;LIN=np.where(_L<=.04045,_L/12.92,((_L+.055)/1.055)**2.4).astype(np.float32)
+_x=np.linspace(0,1,8193);SRGB=np.where(_x<=.0031308,_x*12.92,1.055*_x**(1/2.4)-.055).astype(np.float32)
+def srgb(a):
+    np.clip(a,0,1,out=a);a*=8192;return SRGB[(a+.5).astype(np.int32)]
+def glow(L,k,thr=.10):
+    "light that spreads from bright places, as in a lens: near and far, in linear light. Small copies are enough for the wide parts"
+    if k<=0:return L
+    y=L.max(2);hi=L*np.clip((y-thr)/(1-thr),0,1)[...,None];o=L+k*.30*cv2.GaussianBlur(hi,(0,0),3.);s=cv2.resize(hi,(W//4,H//4),interpolation=cv2.INTER_AREA);g=.22*cv2.GaussianBlur(s,(0,0),3.5)
+    s=cv2.resize(s,(W//16,H//16),interpolation=cv2.INTER_AREA);e=.17*cv2.GaussianBlur(s,(0,0),3.75)+.08*cv2.GaussianBlur(s,(0,0),10.6);g+=cv2.resize(e,(W//4,H//4),interpolation=cv2.INTER_CUBIC)
+    o+=k*cv2.resize(g,(W,H),interpolation=cv2.INTER_CUBIC);return o
+_g=None
+def grain(F,n):
+    "very fine grain, strongest in the middle greys; it also hides the steps in dark gradients"
+    global _g
+    if _g is None:
+        r=np.random.default_rng(7);_g=[]
+        for i in range(6):
+            q=r.standard_normal((H+64,W+64)).astype(np.float32);q=cv2.GaussianBlur(q,(0,0),.62);q/=q.std();_g.append(q)
+    r=np.random.default_rng(1000+n);q=_g[int(r.integers(6))];y0,x0=int(r.integers(64)),int(r.integers(64));q=q[y0:y0+H,x0:x0+W]
+    if r.integers(2):q=q[:,::-1]
+    if r.integers(2):q=q[::-1]
+    y=F[...,1];s=(.0016+.0068*np.sqrt(np.clip(y,0,1))*(1-.75*np.clip(y,0,1)))*q;F+=s[...,None]
+    F*=255;F+=r.random((H,W,1),dtype=np.float32);return np.clip(F,0,255.4).astype(np.uint8)
+def whole(p):
+    try:
+        with open(p,'rb') as f:
+            if f.read(2)!=b'\xff\xd8':return False
+            f.seek(-2,2);return f.read(2)==b'\xff\xd9'
+    except OSError:return False
+FADE_IN=(0.,1.1)
+def level(t,over):
+    "how much light the picture has: from black at the start, to black at the end"
+    a=sm((t-FADE_IN[0])/(FADE_IN[1]-FADE_IN[0]));e=over.T_PLATE[1];return a*(1-sm((t-e+.1)/1.45))
+GLOW=dict(F1=1.5,F2=1.5,F3=1.3)
+def codec(f):return ['-c:v','libx264','-preset','veryfast','-crf','7','-pix_fmt','yuv420p','-x264-params','keyint=24:colorprim=bt709:transfer=bt709:colormatrix=bt709',f]
+VF=['-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709']
+def pipe(out):return subprocess.Popen([FF,'-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-',*VF,*codec(out)],stdin=subprocess.PIPE,**NW)
+def part(q,d,out,g,holes,lim=None):
+    "one shot"
+    cv2.setNumThreads(1);import over
+    O=over.Over();n=max(1,round((q['t1']-q['t0'])*FPS));n0=round(q['t0']*FPS);p=pipe(out+'.part.mkv');last=None;miss=0
+    for i in range(n):
+        t=q['t0']+(i+.5)/FPS
+        if lim and not lim[0]<=t<lim[1]:continue
+        f=os.path.join(d,f'{i:05d}.jpg');a=cv2.imread(f) if whole(f) else None
+        if a is None:
+            if not holes:p.stdin.close();p.wait();raise RuntimeError(f'picture missing: {f}')
+            miss+=1;a=last if last is not None else np.zeros((H,W,3),np.uint8)
+        last=a
+        if a.shape[:2]!=(H,W):a=cv2.resize(a,(W,H),interpolation=cv2.INTER_CUBIC)
+        F=srgb(glow(LIN[a[...,::-1]],g*GLOW.get(q['id'],1.)));O.draw(F,t);k=level(t,over)
+        if k<1:F*=k
+        p.stdin.write(grain(F,n0+i).tobytes())
+    p.stdin.close()
+    if p.wait():raise RuntimeError('ffmpeg '+out)
+    try:O.S.K.p.kill()
+    except Exception:pass
+    os.replace(out+'.part.mkv',out);return q['id'],n,miss
+def last(out):
+    "the credits"
+    import over
+    p=pipe(out+'.part.mkv');N=round(over.CRED*FPS)
+    for i in range(N):F=np.zeros((H,W,3),np.float32);over.credits(F,(i+.5)/FPS);p.stdin.write(grain(F,90000+i).tobytes())
+    p.stdin.close();assert p.wait()==0;os.replace(out+'.part.mkv',out);return 'credits',N,0
+def sig(*fs):
+    h=hashlib.sha1()
+    for f in fs:h.update(open(os.path.join(X,f),'rb').read())
+    return h.hexdigest()
+def main():
+    A=argparse.ArgumentParser();A.add_argument('fr');A.add_argument('out');A.add_argument('--jobs',type=int,default=6);A.add_argument('--shots',default='');A.add_argument('--t0',type=float);A.add_argument('--t1',type=float);A.add_argument('--kb',type=int,default=5600);A.add_argument('--glow',type=float,default=1.);A.add_argument('--holes',action='store_true');A.add_argument('--parts',default='');A.add_argument('--res',default='1920x1080');A.add_argument('--spp',type=int,default=48);A.add_argument('--mb',type=int,default=1);A.add_argument('--fast',action='store_true');a=A.parse_args()
+    import over
+    S=over.Shots();P=a.parts or os.path.join(os.path.dirname(os.path.abspath(a.fr)),'comp');os.makedirs(P,exist_ok=True);want=[q for q in a.shots.split(',') if q];L=[q for q in S.L if not want or q['id'] in want];lim=(a.t0,a.t1) if a.t0 is not None else None
+    if lim:L=[q for q in L if q['t1']>lim[0] and q['t0']<lim[1]]
+    base=sig('over.py','comp.py','shotlib.py','kin.mjs','data/tl.json','data/right.json','data/rounds.i16','data/cards.json');J=[];parts=[];bad=[]
+    for q in L:
+        d=os.path.join(a.fr,S.folder(q,a.res,a.spp,a.mb));n=max(1,round((q['t1']-q['t0'])*FPS));I=[i for i in range(n) if not lim or lim[0]<=q['t0']+(i+.5)/FPS<lim[1]];st=[]
+        for i in I:
+            try:e=os.stat(os.path.join(d,f'{i:05d}.jpg'));st.append((e.st_size,int(e.st_mtime)))
+            except OSError:st.append(None)
+        if None in st:bad.append((q['id'],st.count(None),len(st)))
+        k=hashlib.sha1(json.dumps([q,st,base,a.glow,lim]).encode()).hexdigest()[:10];o=os.path.join(P,f"{q['id']}_{k}.mkv");parts.append(o)
+        if not os.path.exists(o):J.append((q,d,o,a.glow,a.holes,lim))
+    if bad:print('missing:',bad[:40],flush=True)
+    if bad and not a.holes:sys.exit(3)
+    S.K.p.kill();t0=time.time();print(len(L),'shots,',len(J),'to make',flush=True)
+    with ProcessPoolExecutor(a.jobs) as E:
+        R=[E.submit(part,*j) for j in sorted(J,key=lambda j:j[0]['t0']-j[0]['t1'])]
+        if not want and not lim:o=os.path.join(P,f'credits_{base[:10]}.mkv');parts.append(o);R+=[] if os.path.exists(o) else [E.submit(last,o)]
+        for i,r in enumerate(as_completed(R)):x=r.result();print(f'{time.time()-t0:6.0f}s',i+1,'of',len(R),*x,flush=True)
+    keep={os.path.basename(p) for p in parts}
+    if not want and not lim:
+        for f in os.listdir(P):
+            if f.endswith('.mkv') and f not in keep:os.remove(os.path.join(P,f))
+    ls=os.path.join(P,'list.txt');open(ls,'w').write(''.join("file '%s'\n"%p.replace('\\','/') for p in parts));C=[FF,'-y','-v','error','-f','concat','-safe','0','-i',ls];col=['-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709'];x='aq-mode=3:aq-strength=0.9:deblock=-1,-1:psy-rd=1.0,0.10:colorprim=bt709:transfer=bt709:colormatrix=bt709'
+    if a.fast:r=subprocess.run([*C,'-an','-c:v','libx264','-preset','fast','-crf','20',*col,'-movflags','+faststart',a.out],**NW).returncode
+    else:
+        log=os.path.join(P,'two');b=['-an','-c:v','libx264','-preset','slow','-b:v',f'{a.kb}k','-maxrate','16M','-bufsize','32M','-profile:v','high','-level','4.2','-g','72','-x264-params',x,*col,'-passlogfile',log]
+        r=subprocess.run([*C,*b,'-pass','1','-f','null','-'],**NW).returncode or subprocess.run([*C,*b,'-pass','2','-movflags','+faststart',a.out],**NW).returncode
+    print('done',r,round(os.path.getsize(a.out)/1e6,1),'MB',round(time.time()-t0),'s',flush=True);sys.exit(r)
+if __name__=='__main__':main()
