@@ -3,7 +3,7 @@ import bpy,sys,os,time,json,argparse,math,subprocess
 X=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,os.path.join(X,'am'));sys.path.insert(0,X)
 import scene as SC,nlook as N
 from mathutils import Vector
-A=argparse.ArgumentParser();A.add_argument('--cams',default='wide');A.add_argument('--out',default='.');A.add_argument('--spp',type=int,default=64);A.add_argument('--thr',type=float,default=.02);A.add_argument('--res',default='1920x1080');A.add_argument('--cpu',action='store_true');A.add_argument('--cyc',type=int,default=11);A.add_argument('--t',type=float,default=16.4);A.add_argument('--blend',default='');A.add_argument('--exp',type=float,default=0.);A.add_argument('--sets',default='')
+A=argparse.ArgumentParser();A.add_argument('--cams',default='wide');A.add_argument('--out',default='.');A.add_argument('--spp',type=int,default=64);A.add_argument('--thr',type=float,default=.02);A.add_argument('--res',default='1920x1080');A.add_argument('--cpu',action='store_true');A.add_argument('--cyc',type=int,default=11);A.add_argument('--t',type=float,default=16.4);A.add_argument('--blend',default='');A.add_argument('--exp',type=float,default=0.);A.add_argument('--sets',default='');A.add_argument('--views',default='')
 a=A.parse_args(sys.argv[sys.argv.index('--')+1:])
 if a.blend:bpy.ops.wm.open_mainfile(filepath=a.blend)
 os.makedirs(a.out,exist_ok=True)
@@ -15,6 +15,8 @@ CAM={ # place, aim, lens, f-number, lamps
  'wall1':((-3.3,-2.3,2.25),(-1.6,0,2.0),35,4,(-1.7,0,2.0),dict(wall1=.8)),
  'rods':((.4,-2.6,4.35),(2.2,0,4.1),40,4,(2.0,0,4.2),dict(rods=.8)),
 }
+if a.views:
+    VW=json.load(open(os.path.join(X,'views',a.views+'.json')));CAM.update(VW['cams']);a.cams=','.join(VW['cams']) if a.cams=='wide' else a.cams;a.sets=a.sets or json.dumps(VW.get('sets',{'':{}}))
 sc=bpy.context.scene;t0=time.time();SETS=json.loads(a.sets) if a.sets else {'':{}};N.night(sc,exposure=a.exp);g=N.cycles(sc,a.spp,a.thr,not a.cpu);print('gpu',g,flush=True)
 os.environ['PATH']=os.path.dirname(os.environ.get('EX_NODE','x'))+os.pathsep+os.environ['PATH']
 SC.apply(SC.getframe('A,B,C,D,E,F,G'.split(','),a.cyc,a.t))

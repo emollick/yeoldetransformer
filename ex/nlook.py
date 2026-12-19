@@ -39,7 +39,7 @@ def moon_image(n=1024,name='moon'):
         A[j0:j1+1,i0:i1+1]+=(.055*np.exp(-((d-1)/.28)**2)-.05*np.exp(-(d/.7)**2))*r.uniform(.4,1)
     A*=np.clip(1.02-.10*R**4,0,1);A=np.clip(A,0,1.15)
     im=bpy.data.images.new(name,n,n,float_buffer=True);px=np.ones((n,n,4),np.float32);C=np.array((1.,.965,.90));px[...,:3]=(A[...,None]**1.25)*C;a=np.clip((1-R)*n/2*.8+.5,0,1);px[...,3]=a;im.pixels.foreach_set(px.ravel());im.pack();return im
-def world(scene,k=1.):
+def world(scene,k=1.,kc=1.):
     w=bpy.data.worlds.get('N.world')
     if w is None:
         w=bpy.data.worlds.new('N.world');w.use_nodes=True;nt=w.node_tree;nt.nodes.clear();N=lambda t,**q:_node(nt,t,**q);L=nt.links.new
@@ -70,9 +70,9 @@ def world(scene,k=1.):
         mv=N('VectorMath',operation='SCALE');mv.name='moonk';L(ti.outputs['Color'],mv.inputs[0]);mv.inputs['Scale'].default_value=1.45
         cl=N('Math',operation='MULTIPLY_ADD');L(cm.outputs[0],cl.inputs[0]);cl.inputs[1].default_value=-.55;cl.inputs[2].default_value=1.;al2=N('Math',operation='MULTIPLY');L(al.outputs[0],al2.inputs[0]);L(cl.outputs[0],al2.inputs[1])
         full=mix(al2.outputs[0],gl,mv.outputs[0]);lp=N('LightPath');vis=N('Math',operation='MAXIMUM');L(lp.outputs['Is Camera Ray'],vis.inputs[0]);L(lp.outputs['Is Glossy Ray'],vis.inputs[1])
-        bg=N('Background');bg.name='bg';L(mix(vis.outputs[0],gl,full),bg.inputs[0]);bg.inputs[1].default_value=1.;o=N('OutputWorld');L(bg.outputs[0],o.inputs[0])
+        bg=N('Background');bg.name='bg';L(gl,bg.inputs[0]);bc=N('Background');bc.name='bc';L(full,bc.inputs[0]);ms=N('MixShader');L(vis.outputs[0],ms.inputs[0]);L(bg.outputs[0],ms.inputs[1]);L(bc.outputs[0],ms.inputs[2]);o=N('OutputWorld');L(ms.outputs[0],o.inputs[0])
         w.cycles.sampling_method='NONE'
-    w.node_tree.nodes['bg'].inputs[1].default_value=k;scene.world=w;return w
+    w.node_tree.nodes['bg'].inputs[1].default_value=k;w.node_tree.nodes['bc'].inputs[1].default_value=kc;scene.world=w;return w
 def lamp(name,kind,loc,at,energy,color=WARM,**k):
     d=bpy.data.lights.get(name) or bpy.data.lights.new(name,kind);o=bpy.data.objects.get(name)
     if o is None:o=bpy.data.objects.new(name,d);bpy.context.scene.collection.objects.link(o)
@@ -87,11 +87,14 @@ def emit(m,c,k):
     if not nt.nodes.get('nem'):
         nt.nodes.clear();e=_node(nt,'Emission');e.name='nem';o=_node(nt,'OutputMaterial');nt.links.new(e.outputs[0],o.inputs[0])
     nt.nodes['nem'].inputs[0].default_value=(*c,1);nt.nodes['nem'].inputs[1].default_value=k
-def night(scene,moon=1.,sky=1.,room=1.,table=1.,exposure=0.):
+def night(scene,moon=1.,sky=1.,room=1.,table=1.,exposure=0.,skycam=1.,rope=True):
     for o in scene.objects:
         if o.type=='LIGHT' and o.get('G'):o.hide_render=True
         if o.get('Gc') or o.name.startswith(('G.sky','G.card')):o.hide_render=True
-    L0.refine();world(scene,sky)
+    L0.refine();world(scene,sky,skycam)
+    if not rope:
+        for o in scene.objects:
+            if o.type=='MESH' and o.data.get('rope'):o.hide_render=True
     # moonlight through the windows
     s=lamp('N.moon','SUN',(0,0,30),Vector((0,0,30))-MOON*10,1.15*moon,(.60,.74,1.));s.data.angle=math.radians(1.6)
     # the glass ceiling lets in the night: a broad, weak, cool light from above; polished metal sees it

@@ -1,0 +1,1 @@
+{"cmd":["{BL}","-b","{B}/scene/base2.blend","-P","{SRC}/ex/still.py","--","--views","night2","--spp","64","--thr","0.03","--res","1280x720","--out","{OUT}"],"gpu":1,"t":1800,"prio":4}
