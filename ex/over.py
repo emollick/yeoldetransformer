@@ -688,7 +688,8 @@ def l13e(F,Q):
         put(F,text(name,40,'oi',GOLD),x,y,A);put(F,text(part,23,'ir',CREAM),x+1,y+36,A);put(F,text(n,23,'ir',CREAM),x+1,y+67,A)
 # --- the end: on black, after the last picture
 CREDITS=[('Is the Tea Hot?',74,'o',CREAM,0),('Made by Claude, as prompted by Ethan Mollick.',30,'oi',CREAM,76),('Voice: ElevenLabs.',30,'oi',CREAM,46),
-         ('Everything the machine says in the film was worked out with its own 732 numbers.',23,'ir',DIM,88),('The hundred answers on the cards are one chatbot\u2019s, from December 2026.',23,'ir',DIM,36),
+         ('Everything the machine says in the film was worked out with its own 732 numbers.',23,'ir',DIM,88),('To compare two words, this machine measures how far apart their numbers are. The big models multiply them instead.',23,'ir',DIM,36),
+         ('The hundred answers on the cards are one chatbot\u2019s, from December 2026.',23,'ir',DIM,36),
          ('The music was written by Claude and is played from recorded notes by Versilian Studios, the University of Iowa and FreePats.',23,'ir',DIM,36),
          ('Sounds of the machine: recordings by Brian MacIntosh, Kenney, rubberduck, bart, isaiah658 and Luke.RUSTLTD, on OpenGameArt.',23,'ir',DIM,36),
          ('GPT-3: Brown and others, \u201cLanguage Models are Few-Shot Learners\u201d, 2020.',23,'ir',DIM,36),
