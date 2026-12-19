@@ -1,0 +1,24 @@
+{
+ "code": 0,
+ "seconds": 36.4,
+ "cmd": [
+  "D:\\cth\\blender-5.2.5-windows-x64\\blender.exe",
+  "-b",
+  "D:\\cth\\explainer/scene/base.blend",
+  "--python-exit-code",
+  "1",
+  "-P",
+  "D:\\cth\\explainer\\src/ex/still.py",
+  "--",
+  "--cams",
+  "wide,ring,table,wall1,rods,left",
+  "--spp",
+  "96",
+  "--thr",
+  "0.02",
+  "--res",
+  "1920x1080",
+  "--out",
+  "D:\\cth\\explainer\\res\\0002_look"
+ ]
+}

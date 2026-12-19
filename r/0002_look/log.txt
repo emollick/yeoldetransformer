@@ -1,0 +1,19 @@
+00:00.609  blend            | Read blend: "D:\cth\explainer\scene\base.blend"
+00:04.781  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+gpu True
+ready 4.5
+00:11.859  render           | Saved: 'D:\cth\explainer\res\0002_look\wide.jpg'
+TIME wide 6.3
+00:16.765  render           | Saved: 'D:\cth\explainer\res\0002_look\ring.jpg'
+TIME ring 4.5
+00:21.437  render           | Saved: 'D:\cth\explainer\res\0002_look\table.jpg'
+TIME table 4.7
+00:26.046  render           | Saved: 'D:\cth\explainer\res\0002_look\wall1.jpg'
+TIME wall1 4.6
+00:30.875  render           | Saved: 'D:\cth\explainer\res\0002_look\rods.jpg'
+TIME rods 4.8
+00:35.640  render           | Saved: 'D:\cth\explainer\res\0002_look\left.jpg'
+TIME left 4.8
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
+
+Blender quit
