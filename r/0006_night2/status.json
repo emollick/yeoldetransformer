@@ -1,0 +1,22 @@
+{
+ "code": 0,
+ "seconds": 32.3,
+ "cmd": [
+  "D:\\cth\\blender-5.2.5-windows-x64\\blender.exe",
+  "-b",
+  "D:\\cth\\explainer/scene/base2.blend",
+  "-P",
+  "D:\\cth\\explainer\\src/ex/still.py",
+  "--",
+  "--views",
+  "night2",
+  "--spp",
+  "64",
+  "--thr",
+  "0.03",
+  "--res",
+  "1280x720",
+  "--out",
+  "D:\\cth\\explainer\\res\\0006_night2"
+ ]
+}

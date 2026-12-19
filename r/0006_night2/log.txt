@@ -1,0 +1,25 @@
+00:00.610  blend            | Read blend: "D:\cth\explainer\scene\base2.blend"
+00:04.844  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+gpu True
+ready 4.5
+00:09.844  render           | Saved: 'D:\cth\explainer\res\0006_night2\wide_e.jpg'
+TIME wide e 4.2
+00:13.079  render           | Saved: 'D:\cth\explainer\res\0006_night2\left_e.jpg'
+TIME left e 2.8
+00:15.657  render           | Saved: 'D:\cth\explainer\res\0006_night2\moon_e.jpg'
+TIME moon e 2.6
+00:18.375  render           | Saved: 'D:\cth\explainer\res\0006_night2\wide_f.jpg'
+TIME wide f 2.7
+00:21.094  render           | Saved: 'D:\cth\explainer\res\0006_night2\left_f.jpg'
+TIME left f 2.7
+00:23.657  render           | Saved: 'D:\cth\explainer\res\0006_night2\moon_f.jpg'
+TIME moon f 2.5
+00:26.375  render           | Saved: 'D:\cth\explainer\res\0006_night2\wide_g.jpg'
+TIME wide g 2.7
+00:29.032  render           | Saved: 'D:\cth\explainer\res\0006_night2\left_g.jpg'
+TIME left g 2.7
+00:31.579  render           | Saved: 'D:\cth\explainer\res\0006_night2\moon_g.jpg'
+TIME moon g 2.5
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
+
+Blender quit
