@@ -1,0 +1,1 @@
+{"cmd":["{BL}","-b","{B}/scene/base.blend","--python-exit-code","1","-P","{SRC}/ex/still.py","--","--cams","wide,ring,table,wall1,rods,left","--spp","96","--thr","0.02","--res","1920x1080","--out","{OUT}"],"gpu":1,"t":1500,"after":"0001_build"}

@@ -1,0 +1,1 @@
+{"cmd":["{BL}","-b","--factory-startup","--python-exit-code","1","-P","{SRC}/ex/build.py","--","{B}/scene/base.blend"],"gpu":0,"t":1500}
