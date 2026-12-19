@@ -1,0 +1,26 @@
+00:00.610  blend            | Read blend: "D:\cth\explainer\scene\base2.blend"
+00:05.110  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+twins 795 objects 9238 gpu True ready 3.6 s
+cup 60 steam 6
+00:11.016  render           | Saved: 'D:\cth\explainer\res\0015_time\10rwarm_449.75.jpg'
+P 10rwarm 449.75 2.56 3.75 7
+00:14.063  render           | Saved: 'D:\cth\explainer\res\0015_time\10rwarm_449.79.jpg'
+P 10rwarm 449.79 1.24 1.38 7
+00:17.047  render           | Saved: 'D:\cth\explainer\res\0015_time\10rs1_449.75.jpg'
+P 10rs1 449.75 1.35 1.61 7
+00:20.094  render           | Saved: 'D:\cth\explainer\res\0015_time\10rs1_449.79.jpg'
+P 10rs1 449.79 1.34 1.81 7
+00:23.625  render           | Saved: 'D:\cth\explainer\res\0015_time\10rs16_449.75.jpg'
+P 10rs16 449.75 1.25 2.15 7
+00:27.266  render           | Saved: 'D:\cth\explainer\res\0015_time\10rs16_449.79.jpg'
+P 10rs16 449.79 1.22 2.44 7
+00:31.938  render           | Saved: 'D:\cth\explainer\res\0015_time\10rs32_449.75.jpg'
+P 10rs32 449.75 1.28 3.39 7
+00:36.844  render           | Saved: 'D:\cth\explainer\res\0015_time\10rs32_449.79.jpg'
+P 10rs32 449.79 1.27 3.61 7
+00:43.141  render           | Saved: 'D:\cth\explainer\res\0015_time\10rs64_449.75.jpg'
+P 10rs64 449.75 1.23 5.07 7
+00:48.281  render           | Saved: 'D:\cth\explainer\res\0015_time\10rs64_449.79.jpg'
+P 10rs64 449.79 1.12 4.02 7
+00:57.610  render           | Saved: 'D:\cth\explainer\res\0015_time\10rnm64_449.75.jpg'
+P 10rnm64 449.75 3.41 5.93 7
