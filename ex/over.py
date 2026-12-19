@@ -271,6 +271,54 @@ class Q_:
     def f(s,t0,fi=.3,fo=.12,t1=None):return fade(s.t,t0,t1 if t1 is not None else s.t1,fi,fo)
     def p(s,v):return P2(s.c,v)
 def spec(q,kind):return (q.get('p') or {}).get(kind)
+def poly(F,P,wd=4.6,col=GOLD,al=1.,shadow=.80):
+    "one line through several points of the picture, drawn in one go so that its corners don't show"
+    if al<=.004 or len(P)<2:return
+    h,w_=F.shape[:2];x=[p[0] for p in P];y=[p[1] for p in P];a0,b0,a1,b1=max(0,int(min(x)-14)),max(0,int(min(y)-14)),min(w_,int(max(x)+15)),min(h,int(max(y)+15))
+    if a1<=a0 or b1<=b0:return
+    M=np.zeros((b1-b0,a1-a0),np.float32);S=np.zeros_like(M)
+    for (x0,y0),(x1,y1) in zip(P,P[1:]):
+        L=math.hypot(x1-x0,y1-y0)
+        if L<.05:continue
+        ux,uy=(x1-x0)/L,(y1-y0)/L;n=max(1,math.ceil(L/160))
+        for i in range(n):
+            s0,s1=L*i/n,L*(i+1)/n;c0,d0,c1,d1=x0+ux*s0,y0+uy*s0,x0+ux*s1,y0+uy*s1;p,q,r,t=max(a0,int(min(c0,c1)-12)),max(b0,int(min(d0,d1)-12)),min(a1,int(max(c0,c1)+13)),min(b1,int(max(d0,d1)+13))
+            if r<=p or t<=q:continue
+            yy,xx=np.mgrid[q:t,p:r].astype(np.float32);s=np.clip((xx-x0)*ux+(yy-y0)*uy,s0,s1);d=np.hypot(xx-x0-s*ux,yy-y0-s*uy);m=M[q-b0:t-b0,p-a0:r-a0];np.maximum(m,np.clip(wd/2-d+.5,0,1),out=m);m=S[q-b0:t-b0,p-a0:r-a0];np.maximum(m,np.clip((wd/2+1.8-d)/5.+.5,0,1),out=m)
+    G=F[b0:b1,a0:a1];G*=(1-S*al*shadow)[...,None];G*=(1-M*al)[...,None];G+=(M*al)[...,None]*np.array(col,np.float32)
+def way(Q,L):
+    "a way through the room (corner points) as the camera sees it: the part of it that is in the picture"
+    P=[]
+    for a_,b_ in zip(L,L[1:]):
+        n=max(1,math.ceil(math.dist(a_,b_)/.05));P+=[Q.p([a_[j]+(b_[j]-a_[j])*i/n for j in range(3)]) for i in range(n)]
+    P=[p for p in P+[Q.p(L[-1])] if p];on=[i for i in range(len(P)) if -30<P[i][0]<W+30 and -30<P[i][1]<H+30]
+    return P[max(0,on[0]-1):on[-1]+2] if len(on)>1 else []
+def share(P,q):
+    "how much of the line P has been drawn when its tip passes the point q"
+    s=0.;best=(1e9,0.)
+    for (x0,y0),(x1,y1) in zip(P,P[1:]):
+        L=math.hypot(x1-x0,y1-y0)
+        if L<1e-6:continue
+        u=min(L,max(0.,((q[0]-x0)*(x1-x0)+(q[1]-y0)*(y1-y0))/L));best=min(best,(math.hypot(q[0]-x0-u*(x1-x0)/L,q[1]-y0-u*(y1-y0)/L),s+u));s+=L
+    return best[1]/s if s else 0.
+def grow(F,P,g,al,col=GOLD,wd=4.6,foot=1,tip=1):
+    "a line through points of the picture, g 0..1: how much of it has been drawn; gives back where its tip is"
+    if al<=.004 or g<=0 or len(P)<2:return None
+    D=[math.dist(p,q) for p,q in zip(P,P[1:])];r=sum(D)*min(1.,g);O=[P[0]]
+    for p,q,d in zip(P,P[1:],D):
+        if d<=r:O.append(q);r-=d
+        else:O.append((p[0]+(q[0]-p[0])*r/d,p[1]+(q[1]-p[1])*r/d));break
+    S_=[O[0]]                                                                 # a straight rod gives a straight line: only its corners are kept
+    for i in range(1,len(O)-1):
+        (x0,y0),(x1,y1),(x2,y2)=S_[-1],O[i],O[i+1];c=(x1-x0)*(y2-y1)-(y1-y0)*(x2-x1)
+        if abs(c)>.02*math.hypot(x1-x0,y1-y0)*math.hypot(x2-x1,y2-y1):S_.append(O[i])
+    S_.append(O[-1]);poly(F,S_,wd,col,al);x,y=P[0]
+    if foot and -20<x<W+20 and -20<y<H+20:ring(F,x,y,9.,2.6,col,al)
+    if tip:dot(F,O[-1][0],O[-1][1],wd*1.4,col,al)
+    return O[-1]
+def trace(F,Q,L,g,al,col=GOLD,wd=4.6,foot=1,tip=1):
+    "a line that runs along the way a movement takes through the brass. L: points in the room"
+    return grow(F,way(Q,L),g,al,col,wd,foot,tip) if al>.004 and g>0 else None
 # --- 3: title, and where question and answer are
 T_TITLE=(snap(w('03a','So')+.30,.5)+4*BEAT,a('03b')-.2)                       # with the last but one of the lamps
 @lab('03b')
@@ -320,15 +368,22 @@ def l06c(F,Q):
 @lab('06d')
 def l06d(F,Q):
     "the three levers that compare: at the top each is pushed by a step of the word that goes past, at the bottom by a step of IS; if the two match, the roller in the middle stays at the bottom of its V"
-    m=model('main');al=Q.f(w('06b','past')-.42,.35);P=lambda i,z:Q.p(place(Q.n[f'B.beam.{i}'],(0,z,-.03)));T_=[P(i,.235) for i in range(3)];B_=[P(i,-.262) for i in range(3)]
+    t0=Q.t0+.15;t9=w('06b','past')-.20;b1,b2=Q.f(t0,.3,.4,t9),Q.f(t0+.55,.3,.4,t9)
+    for i in range(3):                                                        # above: from the two steps (and from the roller on the ring's wavy edge) up over a crank and along a rod; below: from the clamp along a slide
+        n=Q.n;x,y,z=n[f'A.fu.{i}'][:3];xp=x-.08;yr=G_YK[i];trace(F,Q,[(x,y,z),(x,y,1.848),(xp,y,1.848),(xp,yr,1.848),(xp,yr,1.72),tuple(place(n[f'B.beam.{i}'],(0,.30,0)))],(Q.t-t0-.10*i)/.70,b1,wd=4.)
+        trace(F,Q,[(-4.02,yr,1.12),tuple(place(n[f'B.beam.{i}'],(0,-.30,0)))],(Q.t-t0-.55-.08*i)/.40,b2,wd=4.)
+    if b1>0:x,y=446,88;shade(F,x-20,y-44,x+440,y+18,.72*b1,60.);put(F,text('what the word in the ring has',34,'oi',CREAM),x,y,b1)
+    R=Q.p((-4.02,G_YK[0],1.12))
+    if b2>0 and R:x,y=R[0]-26,R[1]+10;shade(F,x-300,y-44,x+6,y+18,.72*b2,60.);put(F,text([('what ','oi',CREAM),('IS','ob',CREAM),(' looks for','oi',CREAM)],34,'oi'),x,y,b2,1)
+    m=model('main');al=Q.f(w('06b','past')-.18,.30);P=lambda i,z:Q.p(place(Q.n[f'B.beam.{i}'],(0,z,-.03)));T_=[P(i,.235) for i in range(3)];B_=[P(i,-.262) for i in range(3)]
     if al<=0 or not all(T_+B_):return
     h=int(round(Q.x['h']))%16;L=list(Q.x['ctx']);v=L[h] if h<len(L) else None;f=Q.x['t']%1;k=al*sm((f-.46)/.09)*(1-sm((f-.87)/.05)) if v is not None else 0.
     for (x,y),e,tx in zip(B_,m['Q'][0],('step 1','step 2','place')):shade(F,x-4,y-30,x+118,y+8,.55*al,40.);put(F,text(num(e),40,'i',CREAM),x+26,y+8,al)
     x,y=B_[0];shade(F,x-250,y-30,x-20,y+10,.6*al,50.);put(F,text([('IS','ob',CREAM),('  looks for','oi',DIM)],34,'o'),x-34,y+8,al,1)
     if v is not None:
         K=m['K'][v]+[.5*math.sin(2*math.pi*h*3/16)]
-        for i,((x,y),e,tx) in enumerate(zip(T_,K,('step 1','step 2','its place'))):
-            shade(F,x-4,y-64,x+150,y+10,.55*al,40.);put(F,text(tx,27,'oi',CREAM),x+30,y-34,.85*al);put(F,text(num(e),40,'i',CREAM),x+28,y+8,k)
+        for i,((x,y),e,tx) in enumerate(zip(T_,K,('step 1','step 2','in the ring'))):
+            shade(F,x-4,y-64,x+150,y+10,.55*al,40.);put(F,text(tx,27,'oi',CREAM),x+30,y-34,.85*al);put(F,text(num(e),40,'i',CREAM),x+28,y+8,k);put(F,text('its place',27,'oi',CREAM),x+30,y-64,.85*al) if i==2 else None
             X_=-3.80+.25*i+.1325;yy=G_YK[i]-.0272;Z0,Z1=Q.p((X_,yy,1.42)),Q.p((X_,yy,Q.n[f'B.xh.{i}'][2]));line(F,(Z0[0],Z0[1]+1.5),(Z1[0],Z1[1]-1.5),9.,GOLD,.97*k,.5)
         x,y=T_[0];shade(F,x-250,y-30,x-20,y+10,.6*al,50.);put(F,text([(VOC[v],'ob',CREAM),('  has','oi',DIM)],34,'o'),x-34,y+8,k,1)
         e=math.exp(-2.5*sum(abs(p-q) for p,q in zip(m['Q'][0],K)));x,y=1548,96;shade(F,x-20,y-50,x+350,y+130,.7*al,80.);put(F,text('so it fits',34,'oi',CREAM),x,y,al);box(F,x+136,y-25,x+136+max(3.,150*e),y+3,GOLD,.95*k,2.);put(F,text(num(e),40,'i',GOLD),x+136+150*e+14,y+3,k)
@@ -354,11 +409,16 @@ def l06g(F,Q):
         a_=al*sm((t-k-.40)/.03);yy=y+62+i*50;put(F,text(VOC[[1,9,17][i]],30,'ob',CREAM),x+78,yy,a_,1);box(F,x+92,yy-21,x+92+max(3.,430*r),yy+1,GOLD,.95*a_,2.)
 @lab('06g2')
 def l06g2(F,Q):
-    "HOT goes past: its four numbers are the heights of the small wheels, and the dials under them add up"
-    V_=model('main')['V'][17];W_=[Q.p(Q.n[f'B.w.{i}'][:3]) for i in range(4)];D_=[Q.p(Q.n[f'B.hst.{i}'][:3]) for i in range(4)]
-    a0=Q.f(Q.t0+.05);a1=Q.f(w('06d','that')-.1);a2=Q.f(w('06d','get')-.1)
+    "HOT goes past: the wheel of the shot before turns all four discs; the word's four numbers set how high a small wheel stands on each; the dials under them add up. The gold lines run along the shafts and rods that do it"
+    V_=model('main')['V'][17];n=Q.n;W_=[Q.p(n[f'B.w.{i}'][:3]) for i in range(4)];D_=[Q.p(n[f'B.hst.{i}'][:3]) for i in range(4)]
+    a0=Q.f(Q.t0+.05);t1=w('06d','that')-.15;t2=w('06d','get')-.10;a1=Q.f(t1);a2=Q.f(t2);al=a0*(1-.5*sm((Q.t-t1)/.35))
+    xs,ys_,zl=-3.365,-.15,.60;L=[(xs,ys_,1.60),(xs,ys_,zl),(-3.94,ys_,zl)];T0,T1=Q.t0+.12,.78;trace(F,Q,L,(Q.t-T0)/T1,al,foot=0,tip=Q.t<T0+T1);R=way(Q,L)
+    for i in range(4):                                                        # from the long shaft forward to the middle of each disc, as the line comes past it
+        d=n[f'B.disc.{i}'][:3];g=(Q.t-T0-T1*share(R,Q.p((xs if i==3 else d[0],ys_,zl))))/.2;P=Q.p(d)
+        if g>0:trace(F,Q,([(xs,ys_,zl)] if i==3 else [])+[(d[0],ys_,zl),tuple(d)],g,al,foot=0,tip=0);ring(F,P[0],P[1],10.,2.8,GOLD,al*sm(g-.6))
     shade(F,60,36,560,100,.62*a0,110.);put(F,text('that wheel turns these four discs',34,'oi',CREAM),66,84,a0,0)
     for i in range(4):
+        x,y,z=n[f'B.w.{i}'][:3];h=n[f'B.hst.{i}'][:3];trace(F,Q,[(x,y,1.45),(x,y,z+.012)],(Q.t-t1)/.45,a1,foot=0,tip=1);trace(F,Q,[(x,y,z-.012),(x,y,h[2]+.02)],(Q.t-t2)/.40,a2,foot=0,tip=1)
         put(F,text(num(V_[i]),38,'i',GOLD),W_[i][0]+86,W_[i][1]+12,a1);put(F,text(num(Q.x['u'][i]),38,'i',CREAM),D_[i][0]+104,D_[i][1]-12,a0)
     put(F,text([('HOT','ob',GOLD),('\u2019s numbers,','oi',CREAM)],33,'oi'),W_[0][0]-96,W_[0][1]-8,a1,1);put(F,text('set by its steps',33,'oi',CREAM),W_[0][0]-96,W_[0][1]+32,a1,1);put(F,text('added up here',33,'oi',CREAM),D_[0][0]-112,D_[0][1]-20,a2,1)
 card(w('06d','called',1)-.15,a('06e')-.4,'attention',[],y=912)
@@ -380,20 +440,23 @@ def l06h(F,Q):
         if v is not None:put(F,text(VOC[v],30,'ob',CREAM),X_[0],X_[1]+62,a3*k,1);put(F,text(num(Q.x['a']),42,'i',GOLD),X_[0],X_[1]+106,a3*k,1)
 @lab('07b')
 def l07b(F,Q):
-    a1=Q.f(w('07a','four',1)-.1)
+    "eight numbers on eight rods: four from the dials, where the other words have been added up, four from the steps of IS"
+    a1=Q.f(w('07a','four',1)-.1);n=Q.n
     for i in range(4):
-        P=Q.p(Q.n[f'B.hst.{i}'][:3]);put(F,text(num(Q.x['u'][i]),38,'i',CREAM),P[0]+104,P[1]-12,a1)
-    P=Q.p(Q.n['B.hst.0'][:3])
+        P=Q.p(n[f'B.hst.{i}'][:3]);put(F,text(num(Q.x['u'][i]),38,'i',CREAM),P[0]+104-14*(i==3),P[1]-12+54*(i==3),a1)
+    P=Q.p(n['B.hst.0'][:3])
     for i,s_ in enumerate(('added up from','the other words')):put(F,text(s_,33,'oi',CREAM),P[0]-120,P[1]-40+i*38,a1,1)
-    # the same eight numbers on the eight rods that carry them to the wall: four from the dials, four from the steps under IS
-    a2=Q.f(w('07a','four',2)-.1);X0,Y0,px=1682,216,236.;s=px/.21;R_=model('main')['R'][0]
+    a2=Q.f(w('07a','four',2)-.1);X0,Y0,px=1682,216,236.;s=px/.21;R_=model('main')['R'][0];XN=1846.;t1,t2=w('07a','up')+.18,w('07a','straight')-.25
     def rod(i,x):
         A,B=Q.p((-3.10,-.12,.22+.04*i)),Q.p((-2.62,-.12,.22+.04*i));return A[1]+(x-A[0])*(B[1]-A[1])/(B[0]-A[0])
     if a2>0:shade(F,X0-120,Y0-166,X0+190,Y0+330,.62*a2,110.);put(F,plate('main',0,px),X0,Y0,a2);put(F,text('straight from IS',33,'oi',CREAM),X0,Y0-164,a2,.5)
     for i in range(8):
-        al=a1 if i<4 else a2;v=Q.x['u'][i];x=1846.;y=rod(i,x);B=text(num(v),28,'i',CREAM if i<4 else GOLD);box(F,x-B.wd/2-7,y-16,x+B.wd/2+7,y+16,(.02,.02,.02),.82*al,5.);put(F,B,x,y+10,al,.5)
-        if i>3:
-            e=R_[i-4];x0,x1=X0+(-.105+.03*(i-1))*s,X0+(-.105+.03*i)*s;ys=Y0+(.10-.025*e)*s;xm=(x0+x1)/2;yr=rod(i,xm);line(F,(x0+2,ys),(x1-2,ys),5.,GOLD,al,.5);line(F,(xm,ys+5),(xm,yr-7),1.6,GOLD,.9*al,.4);ring(F,xm,yr,6.,1.8,GOLD,.95*al)
+        v=Q.x['u'][i];y=rod(i,XN);B=text(num(v),28,'i',CREAM if i<4 else GOLD);tg=(t1 if i<4 else t2)+.10*(i%4);al=Q.f(tg+.55,.2)
+        if i<4:                                                               # through the dial's shaft to the back, down onto the rod, and along it
+            h=n[f'B.hs.{i}'][:3];z=.22+.04*i;trace(F,Q,[(h[0],h[1]-.065,h[2]),(h[0],-.15,h[2]),(h[0],-.12,z),(-2.52,-.12,z)],(Q.t-tg)/.6,Q.f(tg,.2),CREAM,4.,foot=0,tip=Q.t<tg+.6)
+        else:
+            e=R_[i-4];x0,x1=X0+(-.105+.03*(i-1))*s,X0+(-.105+.03*i)*s;ys=Y0+(.10-.025*e)*s;xm=(x0+x1)/2;line(F,(x0+2,ys),(x1-2,ys),5.,GOLD,a2,.5);grow(F,[(xm,ys+5),(xm,rod(i,xm)),(1950.,rod(i,1950.))],(Q.t-tg)/.6,Q.f(tg,.2),GOLD,4.,0,Q.t<tg+.6)
+        box(F,XN-B.wd/2-7,y-16,XN+B.wd/2+7,y+16,(.02,.02,.02),.86*al,5.);put(F,B,XN,y+10,al,.5)
 card(w('07a','number')-.1,a('07b')-.4,'1.00 = 40 mm',['a rod that has moved 40 millimetres counts as 1'],bf='i',size=54)
 colX=lambda i:-2.84+.297*i
 @lab('07c')
@@ -413,7 +476,7 @@ def l07c(F,Q):
     P=Q.p((colX(1)+.012,-.09,.165));a1=Q.f(w('07a','rods')-.12)*(sm((1090-P[1])/70) if P else 0)
     if P:x,y=P[0]+96,min(1036.,P[1]+112);shade(F,x-14,y-38,x+400,y+16,.7*a1,60.);line(F,(P[0]+12,P[1]+8),(x-10,y-12),1.7,CREAM,.85*a1);ring(F,P[0],P[1],11.,1.8,CREAM,.95*a1);put(F,text('each rod turns a corner here',34,'oi',CREAM),x,y,a1)
     a2=Q.f(w('07a','far')+.12);c=ev(Q.q['cam'],Q.t,'lin')
-    P=Q.p((colX(1)+.11,-.004,min(1.565,c[5]+.03)))
+    P=Q.p((Q.n['C.rod.1'][0],-.004,min(1.565,c[5]+.03)))
     if P:x,y=P[0]+210,P[1]-34;shade(F,x-14,y-38,x+440,y+16,.7*a2,60.);line(F,(P[0]+9,P[1]-3),(x-10,y-12),1.7,CREAM,.85*a2);ring(F,P[0],P[1],9.,1.8,CREAM,.95*a2);put(F,text('and goes up behind the levers',34,'oi',CREAM),x,y,a2)
 @lab('07d')
 def l07d(F,Q):
@@ -439,11 +502,16 @@ card(a('07c')+1.55,w('07c','In',2)-.15,'448',['multiplications for each word'],b
 card(w('07c','something')-.1,a('07d')-.4,'100,000,000,000',['multiplications for each word in the big ones, more or less'],bf='i',size=64)
 @lab('07h')
 def l07h(F,Q):
-    Zd=lambda h:.888+.27*h
-    for h in(5,6,7):
-        z=Q.x['z'][h];P=Q.p((-.52,-.05,Zd(h)));A=Q.f(w('07d','catch')-.2 if h==5 else w('07d','lets') if h==6 else w('07d','above')-.1)
+    "each string ends on a drum; the bar to the right of it moves only if the number is above zero"
+    t0=w('07d','one',1)+.10
+    for h,t1 in((6,w('07d','lets')-.05),(4,w('07d','above')-.15),(5,w('07d','zero')-.10)):
+        z=Q.x['z'][h];P=Q.p((-.52,-.05,.888+.27*h));zb=.85+.27*h;A=Q.f(t1);ok=z>0
         if P is None:continue
-        dy={5:-150,6:-8,7:58}[h];put(F,text(num(z),42,'i',CREAM),P[0]+232,P[1]+dy,A,0);put(F,text(('gets through' if z>0 else 'below zero, stopped'),31,'oi',GOLD if z>0 else CREAM),P[0]+233,P[1]+dy+38,A)
+        c=Q.fr['cords'][f'C.row.{h}']['p'];i=max(i for i in range(len(c)-1) if math.dist(c[i],c[i+1])>.03);trace(F,Q,c[i-5:i+9],(Q.t-t0-.10*(6-h))/.55,Q.f(t0),foot=0,tip=1)
+        if ok:trace(F,Q,[(-.445,-.0068,zb),(-.295+.02*z,-.0068,zb)],(Q.t-t1)/.35,A,foot=0,tip=1)
+        else:p,q=Q.p((-.418,-.0068,zb+.030)),Q.p((-.418,-.0068,zb-.030));line(F,p,q,9.,GOLD,.95*A,.8)
+        put(F,text(num(z),42,'i',CREAM),P[0]+192,P[1]-58,A,0)
+        for i,s_ in enumerate(('gets through',) if ok else ('below zero,','stopped')):put(F,text(s_,31,'oi',GOLD if ok else CREAM),P[0]+193,P[1]-20+35*i,A)
 card(w('07d','called')-.15,w('07d','The')+.0,'neuron',[],y=985)
 # --- the rods: how high they are
 ROD0=3.93
@@ -533,6 +601,17 @@ card(w('11d','third')-.75,a('11e')-.4,'37 of 100',['right about the missing fact
 card(w('11d','guessed')-.35,a('11e')-.4,'33 of 100',['with a plain guess'],bf='i',size=60,x=690,pl=1)
 card(w('11e','hallucinating')-.15,a('12a')-.5,'hallucination',['nothing in here checks whether an answer\u2019s true'])
 # --- 12: the other models, the landscape
+@lab('12a')
+def l12a(F,Q):
+    "a photograph goes in as numbers too: little squares, each with its own"
+    t0=w('12a','of')+.25;t1=w('12a','anything')+.55;al=Q.f(t0,.4,.4,t1);g=(Q.t-snap(w('12a','go')+.2,.5)-.22)/.8;g2=(Q.t-t0)/.8
+    if al<=0:return
+    an=Q.x['slot'][5];ca,sa=math.cos(an),math.sin(an);pt=lambda u,v:Q.p((-5.3+(.785+.205*(u-.5))*ca-.0045*sa,.15+(.785+.205*(u-.5))*sa+.0045*ca,1.25+.196*(v-.5)));n=6
+    for i in range(n+1):
+        k=sm(g*1.6-.6*i/n);p,q,r,s_=pt(i/n,1),pt(i/n,0),pt(0,1-i/n),pt(1,1-i/n)
+        if k>0 and p and q and r and s_:line(F,p,(p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k),2.2,GOLD,.92*al,.5);line(F,r,(r[0]+(s_[0]-r[0])*k,r[1]+(s_[1]-r[1])*k),2.2,GOLD,.92*al,.5)
+    x,y=112,236;shade(F,x-20,y-46,x+500,y+104,.6*al,90.)
+    for i,s_ in enumerate(('a picture is cut into small squares,','and each square becomes numbers,','as every word does')):put(F,text(s_,34,'oi',CREAM),x,y+42*i,al*sm((g2-.3*i)/.6))
 card(w('12a','none')-.1,w('12a',"can't",2)-.3,'0 of 120',['can see the steam','(six models, asked 20 times each)'],bf='i',size=60,pl=1)
 card(w('12b','ninety-six')-.15,w('12b','hundred')-.45,'96',['machines, one after another, for every word'],bf='i',size=72)
 card(w('12b','hundred')-.15,w('12b','In')-.1,'175,000,000,000',['numbers in GPT-3'],bf='i',size=66)
