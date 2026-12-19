@@ -24,3 +24,27 @@ P 10rs64 449.75 1.23 5.07 7
 P 10rs64 449.79 1.12 4.02 7
 00:57.610  render           | Saved: 'D:\cth\explainer\res\0015_time\10rnm64_449.75.jpg'
 P 10rnm64 449.75 3.41 5.93 7
+01:05.125  render           | Saved: 'D:\cth\explainer\res\0015_time\10rnm64_449.79.jpg'
+P 10rnm64 449.79 1.26 6.24 7
+01:07.906  render           | Saved: 'D:\cth\explainer\res\0015_time\10rnm1_449.75.jpg'
+P 10rnm1 449.75 1.26 1.52 7
+01:10.594  render           | Saved: 'D:\cth\explainer\res\0015_time\10rnm1_449.79.jpg'
+P 10rnm1 449.79 1.22 1.45 7
+01:18.844  render           | Saved: 'D:\cth\explainer\res\0015_time\07dwarm_235.42.jpg'
+P 07dwarm 235.42 6.03 2.24 1210
+01:22.250  render           | Saved: 'D:\cth\explainer\res\0015_time\07dwarm_235.46.jpg'
+P 07dwarm 235.46 1.5 1.92 1329
+01:26.125  render           | Saved: 'D:\cth\explainer\res\0015_time\07ds1_235.42.jpg'
+P 07ds1 235.42 1.9 2.0 1210
+01:29.625  render           | Saved: 'D:\cth\explainer\res\0015_time\07ds1_235.46.jpg'
+P 07ds1 235.46 1.56 1.91 1329
+01:34.188  render           | Saved: 'D:\cth\explainer\res\0015_time\07ds16_235.42.jpg'
+P 07ds16 235.42 1.65 2.91 1210
+01:38.328  render           | Saved: 'D:\cth\explainer\res\0015_time\07ds16_235.46.jpg'
+P 07ds16 235.46 1.44 2.69 1329
+01:42.828  render           | Saved: 'D:\cth\explainer\res\0015_time\07ds32_235.42.jpg'
+P 07ds32 235.42 1.49 3.06 1210
+01:47.672  render           | Saved: 'D:\cth\explainer\res\0015_time\07ds32_235.46.jpg'
+P 07ds32 235.46 1.83 2.99 1329
+01:55.578  render           | Saved: 'D:\cth\explainer\res\0015_time\07ds64_235.42.jpg'
+P 07ds64 235.42 1.68 6.23 1210
