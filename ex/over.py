@@ -554,6 +554,13 @@ def l07i2(F,Q):
 def l07j(F,Q):rods(F,Q,[('CHEESE',w('07e','cheese')),('PERHAPS',w('07e','perhaps')),('HOT',w('07e','hot'))])
 @lab('09a')
 def l09a(F,Q):rods(F,Q,[('HOT',Q.t0+.5)])
+@lab('09c')
+def l09c(F,Q):
+    "the rod by which the tea's thermometer reaches into the machine"
+    t0=w('09b','In')-.20;L=[(-2.225,-1.6432,.858),(-1.828,-1.6432,.858)];al=Q.f(t0,.2)
+    if al<=0:return
+    trace(F,Q,L,(Q.t-t0)/.85,al,foot=0,tip=1);P=Q.p((-2.06,-1.6432,.858));A=Q.f(t0+.25)
+    if P:s=text('the thermometer moves this rod',35,'oi',CREAM);x=min(P[0]-190,1852-s.wd);shade(F,x,P[1]-80,x+s.wd,P[1]-44,.6*A,80.);put(F,s,x,P[1]-56,A)
 @lab('09f')
 def l09f(F,Q):rods(F,Q,[('PERHAPS',Q.t0+.15),('HOT',Q.t0+.15)])
 @lab('09g')
