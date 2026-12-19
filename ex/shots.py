@@ -88,12 +88,11 @@ def beats(L,speed,u=.25):
     return o
 def drops(L,lead=.12,hold=22.4,speed=1.):
     """machine time for tablets that fall into the ring on the spoken word: L = [(film time of the word, cycle, word), ...], one after the other.
-    The tablet before stays in the picture for a little more than half of the way from landing to landing, however fast the words come; the jump to the next one lies between two pictures"""
-    L=beats(L,speed);x=.02+(.20*speed-.02)*.905;g=[q[0]+x for q in L];o=[];S_=[]
-    for i in range(len(L)):
-        r=1. if i==0 else min(1.,.45*(g[i]-g[i-1])/(lead+x));s=g[i]-(lead+x)*r;S_.append(s if i==0 else min(g[i]-.03,math.ceil(s*FPS-.3)/FPS))
+    The tablet before stays in the picture for a little more than half of the way from landing to landing, however fast the words come; the jump to the next one lies between two pictures. Short of time, the waiting before the fall is cut first"""
+    L=beats(L,speed);x=.02+(.20*speed-.02)*.905;g=[q[0]+x for q in L];o=[]
+    S_=[g[0]-lead-x]+[max(q-lead-x,min(q-.03,math.ceil((q-.45*(q-p))*FPS-.3)/FPS)) for p,q in zip(g,g[1:])]
     for i,(_,c,wd) in enumerate(L):
-        d=TD[wd];r=(g[i]-S_[i])/(lead+x);t=g[i]-x*r;e=t+.20*speed*r;n=S_[i+1] if i+1<len(L) else t+3.
+        d=TD[wd];T=g[i]-S_[i];y=x if i==0 else min(x,.8*T);t=g[i]-y;r=y/x;e=t+.20*speed*r;n=S_[i+1] if i+1<len(L) else t+3.
         o+=[[S_[i],c*C+d-.10,'lin'],[t+.02*r,c*C+d+.02,'lin'],[e,c*C+d+.23,'lin'],[max(e+.002,n-.001),c*C+min(hold,d+.23+(n-e)*.5),'step']]
     return o
 L=[(w('04a','Is',2),0,'IS'),(w('04a','the',4),1,'THE'),(w('04a','tea',2),2,'TEA'),(w('04a','hot'),3,'HOT'),(w('04a','question'),4,'?')]

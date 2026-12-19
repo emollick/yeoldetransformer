@@ -117,7 +117,9 @@ def key2(o,p0,q0,p1,q1,fr):
     o.animation_data.action.update_tag();MOVES.add(o.name)
 MOVES=set();QU=lambda v:Quaternion((v[6],v[3],v[4],v[5]))
 def moving(k,v,w,o):
-    d=math.dist(v[:3],w[:3]);g=2*math.acos(min(1,abs(sum(x*y for x,y in zip(v[3:7],w[3:7])))));return not(d+g*reach(o)<3e-4 or g>1.4 or d>.12 or(d>.05 and k.startswith('G.steam')))
+    d=math.dist(v[:3],w[:3]);g=2*math.acos(min(1,abs(sum(x*y for x,y in zip(v[3:7],w[3:7])))))
+    far=.40 if k.startswith('E.tab') and math.dist(v[:2],w[:2])<.04 else .12                            # further than that it is not a movement but a jump of the machine's time; only a tablet that falls straight down is really as fast
+    return not(d+g*reach(o)<3e-4 or g>1.4 or d>far or(d>.05 and k.startswith('G.steam')))
 def blur_nodes(fa,fb,fr):
     n=0;A_,B_=fa['nodes'],fb['nodes']
     for k,v in A_.items():
