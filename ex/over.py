@@ -693,7 +693,8 @@ CREDITS=[('Is the Tea Hot?',74,'o',CREAM,0),('Made by Claude, as prompted by Eth
          ('The hundred answers on the cards are one chatbot\u2019s, from December 2026.',23,'ir',DIM,36),
          ('The music was written by Claude and is played from recorded notes by Versilian Studios, the University of Iowa and FreePats.',23,'ir',DIM,36),
          ('Sounds of the machine: recordings by Brian MacIntosh, Kenney, rubberduck, bart, isaiah658 and Luke.RUSTLTD, on OpenGameArt.',23,'ir',DIM,36),
-         ('The paper about attention: Vaswani and seven others, \u201cAttention Is All You Need\u201d, 2017. GPT-3: Brown and others, \u201cLanguage Models are Few-Shot Learners\u201d, 2020.',23,'ir',DIM,36),
+         ('The 2017 paper: Vaswani and seven others, \u201cAttention Is All You Need\u201d.',23,'ir',DIM,36),
+         ('GPT-3: Brown and others, \u201cLanguage Models are Few-Shot Learners\u201d, 2020.',23,'ir',DIM,36),
          ('Wales: Terrain Tiles (Mapzen, AWS), from EU-DEM (Copernicus) and Environment Agency data; coast and towns from Natural Earth.',23,'ir',DIM,36)]
 CRED=10.5
 def credits(F,u):
