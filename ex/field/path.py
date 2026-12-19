@@ -44,7 +44,7 @@ def world_at(id,t):
     if id=='F1':
         h=h1(t);v['ron']=0. if t<TR+.1 else 3.6*h*sm(TR+.1,TR+2.,t)**1.5*(1+.8*sm(ln(2e3),ln(6e4),ln(h)));v['edge']=max(7.,.22*v['ron'])
         v['dim']=.42+.58*sm(TR-.2,TR+1.2,t);v['pf']=-3.+102.*min(1.,max(0.,(t-(T96-.15))/(TR+.55-T96)))**1.08;v['pa']=1.5*(1-sm(TR+.3,TR+.9,t))
-        v['bw']=(t-(TW+.2))/1.55;v['ba']=1.1*sm(TW,TW+.6,t);v['exposure']=.95+1.75*sm(ln(60.),ln(3e4),ln(h));v['moon']=1.5-1.05*sm(ln(12.),ln(2e3),ln(h));v['town']=.05;v['warm']=.12*sm(ln(30.),ln(4e3),ln(max(1.,v['ron'])))*(1-sm(ln(2e4),ln(1.5e5),ln(h)));v['bands']=.55*sm(ln(6e4),ln(1.6e5),ln(h))
+        v['bw']=(t-(TW+.2))/1.55;v['ba']=1.1*sm(TW,TW+.6,t);hi=sm(ln(120.),ln(2.5e4),ln(h));v['exposure']=.95+.75*hi;v['avg']=1.+4.2*hi;v['moon']=1.5-1.05*sm(ln(12.),ln(2e3),ln(h));v['town']=.05;v['warm']=.12*sm(ln(30.),ln(4e3),ln(max(1.,v['ron'])))*(1-sm(ln(2e4),ln(1.5e5),ln(h)));v['bands']=.55*sm(ln(6e4),ln(1.6e5),ln(h))
     elif id=='F2':v.update(ron=1e6,edge=10.,wy=1/170.,wt=(t-SHOTS['F2'][0])/1.25,wa=.95,warm=.6,moon=.5,**moon(97.,8.2))
     else:v.update(ron=1e6,edge=10.,wx=1/120.,wt=(t-SHOTS['F3'][0])/.8,wa=.8,warm=.5,moon=1.2,**moon(75.,38.))
     return v

@@ -87,23 +87,36 @@ def hazecol(nt,v):
     m=nd(nt,'Mix',data_type='RGBA');nt.links.new(v['warm'].o,m.inputs[0]);m.inputs[6].default_value=(*FOGC,1);m.inputs[7].default_value=(*FOGW,1);return m.outputs[2]
 def fogmix(nt,shader,f,v=None):
     v=v or vals(nt);m=nd(nt,'MixShader');nt.links.new(f.o,m.inputs[0]);nt.links.new(shader,m.inputs[1]);e=nd(nt,'Emission');nt.links.new(hazecol(nt,v),e.inputs[0]);nt.links.new(e.outputs[0],m.inputs[2]);o=nd(nt,'OutputMaterial');nt.links.new(m.outputs[0],o.inputs[0])
-FAR0,FAR1=700.,2300.;LAMPF=(1.,.66,.32)                                        # between these distances single machines go over into an even glow; its colour
-def group_far():
-    "the even glow of all machines round a point, as the eye sees it from far away: depends on how steeply one looks down"
-    G=bpy.data.node_groups.new('F.far','ShaderNodeTree');G.interface.new_socket('P',in_out='INPUT',socket_type='NodeSocketVector');o=G.nodes.new('NodeGroupOutput');i=G.nodes.new('NodeGroupInput')
-    for k in('g','k'):G.interface.new_socket(k,in_out='OUTPUT',socket_type='NodeSocketFloat')
-    v=vals(G);P_=i.outputs[0];d=S(G,nd(G,'CameraData').outputs['View Distance']);z=xyz(G,P_)[2];sn=mini(maxi((v['camz']-z)/maxi(d,1.),.004),1.)
-    n1=noise(G,P_,1/95.,5.,.62);n2=noise(G,P_,1/900.,5.,.6);n3=noise(G,P_,1/9000.,4.,.6)
-    gl=(.42+1.16*n1)*smooth(d,3e3,3e4,1.,0.)+smooth(d,3e3,3e4,0.,1.);gl=gl*(.62+.76*n2)*(.70+.60*n3)
-    steep=GL_A+GL_B*((sn+GL_D)**(-1.))
-    for k,s in(('g',gl*steep*v['avg']),('k',smooth(d,FAR0,FAR1))):G.links.new(s.o,o.inputs[k])
-    return G
-GL_A,GL_B,GL_D=.080,.0050,.03
+FAR0,FAR1=700.,2300.                                                            # between these distances single machines go over into an even glow
+DEEP,PALE=(1.,.45,.045),(1.,.54,.12)                                            # its colour where it is weak and where it is strong
+GL=dict(A=.034,B=.0042,D=.03,r1=.42,r3=.80,gl=.55,dot=5.5)                      # level seen from above, more at a flat angle; the darkest machine, the darkest block; share of the glitter, its spacing in dots of the picture
+def cells(nt,x,y):
+    "which machine stands at x, y: block, place in the row, row"
+    bx=floor((x+PX/2)/BX);xb=(x+PX/2)-bx*BX;i=floor(xb/PX);by=floor((y+PY/2)/BY);yb=(y+PY/2)-by*BY;j=floor(yb/PY);return bx,i,by,j,yb
+def white(nt,x,y):n=nd(nt,'TexWhiteNoise',noise_dimensions='2D');c=nd(nt,'CombineXYZ');nt.links.new(x.o,c.inputs[0]);nt.links.new(y.o,c.inputs[1]);nt.links.new(c.outputs[0],n.inputs['Vector']);return S(nt,n.outputs['Value'])
+def group_far(G=None):
+    """the glow of all machines round a point, as the eye sees it from far away: stronger at a flat angle, and no two machines alike.
+    As long as a machine is larger than a dot of the picture each has its own brightness; further away points of light that stay fixed on the ground, always about as far apart in the picture."""
+    if G is None:
+        G=bpy.data.node_groups.new('F.far','ShaderNodeTree');G.interface.new_socket('P',in_out='INPUT',socket_type='NodeSocketVector')
+        G.interface.new_socket('C',in_out='OUTPUT',socket_type='NodeSocketColor');G.interface.new_socket('k',in_out='OUTPUT',socket_type='NodeSocketFloat')
+    G.nodes.clear();o=G.nodes.new('NodeGroupOutput');i_=G.nodes.new('NodeGroupInput')
+    v=vals(G);P_=i_.outputs[0];d=S(G,nd(G,'CameraData').outputs['View Distance']);x,y,z=xyz(G,P_);sn=mini(maxi((v['camz']-z)/maxi(d,1.),.004),1.);bx,i,by,j,yb=cells(G,x,y);pix=d*(36/24./1920)
+    g=.45+1.10*noise(G,P_,1/9000.,4.,.6)
+    for ax,ay,u,q,e in((PX,PY,white(G,bx*97.+i,by*41.+j),GL['r1'],6.),(BX,BY,white(G,bx+.71,by),GL['r3'],2.)):
+        r_=maxi(pix/ax,pix/(sn*ay));w=smooth(r_,.8,2.6,1.,0.);g=g*(1.+w*((q+(1-q)*(e+1)*(u**e))-1.))
+        if ax==PX:tiny=smooth(r_,.4,1.8)
+    l=pix*GL['dot']/sqrt(maxi(sn,.15));l=l.m('LOGARITHM',l,2.);k0=floor(l);f=l-k0;G2=None
+    for k,wt in((k0,1.-f),(k0+1.,f)):
+        vo=nd(G,'TexVoronoi',feature='F1',voronoi_dimensions='2D');G.links.new(P_,vo.inputs['Vector']);G.links.new(k.m('POWER',2.,-k).o,vo.inputs['Scale']);u=xyz(G,vo.outputs['Color'])[0];q=smooth(S(G,vo.outputs['Distance']),.12,.40,1.,0.)*(u**3.)*(4/.23)*wt;G2=q if G2 is None else G2+q
+    g=g*(1.+tiny*smooth(sn,.05,.20)*GL['gl']*(G2-1.))
+    steep=GL['A']+GL['B']*((sn+GL['D'])**(-1.));g=g*steep*v['avg'];m=nd(G,'Mix',data_type='RGBA');G.links.new(smooth(g/GL['A'],.5,4.).o,m.inputs[0]);m.inputs[6].default_value=(*DEEP,1);m.inputs[7].default_value=(*PALE,1)
+    c=nd(G,'VectorMath',operation='SCALE');G.links.new(m.outputs[2],c.inputs[0]);G.links.new(g.o,c.inputs['Scale']);G.links.new(c.outputs[0],o.inputs['C']);G.links.new(smooth(d,FAR0,FAR1).o,o.inputs['k']);return G
 GF=group_far();GM=group_machine()
 def m_machine(name):
     c,me,ro=lib.PAL.get(name,((.4,.4,.4),0,.5));m,nt=newmat('F.'+name);b=nd(nt,'BsdfPrincipled');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Metallic'].default_value=me;b.inputs['Roughness'].default_value=max(.3,ro)
     g=nd(nt,'Group');g.node_tree=GM;v=vals(nt);k=.62 if me else 1.;e=nd(nt,'Emission');e.inputs[0].default_value=(*(a_*b_*k for a_,b_ in zip(c,LAMP)),1);nt.links.new(g.outputs['E'],e.inputs[1]);s=nd(nt,'AddShader');nt.links.new(b.outputs[0],s.inputs[0]);nt.links.new(e.outputs[0],s.inputs[1])
-    gf=nd(nt,'Group');gf.node_tree=GF;oi=nd(nt,'ObjectInfo');nt.links.new(oi.outputs['Location'],gf.inputs[0]);ef=nd(nt,'Emission');ef.inputs[0].default_value=(*LAMPF,1);nt.links.new((S(nt,gf.outputs['g'])*S(nt,g.outputs['on'])).o,ef.inputs[1]);mf=nd(nt,'MixShader');nt.links.new(gf.outputs['k'],mf.inputs[0]);nt.links.new(s.outputs[0],mf.inputs[1]);nt.links.new(ef.outputs[0],mf.inputs[2])
+    gf=nd(nt,'Group');gf.node_tree=GF;oi=nd(nt,'ObjectInfo');nt.links.new(oi.outputs['Location'],gf.inputs[0]);ef=nd(nt,'Emission');nt.links.new(gf.outputs['C'],ef.inputs[0]);nt.links.new(g.outputs['on'],ef.inputs[1]);mf=nd(nt,'MixShader');nt.links.new(gf.outputs['k'],mf.inputs[0]);nt.links.new(s.outputs[0],mf.inputs[1]);nt.links.new(ef.outputs[0],mf.inputs[2])
     fogmix(nt,mf.outputs[0],S(nt,g.outputs['fog']),v);m.cycles.emission_sampling='NONE';return m
 # ================================================================================================ the machine as one mesh, coarser and coarser
 MATS={};MLIST=[]
@@ -169,13 +182,17 @@ def mesh(name,v,t,mi=None,s=None):
     if mi is not None:me.polygons.foreach_set('material_index',mi.astype(np.int32))
     if s is not None:me.polygons.foreach_set('use_smooth',np.asarray(s,bool))
     me.update(calc_edges=True);me.validate();return me
-def m_glow(name,strength,far):
+def m_glow(name,strength,far,colour=LAMP):
     "globes and strips; far = 1: they fade into the ground's even glow with the distance"
-    m,nt=newmat(name);g=nd(nt,'Group');g.node_tree=GM;e=nd(nt,'Emission');e.inputs[0].default_value=(*LAMP,1);v=vals(nt);d=S(nt,nd(nt,'CameraData').outputs['View Distance']);on=S(nt,g.outputs['on'])
-    nt.links.new((on*strength).o,e.inputs[1]);sh=e.outputs[0]
-    if far:gf=nd(nt,'Group');gf.node_tree=GF;oi=nd(nt,'ObjectInfo');nt.links.new(oi.outputs['Location'],gf.inputs[0]);ef=nd(nt,'Emission');ef.inputs[0].default_value=(*LAMPF,1);nt.links.new((S(nt,gf.outputs['g'])*on).o,ef.inputs[1]);mf=nd(nt,'MixShader');nt.links.new(gf.outputs['k'],mf.inputs[0]);nt.links.new(e.outputs[0],mf.inputs[1]);nt.links.new(ef.outputs[0],mf.inputs[2]);sh=mf.outputs[0]
+    m,nt=newmat(name);g=nd(nt,'Group');g.node_tree=GM;e=nd(nt,'Emission');e.inputs[0].default_value=(*colour,1);v=vals(nt);d=S(nt,nd(nt,'CameraData').outputs['View Distance']);on=S(nt,g.outputs['on'])
+    st=smooth((v['camz']-LZ)/maxi(d,1.),.08,.32)                                 # looking down on the rows they no longer stand one behind the other
+    if far:nt.links.new((on*strength*(1.+1.6*st)).o,e.inputs[1])
+    else:                                                                       # single lamps are white-hot near by; from far away, row behind row, they must not add up to white
+        q=smooth(d,110.,430.)*(1.-st);nt.links.new((on*strength*(1.-.74*q)).o,e.inputs[1]);mc=nd(nt,'Mix',data_type='RGBA');nt.links.new(q.o,mc.inputs[0]);mc.inputs[6].default_value=(*colour,1);mc.inputs[7].default_value=(1.,.50,.09,1);nt.links.new(mc.outputs[2],e.inputs[0])
+    sh=e.outputs[0]
+    if far:gf=nd(nt,'Group');gf.node_tree=GF;oi=nd(nt,'ObjectInfo');nt.links.new(oi.outputs['Location'],gf.inputs[0]);ef=nd(nt,'Emission');nt.links.new(gf.outputs['C'],ef.inputs[0]);nt.links.new(on.o,ef.inputs[1]);mf=nd(nt,'MixShader');nt.links.new(gf.outputs['k'],mf.inputs[0]);nt.links.new(e.outputs[0],mf.inputs[1]);nt.links.new(ef.outputs[0],mf.inputs[2]);sh=mf.outputs[0]
     fogmix(nt,sh,S(nt,g.outputs['fog']),v);m.cycles.emission_sampling='NONE';return m
-bulbid=len(MLIST);MLIST.append(m_glow('F.bulb',26.,0));stripid=len(MLIST);MLIST.append(m_glow('F.strip',.62,1));slateid=len(MLIST);lib.PAL['slate']=((.060,.066,.078),0,.55);MLIST.append(m_machine('slate'))
+bulbid=len(MLIST);MLIST.append(m_glow('F.bulb',26.,0,(1.,.64,.30)));stripid=len(MLIST);MLIST.append(m_glow('F.strip',.17,1,(1.,.50,.09)));slateid=len(MLIST);lib.PAL['slate']=((.060,.066,.078),0,.55);MLIST.append(m_machine('slate'))
 # ================================================================================================ build
 ROOM=[o for o in bpy.data.objects if o.type in('MESH','CURVE','LIGHT') and not o.name[:2] in('A.','B.','C.','D.','E.','F.')]
 PARTS=[o for o in bpy.data.objects if o.type=='MESH' and o.name[:2] in('A.','B.','C.','D.','E.','F.') and not o.hide_render]
@@ -221,10 +238,11 @@ def ground(D,hh,r0,r1,NR_,NA_,R):
         at=me.attributes.new(n,'FLOAT','POINT');at.data.foreach_set('value',np.concatenate([A.astype(np.float32).ravel(),[A[0].mean()]]).astype(np.float32));a2=m2.attributes.new(n,'FLOAT','POINT');a2.data.foreach_set('value',np.full(NA_+1,float(A[0].mean()),np.float32))
     m=m_ground()
     for q in(me,m2):q.materials.append(m);o=bpy.data.objects.new(q.name,q);sc.collection.objects.link(o)
+HILL=2.6
 def m_ground():
     m,nt=newmat('F.ground');L=nt.links.new;v=vals(nt);g=nd(nt,'NewGeometry');P_=g.outputs['Position'];x,y,z=xyz(nt,P_);n=xyz(nt,g.outputs['Normal']);d=S(nt,nd(nt,'CameraData').outputs['View Distance'])
     # which machine is nearest: block, place in the row, row
-    bx=floor((x+PX/2)/BX);xb=(x+PX/2)-bx*BX;i=floor(xb/PX);inx=i<NB-.5;X_=bx*BX+i*PX;by=floor((y+PY/2)/BY);yb=(y+PY/2)-by*BY;j=floor(yb/PY);iny=j<NW-.5;Y_=by*BY+j*PY;yl=yb-(j+.5)*PY
+    bx,i,by,j,yb=cells(nt,x,y);inx=i<NB-.5;X_=bx*BX+i*PX;iny=j<NW-.5;Y_=by*BY+j*PY;yl=yb-(j+.5)*PY
     on=on_state(nt,v,X_,Y_,.5*(x*0.+1.));wal=attr(nt,'wales');land=attr(nt,'land');town=attr(nt,'town');band=attr(nt,'band')
     real=isreal(X_,Y_)
     gf=nd(nt,'Group');gf.node_tree=GF;L(P_,gf.inputs[0]);kf=S(nt,gf.outputs['k'])
@@ -236,15 +254,15 @@ def m_ground():
     st=band*96.;fr=fmod(st,1.);edge=smooth(absv(fr-.5),.36,.5,1.,.0);bands=1.-v['bands']*(1.-edge)
     bp=st-v['bw']*96.;puls=exp(-(bp*bp)/10.)+.30*exp(-(maxi(-bp,0.)/10.))*(bp<0.)
     # hills: a little brighter where they face west and south
-    nn_=n[2]*.70+n[1]*.55-n[0]*.35;hill=maxi(.25,1.+(nn_-.70)*2.6)
-    far=wal*on*kf*S(nt,gf.outputs['g'])*ave*bands*hill*(1.+v['ba']*puls)
+    nn_=n[2]*.70+n[1]*.55-n[0]*.35;hill=maxi(.35,1.+(nn_-.70)*HILL)
+    far=wal*on*kf*ave*bands*hill*(1.+v['ba']*puls)
     b=nd(nt,'BsdfPrincipled');nn=noise(nt,P_,6.,6.,.7);n4=noise(nt,P_,.35,3.,.5);nf=noise(nt,P_,1/3500.,6.,.62);mx=nd(nt,'Mix',data_type='RGBA');L(smooth(nn*.6+n4*.4,.36,.64).o,mx.inputs[0]);mx.inputs[6].default_value=(.022,.036,.010,1);mx.inputs[7].default_value=(.066,.082,.026,1)
     mw=nd(nt,'Mix',data_type='RGBA');L((smooth(d,2e3,1.5e4)*smooth(nf,.30,.70)).o,mw.inputs[0]);L(mx.outputs[2],mw.inputs[6]);mw.inputs[7].default_value=(.026,.036,.014,1);COL=mw.outputs[2];L(COL,b.inputs['Base Color']);b.inputs['Roughness'].default_value=.95;b.inputs['Specular IOR Level'].default_value=.15
     bu=nd(nt,'Bump');bu.inputs['Distance'].default_value=.05;L((nn*smooth(d,25.,160.,1.,0.)).o,bu.inputs['Height']);L(bu.outputs[0],b.inputs['Normal'])
     vc=nd(nt,'VectorMath',operation='SCALE');L(COL,vc.inputs[0]);L(virt.o,vc.inputs['Scale']);vc2=nd(nt,'VectorMath',operation='MULTIPLY');L(vc.outputs[0],vc2.inputs[0]);vc2.inputs[1].default_value=LAMP
-    lampc=nd(nt,'VectorMath',operation='SCALE');lampc.inputs[0].default_value=LAMPF;L(far.o,lampc.inputs['Scale'])
+    lampc=nd(nt,'VectorMath',operation='SCALE');L(gf.outputs['C'],lampc.inputs[0]);L(far.o,lampc.inputs['Scale'])
     # towns: streets and squares, some with white lamps, most with yellow ones
-    tl=(town**1.35)*(.20+1.5*smooth(n5,.36,.72)*(.45+1.1*smooth(n2,.35,.65)))*v['town'];wc=nd(nt,'Mix',data_type='RGBA');L(smooth(n6,.42,.60).o,wc.inputs[0]);wc.inputs[6].default_value=(1.,.56,.25,1);wc.inputs[7].default_value=(.92,.86,.78,1);tc=nd(nt,'VectorMath',operation='SCALE');L(wc.outputs[2],tc.inputs[0]);L(tl.o,tc.inputs['Scale'])
+    tl=(town**1.35)*(.20+1.5*smooth(n5,.36,.72)*(.45+1.1*smooth(n2,.35,.65)))*v['town'];wc=nd(nt,'Mix',data_type='RGBA');L(smooth(n6,.42,.60).o,wc.inputs[0]);wc.inputs[6].default_value=(1.,.46,.12,1);wc.inputs[7].default_value=(1.,.74,.46,1);tc=nd(nt,'VectorMath',operation='SCALE');L(wc.outputs[2],tc.inputs[0]);L(tl.o,tc.inputs['Scale'])
     ad=nd(nt,'VectorMath',operation='ADD');L(vc2.outputs[0],ad.inputs[0]);L(lampc.outputs[0],ad.inputs[1]);ad2=nd(nt,'VectorMath',operation='ADD');L(ad.outputs[0],ad2.inputs[0]);L(tc.outputs[0],ad2.inputs[1])
     em=nd(nt,'Emission');L(ad2.outputs[0],em.inputs[0]);em.inputs[1].default_value=1.;sh=nd(nt,'AddShader');L(b.outputs[0],sh.inputs[0]);L(em.outputs[0],sh.inputs[1])
     w=nd(nt,'BsdfPrincipled');w.inputs['Base Color'].default_value=(.003,.008,.015,1);w.inputs['Roughness'].default_value=.26;w.inputs['IOR'].default_value=1.33;w.inputs['Specular IOR Level'].default_value=.16
@@ -304,7 +322,7 @@ def grass():
     cx=N.new('ShaderNodeCombineXYZ');gn.links.new(na('rot','FLOAT'),cx.inputs[2]);gn.links.new(i.outputs[0],ip.inputs['Points']);gn.links.new(ci.outputs[0],ip.inputs['Instance']);ip.inputs['Pick Instance'].default_value=True;gn.links.new(na('k','INT'),ip.inputs['Instance Index']);gn.links.new(cx.outputs[0],ip.inputs['Rotation']);gn.links.new(na('siz','FLOAT'),ip.inputs['Scale']);gn.links.new(ip.outputs[0],u.inputs[0]);o.modifiers.new('g','NODES').node_group=gn;say('tufts of grass',n)
 RL,SUN=build();say('built',round(time.time()-t00),'s')
 if a.save:bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.save))
-GPU=NL.cycles(sc,a.spp,a.thr,not a.cpu);c=sc.cycles;c.use_light_tree=True;c.max_bounces=5;c.diffuse_bounces=2;c.glossy_bounces=3;c.sample_clamp_indirect=2.;c.sample_clamp_direct=12.
+GPU=NL.cycles(sc,a.spp,a.thr,not a.cpu);c=sc.cycles;c.use_light_tree=True;c.max_bounces=5;c.diffuse_bounces=2;c.glossy_bounces=3;c.sample_clamp_indirect=2.;c.sample_clamp_direct=12.;sc.render.use_persistent_data=False      # with it the ground went black after some pictures
 cd=bpy.data.cameras.new('cam');cam=bpy.data.objects.new('cam',cd);sc.collection.objects.link(cam);sc.camera=cam;cam.rotation_mode='QUATERNION';cd.sensor_width=36;cd.clip_start=.05;cd.clip_end=1.5e6
 R=sc.render;R.resolution_x,R.resolution_y=map(int,a.res.split('x'));R.resolution_percentage=100;R.dither_intensity=1.;c.seed=1;im=R.image_settings;im.file_format='JPEG';im.quality=a.q;v=sc.view_settings;v.view_transform='AgX';v.look='AgX - Medium High Contrast';v.gamma=1
 def lampstate(w,x,y):
@@ -334,12 +352,21 @@ def picture(id,t,path,num):
     t1=time.time();fr=1000+num;sc.frame_set(fr);put(id,t)
     if a.mb:key(fr,id,t);sc.frame_set(fr)
     R.filepath=path;bpy.ops.render.render(write_still=True);return round(time.time()-t1,2)
-if a.mode=='still':
+if a.mode=='serve':                                                              # for trying things out: runs every file N.py that appears in --out
+    os.makedirs(a.out,exist_ok=True);say('READY')
+    while True:
+        for f in sorted(q for q in os.listdir(a.out) if q.endswith('.py')):
+            p=a.out+'/'+f;time.sleep(.2);src=open(p).read();os.rename(p,p+'.run');t1=time.time()
+            try:exec(compile(src,f,'exec'),globals());say('OK',f,round(time.time()-t1,1))
+            except SystemExit:os._exit(0)
+            except Exception:import traceback;say('FAILED',f,traceback.format_exc())
+        time.sleep(.3)
+elif a.mode=='still':
     os.makedirs(a.out,exist_ok=True);J=[(q.split('@')[0],float(q.split('@')[1])) for q in a.at.split(',')] if a.at else [(i,t0+(t1-t0)*(k+.5)/a.n) for i,(t0,t1) in SHOTS.items() if i in a.shots.split(',') for k in range(a.n)]
     for i,t in J:say('P',i,round(t,2),picture(i,t,os.path.abspath(f'{a.out}/{i}_{t:06.2f}.jpg'),round(t*24)))
 else:
     for i in a.shots.split(','):
-        t0,t1=SHOTS[i];n=round((t1-t0)*24);d=os.path.join(a.fr,i);os.makedirs(d,exist_ok=True);have=set(os.listdir(d));t2=time.time();k=0
+        t0,t1=SHOTS[i];n=round((t1-t0)*24);d=os.path.join(a.fr,i+'_'+hashlib.sha1(b''.join(open(H+'/'+f,'rb').read() for f in('field.py','path.py'))).hexdigest()[:8]);os.makedirs(d,exist_ok=True);have=set(os.listdir(d));t2=time.time();k=0
         for f in range(0,n,a.step):
             if f'{f:05d}.jpg' in have:continue
             p=f'{d}/{f:05d}';s=picture(i,t0+(f+.5)/24,os.path.abspath(p+'.t.jpg'),f);os.replace(p+'.t.jpg',p+'.jpg');k+=1
