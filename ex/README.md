@@ -63,4 +63,5 @@ A turn of the machine has 24 ticks and gives one word. Ticks 1 to 16: the ring s
 - every label at five moments of its shot: overlaps, edges of the picture, bright background
 - every word that is spoken twice in one line: is the right one meant? (`w('02a','steam',2)`)
 - `python snd/ev.py ID`: do the pins fall when the voice says so?
+- `python seams.py`: two shots that are one camera move (06g and 06g2) have to meet exactly. `path()` softens the ends of a move too, so such a pair takes its cameras from one common path
 - one picture for every part of a sentence: does it show what the voice is saying at that moment?
