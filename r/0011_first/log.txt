@@ -482,3 +482,46 @@ P 08s 349.84 0.24 2.24 0
 P 08s 350.42 0.07 1.85 0
 08:51.438  render           | Saved: 'D:\cth\explainer\res\0011_first\08s_350.99.jpg'
 P 08s 350.99 0.09 1.85 0
+09:09.453  render           | Saved: 'D:\cth\explainer\res\0011_first\08t_351.17.jpg'
+P 08t 351.17 15.76 2.24 0
+09:11.656  render           | Saved: 'D:\cth\explainer\res\0011_first\08t_352.23.jpg'
+P 08t 352.23 0.09 2.14 0
+09:13.985  render           | Saved: 'D:\cth\explainer\res\0011_first\08t_353.28.jpg'
+P 08t 353.28 0.09 2.22 0
+09:16.594  render           | Saved: 'D:\cth\explainer\res\0011_first\08u_353.48.jpg'
+P 08u 353.48 0.24 2.37 0
+09:18.781  render           | Saved: 'D:\cth\explainer\res\0011_first\08u_354.19.jpg'
+P 08u 354.19 0.07 2.14 0
+09:21.156  render           | Saved: 'D:\cth\explainer\res\0011_first\08u_354.90.jpg'
+P 08u 354.9 0.1 2.31 0
+09:24.391  render           | Saved: 'D:\cth\explainer\res\0011_first\08v_355.14.jpg'
+P 08v 355.14 0.19 2.99 0
+09:26.547  render           | Saved: 'D:\cth\explainer\res\0011_first\08v_356.73.jpg'
+P 08v 356.73 0.08 2.08 0
+09:28.438  render           | Saved: 'D:\cth\explainer\res\0011_first\08v_358.32.jpg'
+P 08v 358.32 0.06 1.82 0
+sea 27880 pages 167280 faces
+09:34.656  render           | Saved: 'D:\cth\explainer\res\0011_first\08w_358.68.jpg'
+P 08w 358.68 3.25 2.98 0
+09:36.813  render           | Saved: 'D:\cth\explainer\res\0011_first\08w_360.77.jpg'
+P 08w 360.77 0.07 2.13 0
+09:39.250  render           | Saved: 'D:\cth\explainer\res\0011_first\08w_362.86.jpg'
+P 08w 362.86 0.08 2.36 0
+09:42.313  render           | Saved: 'D:\cth\explainer\res\0011_first\08x_363.18.jpg'
+P 08x 363.18 0.16 2.84 0
+09:44.125  render           | Saved: 'D:\cth\explainer\res\0011_first\08x_364.35.jpg'
+P 08x 364.35 0.06 1.8 0
+09:46.344  render           | Saved: 'D:\cth\explainer\res\0011_first\08x_365.52.jpg'
+P 08x 365.52 0.08 2.15 0
+09:49.016  render           | Saved: 'D:\cth\explainer\res\0011_first\08y_365.84.jpg'
+P 08y 365.84 0.17 2.45 0
+09:51.797  render           | Saved: 'D:\cth\explainer\res\0011_first\08y_367.81.jpg'
+P 08y 367.81 0.1 2.69 0
+09:54.735  render           | Saved: 'D:\cth\explainer\res\0011_first\08y_369.79.jpg'
+P 08y 369.79 0.1 2.91 0
+09:57.891  render           | Saved: 'D:\cth\explainer\res\0011_first\09a_370.21.jpg'
+P 09a 370.21 0.14 2.95 0
+09:59.875  render           | Saved: 'D:\cth\explainer\res\0011_first\09a_372.67.jpg'
+P 09a 372.67 0.07 1.9 0
+10:01.953  render           | Saved: 'D:\cth\explainer\res\0011_first\09a_375.12.jpg'
+P 09a 375.12 0.06 2.03 0
