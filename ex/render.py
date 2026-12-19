@@ -237,7 +237,7 @@ def campose(s,t,nodes=None):
     return p,r,k
 TEAT=dict(zip(('cup','steam'),P.tea_things()));say('cup',len(TEAT['cup']),'steam',len(TEAT['steam']))
 TABM={'r15':lambda:model_round(15),'r30':lambda:model_round(30),'r100':lambda:model_round(100),'nomoon':lambda:json.load(open(X+'/am/model_nomoon.json')),'r0':lambda:model_round(0),'main':lambda:None}
-SH=[None]
+SH=[None];NOM=[False]
 def picture(s,t,path,number=1):
     "one picture of shot s at film time t"
     t1=time.time();fr=1000+number%5000;h=.25/FPS;ta,tb=t-h,t+h;unkey();sc.frame_set(fr)
@@ -245,6 +245,12 @@ def picture(s,t,path,number=1):
         SH[0]=s['id'];first=1;w=(s.get('p') or {}).get('tabs','main');P.tabset(w,TABM[w]())
     else:first=0
     q=[kinq(s,x) for x in((t,ta,tb) if a.mb else (t,))];f=K.ask(q);x=f[0]['x'];put_nodes(f[0]);put_env(s,t,fr,f[0]['nodes']);n=0
+    if first and bool(s.get('nomach'))!=NOM[0]:                       # shots that never see the machine go without it
+        NOM[0]=bool(s.get('nomach'))
+        for o in sc.objects:
+            if o.name[:2] in('A.','B.','C.','D.','E.','F.') or (o.name.startswith('cord.') and o.name[5:7]!='G.'):
+                if NOM[0]:o['hr']=o.hide_render;o.hide_render=True
+                else:o.hide_render=bool(o.get('hr',False))
     if first:                                                         # once a shot: the cup or its steam is not there
         for g,L_ in TEAT.items():
             for n_ in L_:
