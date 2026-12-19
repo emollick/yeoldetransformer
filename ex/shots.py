@@ -87,11 +87,14 @@ def beats(L,speed,u=.25):
         g=max(snap(t+x,u),last+BEAT*u);last=g;o.append((g-x,*q))
     return o
 def drops(L,lead=.12,hold=22.4,speed=1.):
-    "machine time for tablets that fall into the ring on the spoken word: L = [(film time of the word, cycle, word), ...], one after the other"
-    o=[]
-    L=beats(L,speed)
-    for i,(t,c,x) in enumerate(L):
-        d=TD[x];n=L[i+1][0]-lead if i+1<len(L) else t+3.;e=t+.20*speed;o+=[[t-lead,c*C+d-.10,'lin'],[t+.02,c*C+d+.02,'lin'],[e,c*C+d+.23,'lin'],[max(e+.02,n-.001),c*C+min(hold,d+.23+(n-e)*.5),'step']]
+    """machine time for tablets that fall into the ring on the spoken word: L = [(film time of the word, cycle, word), ...], one after the other.
+    The tablet before stays in the picture for a little more than half of the way from landing to landing, however fast the words come; the jump to the next one lies between two pictures"""
+    L=beats(L,speed);x=.02+(.20*speed-.02)*.905;g=[q[0]+x for q in L];o=[];S_=[]
+    for i in range(len(L)):
+        r=1. if i==0 else min(1.,.45*(g[i]-g[i-1])/(lead+x));s=g[i]-(lead+x)*r;S_.append(s if i==0 else min(g[i]-.03,math.ceil(s*FPS-.3)/FPS))
+    for i,(_,c,wd) in enumerate(L):
+        d=TD[wd];r=(g[i]-S_[i])/(lead+x);t=g[i]-x*r;e=t+.20*speed*r;n=S_[i+1] if i+1<len(L) else t+3.
+        o+=[[S_[i],c*C+d-.10,'lin'],[t+.02*r,c*C+d+.02,'lin'],[e,c*C+d+.23,'lin'],[max(e+.002,n-.001),c*C+min(hold,d+.23+(n-e)*.5),'step']]
     return o
 L=[(w('04a','Is',2),0,'IS'),(w('04a','the',4),1,'THE'),(w('04a','tea',2),2,'TEA'),(w('04a','hot'),3,'HOT'),(w('04a','question'),4,'?')]
 t=t9;t9=a('04b')-.2
