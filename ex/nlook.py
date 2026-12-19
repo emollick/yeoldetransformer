@@ -161,12 +161,24 @@ def candle(scene,t,k):
         fo.hide_render=True;_E['cd']=0
         for o in scene.objects:
             if o.type=='LIGHT' and o.get('G')=='candle':o.data.energy=0.;o.hide_render=True
-# lamps that light one part of the machine: name -> (place, aim, watts, cone in degrees)
-SPOTS=dict(carousel=((-6.3,-4.6,4.9),(-5.3,.05,1.25),420.,22),attention=((-3.2,-4.9,4.6),(-3.67,-.35,1.35),330.,24),wall1=((-2.4,-5.4,5.2),(-1.76,0,2.3),620.,34),wall2=((1.2,-6.2,5.6),(2.4,0,2.3),1050.,46),rods=((3.6,-5.0,5.7),(2.5,-.02,4.25),520.,42),tower=((7.4,-4.6,5.4),(6.2,.2,2.4),300.,34))
+# lamps that light one part of the machine: name -> list of (kind, place, aim, watts, width of the lamp and its spread in degrees | cone in degrees, seen in polished things)
+# broad lamps, so that brass has something to shine with; they hang where a gallery would have them
+SPOTS=dict(
+ carousel=[('A',(-6.7,-2.7,5.4),(-5.45,-.05,1.2),22.,(1.0,.45,54),1),('A',(-4.3,3.0,4.6),(-5.1,.2,1.25),12.,(.9,.45,50),1)],
+ attention=[('A',(-4.5,-2.9,5.3),(-3.75,-.3,1.3),20.,(1.0,.45,50),1),('A',(-2.7,-3.2,1.0),(-3.65,-.3,1.1),3.,(.7,.5,54),1)],
+ wall1=[('A',(-2.7,-3.2,6.2),(-1.95,0,1.7),24.,(1.4,.5,56),1),('A',(-.3,-3.8,1.0),(-1.7,0,2.4),4.5,(1.0,.6,60),0)],
+ wall2=[('A',(.5,-3.2,6.2),(.9,0,1.7),22.,(1.4,.5,54),1),('A',(2.5,-3.2,6.2),(2.5,0,1.7),22.,(1.4,.5,54),1),('A',(4.5,-3.2,6.2),(4.2,0,1.7),22.,(1.4,.5,54),1),('A',(3.9,-4.2,.8),(2.6,0,2.5),6.,(1.6,.6,64),0)],
+ rods=[('A',(.4,-3.6,6.2),(.9,-.05,4.3),7.,(1.4,.35,44),0),('A',(2.6,-3.6,6.2),(2.6,-.05,4.3),7.,(1.4,.35,44),0),('A',(4.8,-3.6,6.2),(4.3,-.05,4.3),7.,(1.4,.35,44),0),('A',(1.0,-4.6,2.6),(2.5,0,4.3),4.,(1.8,.5,54),1)],
+ tower=[('A',(4.5,-2.9,5.4),(5.85,-.1,1.5),20.,(.9,.5,50),1),('A',(7.6,-3.0,3.2),(6.1,.2,2.0),9.,(.9,.6,54),1)])
 def spots(scene,lv=None):
     lv=lv or {}
-    for k,(p,a,w,c) in SPOTS.items():
-        o=lamp('N.s.'+k,'SPOT',p,a,w*lv.get(k,0.),TUNG,spot_size=math.radians(c),spot_blend=.55,shadow_soft_size=.09);o.hide_render=lv.get(k,0.)<=1e-4
+    for k,L in SPOTS.items():
+        v=lv.get(k,0.)
+        for i,(kd,p,a,w,c,gl) in enumerate(L):
+            n=f'N.s.{k}.{i}'
+            if kd=='A':o=lamp(n,'AREA',p,a,w*v,TUNG,shape='RECTANGLE',size=c[0],size_y=c[1],spread=math.radians(c[2]))
+            else:o=lamp(n,'SPOT',p,a,w*v,TUNG,spot_size=math.radians(c),spot_blend=.55,shadow_soft_size=.09)
+            o.visible_glossy=bool(gl);o.visible_camera=False;o.hide_render=v<=1e-4
 def cycles(scene,spp=64,thr=.02,gpu=True):
     R=scene.render;R.engine='CYCLES';c=scene.cycles
     if gpu:
@@ -183,4 +195,4 @@ def cycles(scene,spp=64,thr=.02,gpu=True):
     try:c.denoising_quality='HIGH';c.denoising_use_gpu=gpu
     except Exception:pass
     c.max_bounces=7;c.diffuse_bounces=3;c.glossy_bounces=5;c.transmission_bounces=6;c.transparent_max_bounces=24;c.volume_bounces=0;c.caustics_reflective=c.caustics_refractive=False;c.blur_glossy=.5;c.sample_clamp_indirect=4.;c.sample_clamp_direct=0.
-    c.use_light_tree=True;c.light_sampling_threshold=.005;c.use_fast_gi=False;R.use_persistent_data=True;R.threads_mode='AUTO';return gpu
+    c.use_light_tree=False;c.light_sampling_threshold=.005;c.use_fast_gi=False;R.use_persistent_data=True;R.threads_mode='AUTO';return gpu

@@ -157,6 +157,7 @@ def tea_things():
         if o.type not in('MESH','CURVE') or not o.name.startswith('G.') or o.name.startswith(('G.steam','G.wax','G.flame','G.candle')):continue
         bb=[o.matrix_world@Vector(q) for q in o.bound_box];lo=[min(q[i] for q in bb) for i in range(3)];hi=[max(q[i] for q in bb) for i in range(3)]
         if lo[0]>-2.345 and hi[0]<-2.14 and lo[1]>-1.74 and hi[1]<-1.47 and lo[2]>.698 and hi[2]<1.02:cup.append(o.name)
+    cup=list(dict.fromkeys(cup+['G.spindle','G.arbor','G.r1','G.rb0','G.rb1','G.bc1','G.skin','G.teasurf','cord.G.coilb','cord.G.coils']))   # what moves in and over the tea
     return cup,[o.name for o in bpy.data.objects if o.name.startswith('G.steam')]
 def tabset(name,model=None):
     "all 288 tablets show the steps of another model"

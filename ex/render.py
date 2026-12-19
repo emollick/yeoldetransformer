@@ -154,7 +154,7 @@ def pstate(s,t,x):
         P.bigcard(b['n'],b['f'],b.get('w',P.CW),b.get('h',P.CH_),b.get('rough',.78),b.get('spec',.25),b.get('bend',.0012))
         if 'k' in b:
             nm=f"P.{b['s']}.{b['k']}";m=M.pop(nm,None) or P.lying(b['s'],b['k'])
-        elif 'slot' in b:m=slotM(x,b['slot'])@Matrix.Translation((.785,-.0035 if b.get('front',1) else .0035,ev(b.get('z',1.25),t)))@Matrix(((1,0,0,0),(0,0,-1,0),(0,1,0,0),(0,0,0,1)))
+        elif 'slot' in b:m=slotM(x,b['slot'])@Matrix.Translation((.785,-.0035 if b.get('front',1) else .0035,ev(b.get('z',1.25),t)))@(Matrix(((1,0,0,0),(0,0,-1,0),(0,1,0,0),(0,0,0,1))) if b.get('front',1) else Matrix(((-1,0,0,0),(0,0,1,0),(0,1,0,0),(0,0,0,1))))
         else:v=ev(b['at'],t);m=Matrix.Translation(v[:3])@Matrix.Rotation(math.radians(v[5]),4,'Z')@Matrix.Rotation(math.radians(v[3]),4,'X')@Matrix.Rotation(math.radians(v[4]),4,'Y')
         M['P.big.'+b['n']]=m
     if 'phone' in p:
@@ -190,8 +190,8 @@ def put_props(s,t,x,xa,xb,ta,tb,fr):
         w=x['w'] if b=='w' else ev(b['w'],t) if isinstance(b,dict) and 'w' in b else x['w'];g=ev(p.get('bgain',1.),t)
         for j in range(16):
             k=max(0.,w[j])*g;o=bpy.data.objects[f'P.pearl.{j}']
-            if abs(o['k']-k*34.)>1e-6:o['k']=k*34.;o.update_tag()
-            for q in(0,1):bpy.data.lights[f'P.pl.{j}.{q}'].energy=k*3.4
+            if abs(o['k']-k*13.)>1e-6:o['k']=k*13.;o.update_tag()
+            for q in(0,1):bpy.data.lights[f'P.pl.{j}.{q}'].energy=k*7.
     elif PL.get('bulbs'):
         for j in range(16):
             for q in(0,1):bpy.data.lights[f'P.pl.{j}.{q}'].energy=0.
@@ -217,7 +217,8 @@ def model_round(r):
         else:m[n]=v[i:i+h].tolist();i+=h
     return m
 ENV=dict(moon=6.,sky=5.,skycam=.7,room=.8,table=2.5,exposure=.8,candle=1.,wax=1.,glow=1.,moondir=[-.842,.446,.305],dawn=0.);EL={}
-def put_env(s,t,fr):
+def put_env(s,t,fr,nodes=None):
+    base=Vector(nodes[s['follow']][:3]) if s.get('follow') and nodes else Vector()
     e={**ENV,**(F.get('env') or {}),**(s.get('env') or {})};e={k:ev(v,t) for k,v in e.items()}
     N.setenv(sc,**{k:e[k] for k in('moon','sky','skycam','room','table','exposure','glow','moondir','dawn')});LK.wax(sc,e['wax']);N.candle(sc,t,e['candle'])
     lv={k:ev(v,t) for k,v in(s.get('lv') or {}).items()};N.spots(sc,lv)
@@ -225,7 +226,7 @@ def put_env(s,t,fr):
     for i in range(NX):
         o=bpy.data.objects['N.x%d'%i]
         if i<len(L):
-            q=L[i];w=ev(q.get('lv',1.),t)*q['w'];o.location=ev(q['p'],t);o.rotation_quaternion=(Vector(ev(q['a'],t))-Vector(o.location)).to_track_quat('-Z','Y');d=o.data;d.energy=w;d.spot_size=math.radians(q.get('deg',30));d.spot_blend=q.get('blend',.7);d.shadow_soft_size=q.get('r',.05);d.color={'warm':N.WARM,'cool':N.COOL,'tung':N.TUNG,'white':(1.,.93,.84)}[q.get('c','tung')];o.visible_glossy=q.get('gl',1)>0
+            q=L[i];w=ev(q.get('lv',1.),t)*q['w'];of=base if q.get('rel') else Vector();o.location=Vector(ev(q['p'],t))+of;o.rotation_quaternion=(Vector(ev(q['a'],t))+of-Vector(o.location)).to_track_quat('-Z','Y');d=o.data;d.energy=w;d.spot_size=math.radians(q.get('deg',30));d.spot_blend=q.get('blend',.7);d.shadow_soft_size=q.get('r',.05);d.color={'warm':N.WARM,'cool':N.COOL,'tung':N.TUNG,'white':(1.,.93,.84)}[q.get('c','tung')];o.visible_glossy=q.get('gl',1)>0
             o.hide_render=False
         else:o.data.energy=0.;o.hide_render=True
 def campose(s,t,nodes=None):
@@ -241,10 +242,14 @@ def picture(s,t,path,number=1):
     "one picture of shot s at film time t"
     t1=time.time();fr=1000+number%5000;h=.25/FPS;ta,tb=t-h,t+h;unkey();sc.frame_set(fr)
     if SH[0]!=s['id']:
-        SH[0]=s['id'];w=(s.get('p') or {}).get('tabs','main');P.tabset(w,TABM[w]());hd=(s.get('p') or {}).get('hide',[])
+        SH[0]=s['id'];first=1;w=(s.get('p') or {}).get('tabs','main');P.tabset(w,TABM[w]())
+    else:first=0
+    q=[kinq(s,x) for x in((t,ta,tb) if a.mb else (t,))];f=K.ask(q);x=f[0]['x'];put_nodes(f[0]);put_env(s,t,fr,f[0]['nodes']);n=0
+    if first:                                                         # once a shot: the cup or its steam is not there
         for g,L_ in TEAT.items():
-            for n_ in L_:bpy.data.objects[n_].hide_render=g in hd
-    q=[kinq(s,x) for x in((t,ta,tb) if a.mb else (t,))];f=K.ask(q);x=f[0]['x'];put_nodes(f[0]);put_env(s,t,fr);n=0
+            for n_ in L_:
+                o=bpy.data.objects.get(n_)
+                if o:o.hide_render=g in ((s.get('p') or {}).get('hide') or [])
     if a.mb:n+=blur_nodes(f[1],f[2],fr)
     n+=put_props(s,t,x,f[1]['x'] if a.mb else x,f[2]['x'] if a.mb else x,ta,tb,fr)
     p,r,k=campose(s,t,f[0]['nodes']);cam.location=p;cam.rotation_quaternion=r;cd.lens=k[6];fs=k[8] if len(k)>8 else 0;cd.dof.use_dof=fs>0
@@ -257,7 +262,7 @@ def picture(s,t,path,number=1):
         if d>1e-5:key2(cam,pa,ra,pb,rb,fr);n+=1
         sc.frame_set(fr);R.use_motion_blur=n>0;R.motion_blur_shutter=.5;R.motion_blur_position='CENTER'
     else:R.use_motion_blur=False
-    sc.cycles.samples=s.get('spp',a.spp);t2=time.time();R.filepath=path;bpy.ops.render.render(write_still=True);return round(t2-t1,2),round(time.time()-t2,2),n
+    sc.cycles.use_light_tree=s.get('tree',0)>0;sc.cycles.samples=s.get('spp',a.spp);t2=time.time();R.filepath=path;bpy.ops.render.render(write_still=True);return round(t2-t1,2),round(time.time()-t2,2),n
 frames=lambda s:max(1,round((s['t1']-s['t0'])*FPS))
 SHOTS=[s for s in SHOTS if not s.get('field')]
 W=set(a.shots.split(',')) if a.shots else None;L=[s for s in SHOTS if W is None or s['id'] in W or any(w.endswith('*') and s['id'].startswith(w[:-1]) for w in W)]
