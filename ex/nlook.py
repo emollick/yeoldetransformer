@@ -76,6 +76,13 @@ def world(scene,k=1.,kc=1.):
         bg=N('Background');bg.name='bg';L(gl,bg.inputs[0]);bc=N('Background');bc.name='bc';L(full,bc.inputs[0]);ms=N('MixShader');L(vis.outputs[0],ms.inputs[0]);L(bg.outputs[0],ms.inputs[1]);L(bc.outputs[0],ms.inputs[2]);o=N('OutputWorld');L(ms.outputs[0],o.inputs[0])
         w.cycles.sampling_method='NONE'
     w.node_tree.nodes['bg'].inputs[1].default_value=k;w.node_tree.nodes['bc'].inputs[1].default_value=kc;scene.world=w;return w
+def HR(o,v):
+    "hide_render only where it changes: every setting makes Blender sort out the whole scene anew"
+    v=bool(v)
+    if o.hide_render!=v:o.hide_render=v
+def VG(o,v):
+    if o.visible_glossy!=v:o.visible_glossy=v
+    if o.visible_camera:o.visible_camera=False
 def lamp(name,kind,loc,at,energy,color=WARM,**k):
     d=bpy.data.lights.get(name) or bpy.data.lights.new(name,kind);o=bpy.data.objects.get(name)
     if o is None:o=bpy.data.objects.new(name,d);bpy.context.scene.collection.objects.link(o)
@@ -138,7 +145,7 @@ def setenv(scene,moon=6.,sky=5.,skycam=.7,room=.8,table=2.5,exposure=.8,glow=1.,
         w['bg'].inputs[1].default_value=sky;w['dawn'].outputs[0].default_value=min(1.,dawn);emit('G.laysky',tuple(a*(1-min(1,dawn))+b*min(1,dawn) for a,b in zip(COOL,(.62,.74,1.))),.050*sky+.9*dawn)
         for o in scene.objects:
             if o.type=='LIGHT' and o.get('G') in('win','fill'):
-                k=dawn*({'win':3.2,'fill':.55}[o['G']]);o.data.energy=k*pi*o.data.size*o.data.size_y;o.data.color=(.74,.84,1.) if o['G']=='win' else (1.,.88,.76);o.hide_render=dawn<=1e-4
+                k=dawn*({'win':3.2,'fill':.55}[o['G']]);o.data.energy=k*pi*o.data.size*o.data.size_y;o.data.color=(.74,.84,1.) if o['G']=='win' else (1.,.88,.76);HR(o,dawn<=1e-4)
     if 'skycam' in c:w['bc'].inputs[1].default_value=skycam
     if 'room' in c:
         q=bpy.data.materials.get('G.opal')
@@ -156,11 +163,11 @@ def candle(scene,t,k):
     if k>.01:
         L0.flame(scene,'night',t)
         for o in scene.objects:
-            if o.type=='LIGHT' and o.get('G')=='candle':a=o.data.energy/1.35;o.data.energy=1.9*k*a;o.data.color=(1.,.56,.22);o.hide_render=False
+            if o.type=='LIGHT' and o.get('G')=='candle':a=o.data.energy/1.35;o.data.energy=1.9*k*a;o.data.color=(1.,.56,.22);HR(o,False)
     elif not fo.hide_render or _E.get('cd')!=0:
-        fo.hide_render=True;_E['cd']=0
+        HR(fo,True);_E['cd']=0
         for o in scene.objects:
-            if o.type=='LIGHT' and o.get('G')=='candle':o.data.energy=0.;o.hide_render=True
+            if o.type=='LIGHT' and o.get('G')=='candle':o.data.energy=0.;HR(o,True)
 # lamps that light one part of the machine: name -> list of (kind, place, aim, watts, width of the lamp and its spread in degrees | cone in degrees, seen in polished things)
 # broad lamps, so that brass has something to shine with; they hang where a gallery would have them
 SPOTS=dict(
@@ -178,7 +185,7 @@ def spots(scene,lv=None):
             n=f'N.s.{k}.{i}'
             if kd=='A':o=lamp(n,'AREA',p,a,w*v,TUNG,shape='RECTANGLE',size=c[0],size_y=c[1],spread=math.radians(c[2]))
             else:o=lamp(n,'SPOT',p,a,w*v,TUNG,spot_size=math.radians(c),spot_blend=.55,shadow_soft_size=.09)
-            o.visible_glossy=bool(gl);o.visible_camera=False;o.hide_render=v<=1e-4
+            VG(o,bool(gl));HR(o,v<=1e-4)
 def cycles(scene,spp=64,thr=.02,gpu=True):
     R=scene.render;R.engine='CYCLES';c=scene.cycles
     if gpu:

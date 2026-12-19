@@ -237,7 +237,7 @@ def steam(scene):
         X=CX-l[0]+cx[:,None]+W*c*ca-D*s*sa;Y=CY-l[1]+cy[:,None]+W*c*sa+D*s*ca;cb,sb=math.cos(B),math.sin(B)
         co=np.empty((n+1,M,3),np.float32);co[...,0]=cb*X+sb*Y;co[...,1]=-sb*X+cb*Y;co[...,2]=(ZTEA-l[2]+h)[:,None]
         me.vertices.foreach_set('co',co.ravel());me.update();me.update_tag()
-        if o.data is not me:o.data=me
+        if o.data!=me:o.data=me
 def _pre(scene,*_):
     if bpy.data.objects.get('G.steam0'):steam(scene)
 def cycles(scene,spp=None,fine=False):
@@ -309,6 +309,13 @@ def _flame(k):   # pale yellow heart, orange rim that lets the room through, blu
         t=N('ShaderNodeBsdfTransparent');x=N('ShaderNodeMixShader');L(al.outputs[0],x.inputs[0]);L(t.outputs[0],x.inputs[1]);L(e.outputs[0],x.inputs[2]);o=N('ShaderNodeOutputMaterial');L(x.outputs[0],o.inputs[0]);m.cycles.emission_sampling='NONE'
     nt.nodes['fl_em'].inputs[1].default_value=k
 WAX=.118;WAXB=.016;TABLE=.70
+def HR(o,v):
+    "hide_render only where it changes: every setting makes Blender sort out the whole scene anew"
+    v=bool(v)
+    if o.hide_render!=v:o.hide_render=v
+def VG(o,v):
+    if o.visible_glossy!=v:o.visible_glossy=v
+    if o.visible_camera:o.visible_camera=False
 def wax(scene,k=1.):   # what is left of the candle: 1 = new, .35 = a stub; wick, flame and light come down with it, and a pool of wax lies on the holder
     d=(WAX-WAXB)*(1-k);O=bpy.data.objects.get
     for n,z,sc in(('G.waxbody',TABLE+WAXB*(1-k),k),('G.wick',TABLE-d,1.),('G.flame',TABLE+WAX+.0015-d,None)):
@@ -317,19 +324,19 @@ def wax(scene,k=1.):   # what is left of the candle: 1 = new, .35 = a stub; wick
         o.location.z=z
         if sc is not None:o.scale.z=sc
     o=O('G.waxpool')
-    if o:o.hide_render=k>.75
+    if o:HR(o,k>.75)
     for o in scene.objects:
         if o.type=='LIGHT' and o.get('G')=='candle':o.location.z=TABLE+.133-d
 def flame(scene,m,t,lit=False): # per frame: the candle burns (t seconds); lit=True lights it in daylight too
     M=mood(m);on=lit or M['candle'][1]>.01;fo=bpy.data.objects.get('G.flame');s=math.sin;w=2*pi*t
     a=.050*s(1.7*w+.4)+.034*s(3.1*w+1.3)+.022*s(6.7*w+2.1)
     if fo:
-        fo.hide_render=not on
+        HR(fo,not on)
         if on:
             fo.rotation_mode='XYZ';fo.scale=(1-.5*a,1-.5*a,1+1.9*a);fo.rotation_euler=(.055*s(.9*w)+.030*s(2.3*w+1),.050*s(1.1*w+2)+.030*s(2.9*w),0);_flame(M['candle'][1])
     for o in scene.objects:
         if o.type=='LIGHT' and o.get('G')=='candle':
-            e=max(M['candle'][0],.22 if lit else 0);o.data.energy=e*(1+1.6*a);o.hide_render=not on
+            e=max(M['candle'][0],.22 if lit else 0);o.data.energy=e*(1+1.6*a);HR(o,not on)
 def camera(scene,loc,at,lens=50,fstop=None,focus=None,roll=0.):
     c=bpy.data.cameras.get('G.cam') or bpy.data.cameras.new('G.cam');c.lens=lens;c.sensor_width=36;c.clip_start=.01;c.clip_end=120
     o=bpy.data.objects.get('G.cam') or bpy.data.objects.new('G.cam',c)

@@ -79,12 +79,13 @@ def put_nodes(fr):
         if o is None:miss.append(n);continue
         if o.rotation_mode!='QUATERNION':o.rotation_mode='QUATERNION'
         o.location=v[:3];o.rotation_quaternion=(v[6],v[3],v[4],v[5]);LV[n]=v
+        if n in KEYED:POSE[n]=v[:3];QP[n]=(v[6],v[3],v[4],v[5])
     c={n:c for n,c in fr['cords'].items() if LV.get('cord.'+n)!=c}
     for n,v in c.items():LV['cord.'+n]=v
     if c:SC.apply(dict(nodes={},cords=c))
     if miss:say('MISSING',len(miss),miss[:6])
 # ---- motion blur: places a quarter of a picture before and after; only what really moves gets keys (180 degree shutter)
-REACH={};KEYED=[]
+REACH={};KEYED={}
 def reach(o):
     r=REACH.get(o.name)
     if r is None:
@@ -93,29 +94,66 @@ def reach(o):
         REACH[o.name]=r
     return r
 def unkey():
-    for o in KEYED:o.animation_data_clear()
+    "at the start of a shot: nothing has keys any more. (Taking keys away or giving them makes Blender sort out all 9000 objects anew, .6 s three times over; so it is done once a shot, for everything that moves in it)"
+    for o,_ in KEYED.values():o.animation_data_clear()
     KEYED.clear()
+    for q in[q for q in bpy.data.actions if not q.users]:bpy.data.actions.remove(q)
 def curves(o):
     for l in o.animation_data.action.layers:
         for s in l.strips:
             for cb in s.channelbags:yield from cb.fcurves
-def key2(o,p0,q0,p1,q1,fr):
-    if q0.dot(q1)<0:q1=-q1
-    for f,p,q in((fr-.25,p0,q0),(fr+.25,p1,q1)):o.location=p;o.rotation_quaternion=q;o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_quaternion',frame=f)
-    for c in curves(o):
+def givekeys(o,fr):
+    for f in(fr-.25,fr+.25):o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_quaternion',frame=f)
+    C=sorted(curves(o),key=lambda c:(c.data_path!='location',c.array_index))
+    for c in C:
         for k in c.keyframe_points:k.interpolation='LINEAR'
-    KEYED.append(o)
+    KEYED[o.name]=(o,C)
+def key2(o,p0,q0,p1,q1,fr):
+    "o goes from p0, q0 to p1, q1 while the shutter is open"
+    if q0.dot(q1)<0:q1=-q1
+    if o.name not in KEYED:givekeys(o,fr)
+    C=KEYED[o.name][1]
+    for c,u,v in zip(C,(*p0,*q0),(*p1,*q1)):c.keyframe_points.foreach_set('co',(fr-.25,u,fr+.25,v))
+    o.animation_data.action.update_tag();MOVES.add(o.name)
+MOVES=set();QU=lambda v:Quaternion((v[6],v[3],v[4],v[5]))
+def moving(k,v,w,o):
+    d=math.dist(v[:3],w[:3]);g=2*math.acos(min(1,abs(sum(x*y for x,y in zip(v[3:7],w[3:7])))));return not(d+g*reach(o)<3e-4 or g>1.4 or d>.12 or(d>.05 and k.startswith('G.steam')))
 def blur_nodes(fa,fb,fr):
     n=0;A_,B_=fa['nodes'],fb['nodes']
     for k,v in A_.items():
         w=B_.get(k)
         if w is None or v==w:continue
         o=OBn(k)
-        if o is None:continue
-        d=math.dist(v[:3],w[:3]);g=2*math.acos(min(1,abs(sum(x*y for x,y in zip(v[3:7],w[3:7])))))
-        if d+g*reach(o)<3e-4 or g>1.4 or d>.12 or(d>.05 and k.startswith('G.steam')):continue
-        key2(o,v[:3],Quaternion((v[6],v[3],v[4],v[5])),w[:3],Quaternion((w[6],w[3],w[4],w[5])),fr);LV.pop(k,None);n+=1
+        if o is None or not moving(k,v,w,o):continue
+        key2(o,v[:3],QU(v),w[:3],QU(w),fr);LV.pop(k,None);n+=1
     return n
+def rest(fr):
+    "what has keys but does not move in this picture stands still"
+    for n,(o,C) in KEYED.items():
+        if n in MOVES:continue
+        for c,u in zip(C,(*POSE.get(n,o.location),*(QP.get(n) or o.rotation_quaternion))):c.keyframe_points.foreach_set('co',(fr-.25,u,fr+.25,u))
+        o.animation_data.action.update_tag()
+POSE={};QP={}
+def premove(s,fr):
+    "everything that will move at some time in this shot gets its keys now"
+    n=max(8,int((s['t1']-s['t0'])*5));T_=[s['t0']+(s['t1']-s['t0'])*i/n for i in range(n+1)];N0=[];h=.25/FPS;W=set()
+    for t in T_:
+        a_,b_=K.ask([kinq(s,t-h),kinq(s,t+h)]);A_,B_=a_['nodes'],b_['nodes']
+        for k,v in A_.items():
+            if k in W:continue
+            w=B_.get(k)
+            if w is None or v==w:continue
+            o=OBn(k)
+            if o is not None and moving(k,v,w,o):W.add(k)
+        ma,mb=pstate(s,t-h,a_['x']),pstate(s,t+h,b_['x'])
+        for k,m in ma.items():
+            if k not in W and k in mb and max(abs(m[i][j]-mb[k][i][j])*(1. if j==3 else .1) for i in range(3) for j in range(4))>1.2e-4:W.add(k)
+    for k in W:
+        o=OBn(k)
+        if o is not None and o.type!='LIGHT':
+            if o.rotation_mode!='QUATERNION':o.rotation_mode='QUATERNION'
+            givekeys(o,fr)
+    return len(W)
 # ------------------------------------------------------------------------------------------------ what a shot asks for
 def kinq(s,t):
     k=s.get('kin') or dict(s='main',mt=11*24+16.4);o={}
@@ -178,9 +216,11 @@ def put_props(s,t,x,xa,xb,ta,tb,fr):
         k=o.name;m=M.get(k)
         if m is None:
             if PL.get(k,0) is not None:o.matrix_world=P.AWAY;o.rotation_mode='QUATERNION';o.location=(0,0,-5000);PL[k]=None
+            if k in KEYED:POSE[k]=(0,0,-5000);QP[k]=(1.,0.,0.,0.)
             continue
         if o.rotation_mode!='QUATERNION':o.rotation_mode='QUATERNION'
-        o.location=m.to_translation();o.rotation_quaternion=m.to_quaternion();PL[k]=1
+        p_,q_=m.to_translation(),m.to_quaternion();o.location=p_;o.rotation_quaternion=q_;PL[k]=1
+        if k in KEYED:POSE[k]=tuple(p_);QP[k]=tuple(q_)
         ma,mb=MA.get(k),MB.get(k)
         if a.mb and ma is not None and mb is not None and o.type!='LIGHT' and max(abs(ma[i][j]-mb[i][j])*(1. if j==3 else .1) for i in range(3) for j in range(4))>1.2e-4 and ma[2][3]>-50 and mb[2][3]>-50:
             key2(o,ma.to_translation(),ma.to_quaternion(),mb.to_translation(),mb.to_quaternion(),fr);PL[k]=0;n+=1
@@ -226,9 +266,9 @@ def put_env(s,t,fr,nodes=None):
     for i in range(NX):
         o=bpy.data.objects['N.x%d'%i]
         if i<len(L):
-            q=L[i];w=ev(q.get('lv',1.),t)*q['w'];of=base if q.get('rel') else Vector();o.location=Vector(ev(q['p'],t))+of;o.rotation_quaternion=(Vector(ev(q['a'],t))+of-Vector(o.location)).to_track_quat('-Z','Y');d=o.data;d.energy=w;d.spot_size=math.radians(q.get('deg',30));d.spot_blend=q.get('blend',.7);d.shadow_soft_size=q.get('r',.05);d.color={'warm':N.WARM,'cool':N.COOL,'tung':N.TUNG,'white':(1.,.93,.84)}[q.get('c','tung')];o.visible_glossy=q.get('gl',1)>0
-            o.hide_render=False
-        else:o.data.energy=0.;o.hide_render=True
+            q=L[i];w=ev(q.get('lv',1.),t)*q['w'];of=base if q.get('rel') else Vector();o.location=Vector(ev(q['p'],t))+of;o.rotation_quaternion=(Vector(ev(q['a'],t))+of-Vector(o.location)).to_track_quat('-Z','Y');d=o.data;d.energy=w;d.spot_size=math.radians(q.get('deg',30));d.spot_blend=q.get('blend',.7);d.shadow_soft_size=q.get('r',.05);d.color={'warm':N.WARM,'cool':N.COOL,'tung':N.TUNG,'white':(1.,.93,.84)}[q.get('c','tung')];N.VG(o,q.get('gl',1)>0)
+            if o.hide_render:o.hide_render=False
+        elif not o.hide_render:o.data.energy=0.;o.hide_render=True
 def campose(s,t,nodes=None):
     k=ev(s['cam'],t,s.get('ease','io'));p,q=Vector(k[:3]),Vector(k[3:6])
     if s.get('follow') and nodes:o=Vector(nodes[s['follow']][:3]);p+=o;q+=o
@@ -240,9 +280,11 @@ TABM={'r15':lambda:model_round(15),'r30':lambda:model_round(30),'r100':lambda:mo
 SH=[None];NOM=[False]
 def picture(s,t,path,number=1):
     "one picture of shot s at film time t"
-    t1=time.time();fr=1000+number%5000;h=.25/FPS;ta,tb=t-h,t+h;unkey();sc.frame_set(fr)
+    t1=time.time();fr=1000+number%5000;h=.25/FPS;ta,tb=t-h,t+h;MOVES.clear()
     if SH[0]!=s['id']:
-        SH[0]=s['id'];first=1;w=(s.get('p') or {}).get('tabs','main');P.tabset(w,TABM[w]())
+        SH[0]=s['id'];first=1;unkey();POSE.clear();QP.clear();LV.clear();b_=PL.get('bulbs');PL.clear();PL['bulbs']=b_;sc.frame_set(fr)
+        if a.mb:premove(s,fr)
+        w=(s.get('p') or {}).get('tabs','main');P.tabset(w,TABM[w]())
     else:first=0
     q=[kinq(s,x) for x in((t,ta,tb) if a.mb else (t,))];f=K.ask(q);x=f[0]['x'];put_nodes(f[0]);put_env(s,t,fr,f[0]['nodes']);n=0
     if first and bool(s.get('nomach'))!=NOM[0]:                       # shots that never see the machine go without it
@@ -255,7 +297,7 @@ def picture(s,t,path,number=1):
         for g,L_ in TEAT.items():
             for n_ in L_:
                 o=bpy.data.objects.get(n_)
-                if o:o.hide_render=g in ((s.get('p') or {}).get('hide') or [])
+                if o:N.HR(o,g in ((s.get('p') or {}).get('hide') or []))
     if a.mb:n+=blur_nodes(f[1],f[2],fr)
     n+=put_props(s,t,x,f[1]['x'] if a.mb else x,f[2]['x'] if a.mb else x,ta,tb,fr)
     p,r,k=campose(s,t,f[0]['nodes']);cam.location=p;cam.rotation_quaternion=r;cd.lens=k[6];fs=k[8] if len(k)>8 else 0;cd.dof.use_dof=fs>0
@@ -265,8 +307,9 @@ def picture(s,t,path,number=1):
         cd.dof.aperture_fstop=fs
     if a.mb:
         pa,ra,_=campose(s,ta,f[1]['nodes']);pb,rb,_=campose(s,tb,f[2]['nodes']);d=(pa-pb).length+3*2*math.acos(min(1,abs(ra.dot(rb))))
+        POSE['cam']=tuple(p);QP['cam']=tuple(r)
         if d>1e-5:key2(cam,pa,ra,pb,rb,fr);n+=1
-        sc.frame_set(fr);R.use_motion_blur=n>0;R.motion_blur_shutter=.5;R.motion_blur_position='CENTER'
+        rest(fr);sc.frame_set(fr);R.use_motion_blur=n>0;R.motion_blur_shutter=.5;R.motion_blur_position='CENTER'
     else:R.use_motion_blur=False
     sc.cycles.use_light_tree=s.get('tree',0)>0;sc.cycles.samples=s.get('spp',a.spp);t2=time.time();R.filepath=path;bpy.ops.render.render(write_still=True);return round(t2-t1,2),round(time.time()-t2,2),n
 frames=lambda s:max(1,round((s['t1']-s['t0'])*FPS))
