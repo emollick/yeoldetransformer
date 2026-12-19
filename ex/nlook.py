@@ -49,7 +49,7 @@ def world(scene,k=1.,kc=1.):
         up=Vector((0,0,1));rx=MOON.cross(up).normalized();ry=rx.cross(MOON).normalized()
         def dot(v):
             n=N('VectorMath',operation='DOT_PRODUCT');L(d,n.inputs[0]);n.inputs[1].default_value=v;return n.outputs['Value']
-        c=dot(MOON);x=dot(rx);y=dot(ry);k_=1/(2*math.sin(MOONR))
+        c=dot(MOON);c.node.name='m.c';x=dot(rx);x.node.name='m.x';y=dot(ry);y.node.name='m.y';k_=1/(2*math.sin(MOONR))
         ma=lambda a,b,o='MULTIPLY_ADD',c_=.5:(lambda n:(L(a,n.inputs[0]),setattr(n.inputs[1],'default_value',b),setattr(n.inputs[2],'default_value',c_),n.outputs[0])[-1])(N('Math',operation=o))
         cv=N('CombineXYZ');L(ma(x,k_),cv.inputs[0]);L(ma(y,k_),cv.inputs[1])
         ti=N('TexImage');ti.image=moon_image();ti.extension='CLIP';ti.interpolation='Cubic';L(cv.outputs[0],ti.inputs[0])
@@ -69,6 +69,9 @@ def world(scene,k=1.,kc=1.):
         gc=N('Math',operation='MULTIPLY');L(cm.outputs[0],gc.inputs[0]);L(h2.outputs[0],gc.inputs[1]);gl=mix(1.,gl,mix(gc.outputs[0],(0,0,0),(.16,.155,.15)),'ADD')
         mv=N('VectorMath',operation='SCALE');mv.name='moonk';L(ti.outputs['Color'],mv.inputs[0]);mv.inputs['Scale'].default_value=1.45
         cl=N('Math',operation='MULTIPLY_ADD');L(cm.outputs[0],cl.inputs[0]);cl.inputs[1].default_value=-.55;cl.inputs[2].default_value=1.;al2=N('Math',operation='MULTIPLY');L(al.outputs[0],al2.inputs[0]);L(cl.outputs[0],al2.inputs[1])
+        # morning: a clear sky, warm along the ground
+        dr=N('ValToRGB');dr.name='dsky';e=dr.color_ramp.elements;e[0].position=0.;e[0].color=(1.,.60,.36,1);e[1].position=.8;e[1].color=(.13,.25,.52,1);m=e.new(.10);m.color=(.95,.74,.58,1);m=e.new(.32);m.color=(.42,.56,.76,1);L(sp.outputs[2],dr.inputs[0])
+        dv=N('Value');dv.name='dawn';dv.outputs[0].default_value=0.;gl=mix(dv.outputs[0],gl,mix(cm.outputs[0],dr.outputs[0],(.98,.82,.70)))
         full=mix(al2.outputs[0],gl,mv.outputs[0]);lp=N('LightPath');vis=N('Math',operation='MAXIMUM');L(lp.outputs['Is Camera Ray'],vis.inputs[0]);L(lp.outputs['Is Glossy Ray'],vis.inputs[1])
         bg=N('Background');bg.name='bg';L(gl,bg.inputs[0]);bc=N('Background');bc.name='bc';L(full,bc.inputs[0]);ms=N('MixShader');L(vis.outputs[0],ms.inputs[0]);L(bg.outputs[0],ms.inputs[1]);L(bc.outputs[0],ms.inputs[2]);o=N('OutputWorld');L(ms.outputs[0],o.inputs[0])
         w.cycles.sampling_method='NONE'
@@ -87,6 +90,9 @@ def emit(m,c,k):
     if not nt.nodes.get('nem'):
         nt.nodes.clear();e=_node(nt,'Emission');e.name='nem';o=_node(nt,'OutputMaterial');nt.links.new(e.outputs[0],o.inputs[0])
     nt.nodes['nem'].inputs[0].default_value=(*c,1);nt.nodes['nem'].inputs[1].default_value=k
+def is_rope(o):
+    "posts and velvet ropes between the visitors and the machine: all of them stand at y = -3"
+    return o.type=='MESH' and o.name.startswith('G.') and abs(o.matrix_world.translation.y+3.)<1e-4 and abs(o.matrix_world.translation.x)<7.5
 def night(scene,moon=1.,sky=1.,room=1.,table=1.,exposure=0.,skycam=1.,rope=True):
     for o in scene.objects:
         if o.type=='LIGHT' and o.get('G'):o.hide_render=True
@@ -94,7 +100,7 @@ def night(scene,moon=1.,sky=1.,room=1.,table=1.,exposure=0.,skycam=1.,rope=True)
     L0.refine();world(scene,sky,skycam)
     if not rope:
         for o in scene.objects:
-            if o.type=='MESH' and o.data.get('rope'):o.hide_render=True
+            if is_rope(o):o.hide_render=True
     # moonlight through the windows
     s=lamp('N.moon','SUN',(0,0,30),Vector((0,0,30))-MOON*10,1.15*moon,(.60,.74,1.));s.data.angle=math.radians(1.6)
     # the glass ceiling lets in the night: a broad, weak, cool light from above; polished metal sees it
@@ -119,6 +125,42 @@ def night(scene,moon=1.,sky=1.,room=1.,table=1.,exposure=0.,skycam=1.,rope=True)
     for x in [x for x in H if getattr(x,'__name__','')=='_pre']:H.remove(x)
     H.append(L0._pre)
     v=scene.view_settings;v.view_transform='AgX';v.look='AgX - Medium High Contrast';v.exposure=exposure;v.gamma=1
+_E={}
+def setenv(scene,moon=6.,sky=5.,skycam=.7,room=.8,table=2.5,exposure=.8,glow=1.,moondir=None,dawn=0.):
+    "the same as night(), but only what changes, picture by picture"
+    v=dict(moon=moon,sky=sky,skycam=skycam,room=room,table=table,exposure=exposure,glow=glow,moondir=tuple(moondir or MOON),dawn=dawn);c={k for k in v if _E.get(k)!=v[k]};_E.update(v);O=bpy.data.objects;w=bpy.data.worlds['N.world'].node_tree.nodes
+    if 'moondir' in c:
+        m=Vector(moondir).normalized();rx=m.cross(Vector((0,0,1))).normalized();ry=rx.cross(m).normalized()
+        for n,q in(('m.c',m),('m.x',rx),('m.y',ry)):w[n].inputs[1].default_value=q
+        o=O['N.moon'];o.rotation_mode='QUATERNION';o.location=(0,0,30);o.rotation_quaternion=(-m).to_track_quat('-Z','Y')
+    if 'moon' in c:O['N.moon'].data.energy=1.15*moon
+    if 'sky' in c or 'dawn' in c:
+        w['bg'].inputs[1].default_value=sky;w['dawn'].outputs[0].default_value=min(1.,dawn);emit('G.laysky',tuple(a*(1-min(1,dawn))+b*min(1,dawn) for a,b in zip(COOL,(.62,.74,1.))),.050*sky+.9*dawn)
+        for o in scene.objects:
+            if o.type=='LIGHT' and o.get('G') in('win','fill'):
+                k=dawn*({'win':3.2,'fill':.55}[o['G']]);o.data.energy=k*pi*o.data.size*o.data.size_y;o.data.color=(.74,.84,1.) if o['G']=='win' else (1.,.88,.76);o.hide_render=dawn<=1e-4
+    if 'skycam' in c:w['bc'].inputs[1].default_value=skycam
+    if 'room' in c:
+        q=bpy.data.materials.get('G.opal')
+        if q:q.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.9*room
+        for i in range(5):
+            o=O.get('N.opal%d'%i)
+            if o:o.data.energy=26.*room
+        emit('G.glow',(1.,.60,.30),.30*room*glow)
+    if 'table' in c:O['N.table'].data.energy=34.*table
+    if 'exposure' in c:scene.view_settings.exposure=exposure
+def candle(scene,t,k):
+    "the candle on the tea table: k = 1 burns, 0 out"
+    fo=bpy.data.objects.get('G.flame')
+    if fo is None:return
+    if k>.01:
+        L0.flame(scene,'night',t)
+        for o in scene.objects:
+            if o.type=='LIGHT' and o.get('G')=='candle':a=o.data.energy/1.35;o.data.energy=1.9*k*a;o.data.color=(1.,.56,.22);o.hide_render=False
+    elif not fo.hide_render or _E.get('cd')!=0:
+        fo.hide_render=True;_E['cd']=0
+        for o in scene.objects:
+            if o.type=='LIGHT' and o.get('G')=='candle':o.data.energy=0.;o.hide_render=True
 # lamps that light one part of the machine: name -> (place, aim, watts, cone in degrees)
 SPOTS=dict(carousel=((-6.3,-4.6,4.9),(-5.3,.05,1.25),420.,22),attention=((-3.2,-4.9,4.6),(-3.67,-.35,1.35),330.,24),wall1=((-2.4,-5.4,5.2),(-1.76,0,2.3),620.,34),wall2=((1.2,-6.2,5.6),(2.4,0,2.3),1050.,46),rods=((3.6,-5.0,5.7),(2.5,-.02,4.25),520.,42),tower=((7.4,-4.6,5.4),(6.2,.2,2.4),300.,34))
 def spots(scene,lv=None):

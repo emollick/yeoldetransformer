@@ -1,0 +1,28 @@
+"""The shots of the film.   python film.py      reads data/tl.json (python tl.py), writes film.json for render.py
+All times are seconds of the film. w('04a','ring') = the moment that word begins; w('04a','ring',end=1) = when it ends; w('02a','steam',2) = the second 'steam' of that line."""
+import json,os,re,math
+H=os.path.dirname(os.path.abspath(__file__))
+import tl
+TL=tl.plan();json.dump(TL,open(H+'/data/tl.json','w'),ensure_ascii=False);LN={l['id']:l for l in TL['lines']};norm=lambda s:re.sub(r'[^a-z0-9]','',s.lower())
+def w(k,word,n=1,end=0):
+    for x in LN[k]['words']:
+        if norm(x[0])==norm(word):
+            n-=1
+            if n==0:return x[2 if end else 1]
+    raise KeyError((k,word))
+a=lambda k:LN[k]['t0'];b=lambda k:LN[k]['t1']
+SHOTS=[];FPS=24;R3=lambda t:round(round(t*FPS)/FPS,5)
+def shot(id,t0,cam,kin=None,**k):
+    "a shot begins at t0 and lasts until the next one begins"
+    SHOTS.append(dict(id=id,t0=R3(t0),cam=cam,kin=kin or dict(s='main',mt=11*24+16.4),**k))
+def two(t0,t1,p,q,e='io'):return [[t0,p,e],[t1,q]]
+exec(open(H+'/shots.py').read())
+def finish():
+    for s,n in zip(SHOTS,SHOTS[1:]+[None]):
+        s['t1']=n['t0'] if n else R3(TL['dur'])
+        assert s['t1']>s['t0'],(s['id'],s['t0'],s['t1'])
+    json.dump(dict(ver='1',env=ENV0,dur=TL['dur'],shots=SHOTS),open(H+'/film.json','w'));return SHOTS
+if __name__=='__main__':
+    finish();n=0
+    for s in SHOTS:print(s['id'].ljust(9),f"{int(s['t0']//60)}:{s['t0']%60:05.2f}",f"{s['t1']-s['t0']:5.2f}");n+=round((s['t1']-s['t0'])*FPS)
+    print(len(SHOTS),'shots',n,'pictures')
