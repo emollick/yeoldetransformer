@@ -17,6 +17,13 @@ def shot(id,t0,cam,kin=None,**k):
     "a shot begins at t0 and lasts until the next one begins"
     SHOTS.append(dict(id=id,t0=R3(t0),cam=cam,kin=kin or dict(s='main',mt=11*24+16.4),**k))
 def two(t0,t1,p,q,e='io'):return [[t0,p,e],[t1,q]]
+def path(L,sm=.22):
+    "a camera that goes through several places without stopping: L = [(time, place), ...]; one key a picture, softened over sm seconds"
+    import numpy as np;from scipy.interpolate import PchipInterpolator as PI_;from scipy.ndimage import gaussian_filter1d as gf
+    t0,t1=L[0][0],L[-1][0];n=max(2,int(math.ceil((t1-t0)*FPS))+1);T=np.array([t0+i/FPS for i in range(n)]);A=np.array([c for _,c in L],float);f=PI_([t for t,_ in L],A);m=int(sm*FPS*4)+1
+    X_=np.concatenate([t0-np.arange(m,0,-1)/FPS,T,T[-1]+np.arange(1,m+1)/FPS]);V=f(np.clip(X_,t0,t1))
+    V[:m]=V[m]+(V[m]-V[m+1])*np.arange(m,0,-1)[:,None];V[-m:]=V[-m-1]+(V[-m-1]-V[-m-2])*np.arange(1,m+1)[:,None]   # the drift at both ends goes on outside
+    V=gf(V,sm*FPS,axis=0,mode='nearest')[m:-m];return [[round(float(t),5),[round(float(v),5) for v in c],'lin'] for t,c in zip(T,V)]
 exec(open(H+'/shots.py').read())
 def finish():
     for s,n in zip(SHOTS,SHOTS[1:]+[None]):
