@@ -368,13 +368,14 @@ def l06c(F,Q):
 @lab('06d')
 def l06d(F,Q):
     "the three levers that compare: at the top each is pushed by a step of the word that goes past, at the bottom by a step of IS; if the two match, the roller in the middle stays at the bottom of its V"
-    t0=Q.t0+.15;t9=w('06b','past')-.20;b1,b2=Q.f(t0,.3,.4,t9),Q.f(t0+.55,.3,.4,t9)
-    for i in range(3):                                                        # above: from the two steps (and from the roller on the ring's wavy edge) up over a crank and along a rod; below: from the clamp along a slide
-        n=Q.n;x,y,z=n[f'A.fu.{i}'][:3];xp=x-.08;yr=G_YK[i];trace(F,Q,[(x,y,z),(x,y,1.848),(xp,y,1.848),(xp,yr,1.848),(xp,yr,1.72),tuple(place(n[f'B.beam.{i}'],(0,.30,0)))],(Q.t-t0-.10*i)/.70,b1,wd=4.)
-        trace(F,Q,[(-4.02,yr,1.12),tuple(place(n[f'B.beam.{i}'],(0,-.30,0)))],(Q.t-t0-.55-.08*i)/.40,b2,wd=4.)
+    t0=Q.t0+.15;t9=w('06b','past')-.20;b1,b2=Q.f(t0,.3,.4,t9),Q.f(t0+.55,.3,.4,t9);n=Q.n;R=Q.p((-4.02,G_YK[0],1.12));E_=[]
     if b1>0:x,y=446,88;shade(F,x-20,y-44,x+440,y+18,.72*b1,60.);put(F,text('what the word in the ring has',34,'oi',CREAM),x,y,b1)
-    R=Q.p((-4.02,G_YK[0],1.12))
     if b2>0 and R:x,y=R[0]-26,R[1]+10;shade(F,x-300,y-44,x+6,y+18,.72*b2,60.);put(F,text([('what ','oi',CREAM),('IS','ob',CREAM),(' looks for','oi',CREAM)],34,'oi'),x,y,b2,1)
+    for i in range(3):                                                        # above: from the two steps (and from the roller on the ring's wavy edge) up over a crank and along a rod; below: from the clamp along a slide
+        x,y,z=n[f'A.fu.{i}'][:3];xp=x-.08;yr=G_YK[i];E_.append((trace(F,Q,[(x,y,z),(x,y,1.848),(xp,y,1.848),(xp,yr,1.848),(xp,yr,1.72),tuple(place(n[f'B.beam.{i}'],(0,.30,0)))],(Q.t-t0-.10*i)/.70,b1,wd=4.,tip=0),b1))
+        E_.append((trace(F,Q,[(-4.02,yr,1.12),tuple(place(n[f'B.beam.{i}'],(0,-.30,0)))],(Q.t-t0-.55-.08*i)/.40,b2,wd=4.,tip=0),b2))
+    for p,k in E_:
+        if p:dot(F,p[0],p[1],8.5,(.05,.04,.03),.8*k);dot(F,p[0],p[1],6.5,GOLD,k)
     m=model('main');al=Q.f(w('06b','past')-.18,.30);P=lambda i,z:Q.p(place(Q.n[f'B.beam.{i}'],(0,z,-.03)));T_=[P(i,.235) for i in range(3)];B_=[P(i,-.262) for i in range(3)]
     if al<=0 or not all(T_+B_):return
     h=int(round(Q.x['h']))%16;L=list(Q.x['ctx']);v=L[h] if h<len(L) else None;f=Q.x['t']%1;k=al*sm((f-.46)/.09)*(1-sm((f-.87)/.05)) if v is not None else 0.
@@ -416,9 +417,9 @@ def l06g2(F,Q):
     for i in range(4):                                                        # from the long shaft forward to the middle of each disc, as the line comes past it
         d=n[f'B.disc.{i}'][:3];g=(Q.t-T0-T1*share(R,Q.p((xs if i==3 else d[0],ys_,zl))))/.2;P=Q.p(d)
         if g>0:trace(F,Q,([(xs,ys_,zl)] if i==3 else [])+[(d[0],ys_,zl),tuple(d)],g,al,foot=0,tip=0);ring(F,P[0],P[1],10.,2.8,GOLD,al*sm(g-.6))
-    shade(F,60,36,560,100,.62*a0,110.);put(F,text('that wheel turns these four discs',34,'oi',CREAM),66,84,a0,0)
+    shade(F,60,36,330,130,.62*a0,110.);put(F,text('that wheel turns',34,'oi',CREAM),66,76,a0,0);put(F,text('these four discs',34,'oi',CREAM),66,118,a0,0)
     for i in range(4):
-        x,y,z=n[f'B.w.{i}'][:3];h=n[f'B.hst.{i}'][:3];trace(F,Q,[(x,y,1.45),(x,y,z+.012)],(Q.t-t1)/.45,a1,foot=0,tip=1);trace(F,Q,[(x,y,z-.012),(x,y,h[2]+.02)],(Q.t-t2)/.40,a2,foot=0,tip=1)
+        x,y,z=n[f'B.w.{i}'][:3];h=n[f'B.hs.{i}'][:3];trace(F,Q,[(x,y,1.45),(x,y,z+.012)],(Q.t-t1)/.45,a1,foot=0,tip=1);trace(F,Q,[(x,y,z-.012),(x,y,h[2]+.012),(x,y-.116,h[2])],(Q.t-t2)/.45,a2,foot=0,tip=1)
         put(F,text(num(V_[i]),38,'i',GOLD),W_[i][0]+86,W_[i][1]+12,a1);put(F,text(num(Q.x['u'][i]),38,'i',CREAM),D_[i][0]+104,D_[i][1]-12,a0)
     put(F,text([('HOT','ob',GOLD),('\u2019s numbers,','oi',CREAM)],33,'oi'),W_[0][0]-96,W_[0][1]-8,a1,1);put(F,text('set by its steps',33,'oi',CREAM),W_[0][0]-96,W_[0][1]+32,a1,1);put(F,text('added up here',33,'oi',CREAM),D_[0][0]-112,D_[0][1]-20,a2,1)
 card(w('06d','called',1)-.15,a('06e')-.4,'attention',[],y=912)
@@ -453,7 +454,7 @@ def l07b(F,Q):
     for i in range(8):
         v=Q.x['u'][i];y=rod(i,XN);B=text(num(v),28,'i',CREAM if i<4 else GOLD);tg=(t1 if i<4 else t2)+.10*(i%4);al=Q.f(tg+.55,.2)
         if i<4:                                                               # through the dial's shaft to the back, down onto the rod, and along it
-            h=n[f'B.hs.{i}'][:3];z=.22+.04*i;trace(F,Q,[(h[0],h[1]-.065,h[2]),(h[0],-.15,h[2]),(h[0],-.12,z),(-2.52,-.12,z)],(Q.t-tg)/.6,Q.f(tg,.2),CREAM,4.,foot=0,tip=Q.t<tg+.6)
+            h=n[f'B.hs.{i}'][:3];z=.22+.04*i;trace(F,Q,[(h[0],h[1]-.116,h[2]),(h[0],-.15,h[2]),(h[0],-.12,z),(-2.52,-.12,z)],(Q.t-tg)/.6,Q.f(tg,.2),CREAM,4.,foot=0,tip=Q.t<tg+.6)
         else:
             e=R_[i-4];x0,x1=X0+(-.105+.03*(i-1))*s,X0+(-.105+.03*i)*s;ys=Y0+(.10-.025*e)*s;xm=(x0+x1)/2;line(F,(x0+2,ys),(x1-2,ys),5.,GOLD,a2,.5);grow(F,[(xm,ys+5),(xm,rod(i,xm)),(1950.,rod(i,1950.))],(Q.t-tg)/.6,Q.f(tg,.2),GOLD,4.,0,Q.t<tg+.6)
         box(F,XN-B.wd/2-7,y-16,XN+B.wd/2+7,y+16,(.02,.02,.02),.86*al,5.);put(F,B,XN,y+10,al,.5)
