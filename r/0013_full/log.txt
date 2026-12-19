@@ -16,3 +16,20 @@ P 05a 143.36 1.42 4.92 69
 P 06e 178.48 1.57 4.9 677
 00:57.016  render           | Saved: 'D:\cth\explainer\res\0013_full\07d_235.42.jpg'
 P 07d 235.42 2.44 4.61 1210
+01:03.266  render           | Saved: 'D:\cth\explainer\res\0013_full\07j_283.12.jpg'
+P 07j 283.12 1.37 4.86 31
+01:10.391  render           | Saved: 'D:\cth\explainer\res\0013_full\08l_333.75.jpg'
+P 08l 333.75 2.49 4.66 1728
+sea 27880 pages 167280 faces
+01:19.203  render           | Saved: 'D:\cth\explainer\res\0013_full\08w_362.17.jpg'
+P 08w 362.17 3.65 5.15 7
+01:26.047  render           | Saved: 'D:\cth\explainer\res\0013_full\08y_367.83.jpg'
+P 08y 367.83 2.01 4.86 2269
+01:32.422  render           | Saved: 'D:\cth\explainer\res\0013_full\10r_449.75.jpg'
+P 10r 449.75 1.45 4.89 7
+01:52.625  render           | Saved: 'D:\cth\explainer\res\0013_full\11f_480.48.jpg'
+P 11f 480.48 15.87 4.34 6
+01:58.734  render           | Saved: 'D:\cth\explainer\res\0013_full\13a_561.02.jpg'
+P 13a 561.02 1.49 4.62 7
+DONE 117 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)

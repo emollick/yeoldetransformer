@@ -1,3 +1,25 @@
 {
- "running": 60
+ "code": 0,
+ "seconds": 119.8,
+ "cmd": [
+  "D:\\cth\\blender-5.2.5-windows-x64\\blender.exe",
+  "-b",
+  "D:\\cth\\explainer/scene/base2.blend",
+  "-P",
+  "D:\\cth\\explainer\\src/ex/render.py",
+  "--",
+  "still",
+  "--at",
+  "01a@0.49,02a@26.69,03i@76.87,04e@110.52,05a@143.36,06e@178.48,07d@235.42,07j@283.12,08l@333.75,08w@362.17,08y@367.83,10r@449.75,11f@480.48,13a@561.02",
+  "--res",
+  "1920x1080",
+  "--spp",
+  "64",
+  "--thr",
+  "0.02",
+  "--mb",
+  "1",
+  "--out",
+  "D:\\cth\\explainer\\res\\0013_full"
+ ]
 }
