@@ -50,7 +50,7 @@ def pipe(out):return subprocess.Popen([FF,'-y','-v','error','-f','rawvideo','-pi
 def part(q,d,out,g,holes,lim=None):
     "one shot"
     cv2.setNumThreads(1);import over,calm
-    O=over.Over();n=max(1,round((q['t1']-q['t0'])*FPS));n0=round(q['t0']*FPS);p=pipe(out+'.part.mkv');last=None;miss=0;C=calm.Calm(H,W);B={}
+    O=over.Over();n=max(1,round((q['t1']-q['t0'])*FPS));n0=round(q['t0']*FPS);p=pipe(out+'.part.mkv');last=None;miss=0;C=calm.Calm(H,W,20. if q.get('field') else 12.);B={}
     def pic(i):
         "picture i of the shot and its key; None where there is none"
         if i not in B:
@@ -65,7 +65,7 @@ def part(q,d,out,g,holes,lim=None):
         if z is None:
             if not holes:p.stdin.close();p.wait();raise RuntimeError(f'picture missing: {d} {i}')
             miss+=1;a=last if last is not None else np.zeros((H,W,3),np.float32)
-        else:a=calm.crisp(C(*z,[y for y in(pic(i-1),pic(i+1)) if y is not None]))
+        else:a=calm.crisp(C(*z,pic(i-1),pic(i+1)))
         last=a;B.pop(i-1,None)
         F=srgb(tone(glow(LIN[(a[...,::-1]*16+.5).astype(np.int32)],g*GLOW.get(q['id'],1.))));O.draw(F,t);k=level(t,over)
         if k<1:F*=k
