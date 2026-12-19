@@ -6,6 +6,7 @@ import os,re,sys,math,json
 import numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont
 from shotlib import Shots,place,X,FPS,W,H,ev
+from tempo import BEAT,snap
 TL=json.load(open(X+'/data/tl.json'));LN={l['id']:l for l in TL['lines']};norm=lambda s:re.sub(r'[^a-z0-9]','',s.lower())
 def w(k,word,n=1,end=0):
     for x in LN[k]['words']:
@@ -271,7 +272,7 @@ class Q_:
     def p(s,v):return P2(s.c,v)
 def spec(q,kind):return (q.get('p') or {}).get(kind)
 # --- 3: title, and where question and answer are
-T_TITLE=(w('03a','here\'s')+.9,a('03b')-.25)
+T_TITLE=(snap(w('03a','So')+.30,.5)+4*BEAT,a('03b')-.2)                       # with the last but one of the lamps
 @lab('03b')
 def l03b(F,Q):
     al=fade(Q.t,T_TITLE[0],T_TITLE[1],.9,.6)
@@ -290,13 +291,13 @@ def tabframe(q,t):
     return lambda x,z,y=-.006:(p[0]+cz*x-sz*y,p[1]+sz*x+cz*y,p[2]+z)
 @lab('05b')
 def l05b(F,Q):
-    at=tabframe(Q.q,Q.t);m=model('main');T_=list(m['K'][0])+list(m['V'][0]);D=list(m['Q'][0])+list(m['R'][0]);t0=w('05a','thirteen')-.05
+    at=tabframe(Q.q,Q.t);m=model('main');T_=list(m['K'][0])+list(m['V'][0]);D=list(m['Q'][0])+list(m['R'][0]);t0=snap(w('05a','thirteen')+.05)-.10
     pt=lambda x,z:Q.p(at(x,z));al0=Q.f(t0-.25)
     for z in(.10,-.10):                                                       # where a step of nought would be
         A,B=pt(-.105,z),pt(.105,z);u=(B[0]-A[0],B[1]-A[1]);line(F,(A[0]-.055*u[0],A[1]-.055*u[1]),(B[0]+.055*u[0],B[1]+.055*u[1]),1.6,CREAM,.75*al0,.4,dash=(9,7));put(F,text('0',24,'i',DIM),A[0]-.055*u[0]-9,A[1]-.055*u[1]+8,al0,1)
     for i,v in enumerate(T_+D):
-        al=Q.f(t0+.10+i*.105,.22);top=i<6;x=(-.105+.035*(i+.5)) if top else (-.105+.03*(i-6+.5));z=(.10 if top else -.10)+.025*v;E=pt(x,z);yy=pt(x,.1222 if top else -.1262)[1]
-        k=sm((Q.t-t0-.10-i*.105)/.3);hw=(.0145 if top else .0122);L_,R_=pt(x-hw,z),pt(x+hw,z);line(F,L_,R_,3.6,GOLD,.95*al,.5)
+        al=Q.f(t0+.10+i*BEAT/6,.22);top=i<6;x=(-.105+.035*(i+.5)) if top else (-.105+.03*(i-6+.5));z=(.10 if top else -.10)+.025*v;E=pt(x,z);yy=pt(x,.1222 if top else -.1262)[1]
+        k=sm((Q.t-t0-.10-i*BEAT/6)/.3);hw=(.0145 if top else .0122);L_,R_=pt(x-hw,z),pt(x+hw,z);line(F,L_,R_,3.6,GOLD,.95*al,.5)
         if top:put(F,text(num(v),30,'i',CREAM),E[0],yy+8,al,.5);line(F,(E[0],yy+15),(E[0],E[1]-5),1.5,CREAM,.7*al,.4) if E[1]-5-yy-15>4 else None
         else:put(F,text(num(v),30,'i',CREAM),E[0],yy+15,al,.5);line(F,(E[0],yy-11),(E[0],E[1]+5),1.5,CREAM,.7*al,.4) if yy-11-E[1]-5>4 else None
 card(w('05a','what',1)-.1,b('05a')+.55,'embedding',['the numbers that','stand for a word'])

@@ -3,6 +3,7 @@ All times are seconds of the film. w('04a','ring') = the moment that word begins
 import json,os,re,math
 H=os.path.dirname(os.path.abspath(__file__))
 import tl
+from tempo import BEAT,snap,turn
 TL=tl.plan();json.dump(TL,open(H+'/data/tl.json','w'),ensure_ascii=False);LN={l['id']:l for l in TL['lines']};norm=lambda s:re.sub(r'[^a-z0-9]','',s.lower())
 def w(k,word,n=1,end=0):
     for x in LN[k]['words']:
