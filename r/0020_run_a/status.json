@@ -1,3 +1,19 @@
 {
- "running": 301
+ "code": "stopped",
+ "seconds": 486.3,
+ "cmd": [
+  "D:\\cth\\blender-5.2.5-windows-x64\\blender.exe",
+  "-b",
+  "D:\\cth\\explainer/scene/base2.blend",
+  "-P",
+  "D:\\cth\\explainer\\src/ex/render.py",
+  "--",
+  "run",
+  "--fr",
+  "D:\\cth\\explainer/fr",
+  "--spp",
+  "48",
+  "--thr",
+  "0.02"
+ ]
 }
