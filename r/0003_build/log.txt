@@ -1,0 +1,6 @@
+built A 2.4 s
+built B 4.7 s
+C: objects 915 unique verts 96718 top [('C.j57', 10736), ('C.j76', 6164), ('C.j342', 4813), ('C.j723', 3458), ('C.j390', 3375), ('C.j632', 3275)]
+built C 4.2 s
+built D 17.0 s
+built E 32.1 s
