@@ -14,9 +14,9 @@ It uses the machine of this repository (`ex/am` is a copy; what differs is liste
 | 4 | `film.py` (reads `shots.py`) | `film.json`: camera, lamps and the machine's time for every shot. `w('04a','ring')` is the moment a word begins |
 | 5 | `tex.py` | everything printed: cards, the phone's screens, the photograph |
 | 6 | `build.py` | the Blender scene, `base.blend` |
-| 7 | `render.py` | the pictures of the gallery; `field/field.py` those of the landscape (shots F1 to F3) |
+| 7 | `render.py` | the pictures of the gallery; `field/field.py` those of the landscape (shots F1 to F3). 48 samples a dot, 96 in the 36 shots with the finest detail (`FINE` in `film.py`) |
 | 8 | `snd/score.py`, `snd/ev.py`, `snd/hits.py`, `snd/mix.py` | the music, when the machine makes a sound, the sounds, the mix |
-| 9 | `comp.py` (uses `over.py`) | numbers and labels over the pictures, a little glow, grain, credits, the finished file |
+| 9 | `comp.py` (uses `calm.py`, `over.py`) | each picture calmed with its two neighbours, numbers and labels, a little glow, grain, credits, the finished file |
 | 10 | `srt.py` | subtitles |
 
 Every program says at its top how it is started. After a change in `shots.py`: `EX_NODE=node python film.py`. A shot's folder of pictures carries a hash of its settings, so a changed shot is rendered again and all others are kept.
@@ -70,3 +70,4 @@ In the film most of these ticks are left out between two tablets. `drops()` in `
 - `python oneplace.py`: two word tablets in one place
 - `python readtime.py`: labels that are gone before somebody could have read them. Shorten them or leave them longer. At 2:53, where two words are compared, nine numbers and eight labels were too many for everybody; one line with the three distances and what comes of them was enough
 - one picture for every part of a sentence: does it show what the voice is saying at that moment?
+- before a long render: eight pictures in a row with the final settings, only a part of each (`render.py -- still --at ID@t,ID@t+1/24,... --crop 480,270,1440,810`). In wide views the thin rods shimmered from picture to picture, which no single picture and no preview shows. `calm.py` and the samples in `FINE` are the answer to that

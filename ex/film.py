@@ -25,9 +25,12 @@ def path(L,sm=.22):
     V[:m]=V[m]+(V[m]-V[m+1])*np.arange(m,0,-1)[:,None];V[-m:]=V[-m-1]+(V[-m-1]-V[-m-2])*np.arange(1,m+1)[:,None]   # the drift at both ends goes on outside
     V=gf(V,sm*FPS,axis=0,mode='nearest')[m:-m];return [[round(float(t),5),[round(float(v),5) for v in c],'lin'] for t,c in zip(T,V)]
 exec(open(H+'/shots.py').read())
+# shots in which hundreds of thin rods are only two or three dots across get twice as many samples: with 48 they came out soft and shimmered (measured on 03c against a picture with 320)
+FINE=dict.fromkeys('03c 03d 03g 03i 03j 03l 04g 04m 06d 06h 06j 06m 07b 07f 07g 07i2 07j 08a 08h 08j 08o 08q 08s 08u 08w 08y 09a 09f 09g 10f 10h 11c 11j 12d 13a 13e'.split(),96)
 def finish():
     for s,n in zip(SHOTS,SHOTS[1:]+[None]):
         s['t1']=n['t0'] if n else R3(TL['dur'])
+        if s['id'] in FINE:s['spp']=FINE[s['id']]
         assert s['t1']>s['t0'],(s['id'],s['t0'],s['t1'])
     json.dump(dict(ver='1',env=ENV0,dur=TL['dur'],shots=SHOTS),open(H+'/film.json','w'));return SHOTS
 if __name__=='__main__':

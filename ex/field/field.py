@@ -7,7 +7,7 @@ from mathutils import Vector,Matrix,Quaternion
 H=os.path.dirname(os.path.abspath(__file__));X=os.path.dirname(H);sys.path[:0]=[X,X+'/am',H]
 for p in(os.environ.get('EX_BPKGS'),r'D:\cth\bpkgs'):
     if p and os.path.isdir(p):sys.path.append(p)
-A=argparse.ArgumentParser();A.add_argument('mode');A.add_argument('--at',default='');A.add_argument('--shots',default='F1,F2,F3');A.add_argument('--out',default='.');A.add_argument('--fr',default='');A.add_argument('--res',default='1920x1080');A.add_argument('--spp',type=int,default=64);A.add_argument('--thr',type=float,default=.02);A.add_argument('--cpu',action='store_true');A.add_argument('--blend',default='');A.add_argument('--near',type=float,default=2600.);A.add_argument('--geo',default=H+'/wales.npz');A.add_argument('--q',type=int,default=97);A.add_argument('--step',type=int,default=1);A.add_argument('--mb',type=int,default=1);A.add_argument('--n',type=int,default=4);A.add_argument('--save',default='')
+A=argparse.ArgumentParser();A.add_argument('mode');A.add_argument('--at',default='');A.add_argument('--shots',default='F1,F2,F3');A.add_argument('--out',default='.');A.add_argument('--fr',default='');A.add_argument('--res',default='1920x1080');A.add_argument('--spp',type=int,default=64);A.add_argument('--thr',type=float,default=.02);A.add_argument('--cpu',action='store_true');A.add_argument('--blend',default='');A.add_argument('--near',type=float,default=2600.);A.add_argument('--geo',default=H+'/wales.npz');A.add_argument('--q',type=int,default=97);A.add_argument('--step',type=int,default=1);A.add_argument('--mb',type=int,default=1);A.add_argument('--n',type=int,default=4);A.add_argument('--save',default='');A.add_argument('--crop',default='')
 a=A.parse_args(sys.argv[sys.argv.index('--')+1:])
 if a.blend:bpy.ops.wm.open_mainfile(filepath=a.blend)
 import lib,nlook as NL
@@ -325,7 +325,9 @@ RL,SUN=build();say('built',round(time.time()-t00),'s')
 if a.save:bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.save))
 GPU=NL.cycles(sc,a.spp,a.thr,not a.cpu);c=sc.cycles;c.use_light_tree=True;c.max_bounces=5;c.diffuse_bounces=2;c.glossy_bounces=3;c.sample_clamp_indirect=2.;c.sample_clamp_direct=12.;sc.render.use_persistent_data=False      # with it the ground went black after some pictures
 cd=bpy.data.cameras.new('cam');cam=bpy.data.objects.new('cam',cd);sc.collection.objects.link(cam);sc.camera=cam;cam.rotation_mode='QUATERNION';cd.sensor_width=36;cd.clip_start=.05;cd.clip_end=1.5e6
-R=sc.render;R.resolution_x,R.resolution_y=map(int,a.res.split('x'));R.resolution_percentage=100;R.dither_intensity=1.;c.seed=1;im=R.image_settings;im.file_format='JPEG';im.quality=a.q;v=sc.view_settings;v.view_transform='AgX';v.look='AgX - Medium High Contrast';v.gamma=1
+R=sc.render;R.resolution_x,R.resolution_y=map(int,a.res.split('x'));R.resolution_percentage=100;R.dither_intensity=1.;c.seed=1
+if a.crop:x0,y0,x1,y1=(float(q) for q in a.crop.split(','));R.use_border=R.use_crop_to_border=True;R.border_min_x,R.border_max_x=x0/R.resolution_x,x1/R.resolution_x;R.border_min_y,R.border_max_y=1-y1/R.resolution_y,1-y0/R.resolution_y      # only this part of the picture, in dots from the upper left
+im=R.image_settings;im.file_format='JPEG';im.quality=a.q;v=sc.view_settings;v.view_transform='AgX';v.look='AgX - Medium High Contrast';v.gamma=1
 def lampstate(w,x,y):
     d=math.hypot(x-P0[0],y-P0[1]);sm=lambda q:(lambda t:t*t*(3-2*t))(min(1.,max(0.,q)));lit=sm((w['ron']-d)/w['edge']);first=0.
     if abs(y)<1 and -1<x<NB*PX-1:i=x/PX;first=w['dim']+math.exp(-(i-w['pf'])**2/5)*w['pa']

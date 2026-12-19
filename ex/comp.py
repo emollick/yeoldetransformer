@@ -1,4 +1,4 @@
-"""Puts the film together from the rendered pictures: a little glow round bright places, the writing (over.py), fades, grain, credits; then ffmpeg.
+"""Puts the film together from the rendered pictures: each one calmed with its neighbours (calm.py), a little glow round bright places, the writing (over.py), fades, grain, credits; then ffmpeg.
    python comp.py FR OUT.mp4 [--jobs 6] [--shots A,B] [--t0 s --t1 s] [--kb 5600] [--glow 1] [--holes] [--parts DIR] [--res 1920x1080 --spp 48 --mb 1]
 Every shot becomes a part of its own first (almost without loss, in DIR); a part is made again only when its pictures, its writing or this file changed. --holes: a missing picture is replaced by the one before it (for looking at)."""
 import os,sys,json,math,time,argparse,hashlib,subprocess
@@ -7,7 +7,7 @@ import numpy as np,cv2
 X=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,X)
 FF=os.environ.get('EX_FF','ffmpeg');FPS=24;W,H=1920,1080;NW=dict(creationflags=0x08000000) if os.name=='nt' else {}
 sm=lambda x:0. if x<=0 else 1. if x>=1 else x*x*(3-2*x)
-_L=np.arange(256,dtype=np.float32)/255;LIN=np.where(_L<=.04045,_L/12.92,((_L+.055)/1.055)**2.4).astype(np.float32)
+_L=np.arange(255*16+1,dtype=np.float32)/(255*16);LIN=np.where(_L<=.04045,_L/12.92,((_L+.055)/1.055)**2.4).astype(np.float32)
 _x=np.linspace(0,1,8193);SRGB=np.where(_x<=.0031308,_x*12.92,1.055*_x**(1/2.4)-.055).astype(np.float32)
 def srgb(a):
     np.clip(a,0,1,out=a);a*=8192;return SRGB[(a+.5).astype(np.int32)]
@@ -49,18 +49,25 @@ VF=['-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-color_ran
 def pipe(out):return subprocess.Popen([FF,'-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-',*VF,*codec(out)],stdin=subprocess.PIPE,**NW)
 def part(q,d,out,g,holes,lim=None):
     "one shot"
-    cv2.setNumThreads(1);import over
-    O=over.Over();n=max(1,round((q['t1']-q['t0'])*FPS));n0=round(q['t0']*FPS);p=pipe(out+'.part.mkv');last=None;miss=0
+    cv2.setNumThreads(1);import over,calm
+    O=over.Over();n=max(1,round((q['t1']-q['t0'])*FPS));n0=round(q['t0']*FPS);p=pipe(out+'.part.mkv');last=None;miss=0;C=calm.Calm(H,W);B={}
+    def pic(i):
+        "picture i of the shot and its key; None where there is none"
+        if i not in B:
+            f=os.path.join(d,f'{i:05d}.jpg');a=cv2.imread(f) if 0<=i<n and whole(f) else None
+            if a is not None and a.shape[:2]!=(H,W):a=cv2.resize(a,(W,H),interpolation=cv2.INTER_CUBIC)
+            B[i]=None if a is None else (a,C.key(a))
+        return B[i]
     for i in range(n):
         t=q['t0']+(i+.5)/FPS
         if lim and not lim[0]<=t<lim[1]:continue
-        f=os.path.join(d,f'{i:05d}.jpg');a=cv2.imread(f) if whole(f) else None
-        if a is None:
-            if not holes:p.stdin.close();p.wait();raise RuntimeError(f'picture missing: {f}')
-            miss+=1;a=last if last is not None else np.zeros((H,W,3),np.uint8)
-        last=a
-        if a.shape[:2]!=(H,W):a=cv2.resize(a,(W,H),interpolation=cv2.INTER_CUBIC)
-        F=srgb(tone(glow(LIN[a[...,::-1]],g*GLOW.get(q['id'],1.))));O.draw(F,t);k=level(t,over)
+        z=pic(i)
+        if z is None:
+            if not holes:p.stdin.close();p.wait();raise RuntimeError(f'picture missing: {d} {i}')
+            miss+=1;a=last if last is not None else np.zeros((H,W,3),np.float32)
+        else:a=calm.crisp(C(*z,[y for y in(pic(i-1),pic(i+1)) if y is not None]))
+        last=a;B.pop(i-1,None)
+        F=srgb(tone(glow(LIN[(a[...,::-1]*16+.5).astype(np.int32)],g*GLOW.get(q['id'],1.))));O.draw(F,t);k=level(t,over)
         if k<1:F*=k
         p.stdin.write(grain(F,n0+i).tobytes())
     p.stdin.close()
@@ -81,9 +88,9 @@ def sig(*fs):
 def main():
     A=argparse.ArgumentParser();A.add_argument('fr');A.add_argument('out');A.add_argument('--jobs',type=int,default=6);A.add_argument('--shots',default='');A.add_argument('--t0',type=float);A.add_argument('--t1',type=float);A.add_argument('--kb',type=int,default=5600);A.add_argument('--glow',type=float,default=.45);A.add_argument('--holes',action='store_true');A.add_argument('--parts',default='');A.add_argument('--res',default='1920x1080');A.add_argument('--spp',type=int,default=48);A.add_argument('--mb',type=int,default=1);A.add_argument('--fast',action='store_true');a=A.parse_args()
     import over
-    S=over.Shots();P=a.parts or os.path.join(os.path.dirname(os.path.abspath(a.fr)),'comp');os.makedirs(P,exist_ok=True);want=[q for q in a.shots.split(',') if q];L=[q for q in S.L if not want or q['id'] in want];lim=(a.t0,a.t1) if a.t0 is not None else None
+    S=over.Shots();P=os.path.abspath(a.parts or os.path.join(os.path.dirname(os.path.abspath(a.fr)),'comp'));os.makedirs(P,exist_ok=True);want=[q for q in a.shots.split(',') if q];L=[q for q in S.L if not want or q['id'] in want];lim=(a.t0,a.t1) if a.t0 is not None else None
     if lim:L=[q for q in L if q['t1']>lim[0] and q['t0']<lim[1]]
-    base=sig('over.py','comp.py','shotlib.py','kin.mjs','data/tl.json','data/right.json','data/rounds.i16','data/cards.json');J=[];parts=[];bad=[]
+    base=sig('over.py','comp.py','calm.py','shotlib.py','kin.mjs','data/tl.json','data/right.json','data/rounds.i16','data/cards.json');J=[];parts=[];bad=[]
     for q in L:
         d=os.path.join(a.fr,S.folder(q,a.res,a.spp,a.mb));n=max(1,round((q['t1']-q['t0'])*FPS));I=[i for i in range(n) if not lim or lim[0]<=q['t0']+(i+.5)/FPS<lim[1]];st=[]
         for i in I:
