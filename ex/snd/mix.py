@@ -49,6 +49,7 @@ E=ev.events();SEE=ev.S.by;last={}
 if on_('sfx'):
     for e in E:
         q=SEE[e['shot']];g,side,hz=ev.near(q,e['t'],e['p']);k=e['k'];g+=e['g'];r=abs(e.get('v',0));t=e['t'];wet=.22+.55*min(1,max(0,(-g)/18));w=e.get('word')
+        if k=='on':k='idx'
         if r>5 and k in('idx','pins','pinsup','feel','clamp','press'):g-=12*math.log10(r/5)
         if k in('idx','pins','pinsup','card','pick') and t-last.get(k,-9)<.022:continue
         if k=='land' and t-last.get('land',-9)<.7:g-=2.5

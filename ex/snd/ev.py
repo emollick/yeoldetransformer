@@ -45,6 +45,7 @@ def turns(q,dt=1/480):
         for k in range(1,17):
             marks.append((B+k+.43,'idx',RING,0,{}));wd=r['reads'][k-1]
             if wd[0]:marks+=[(B+k+.5,'pins',PINS,0,dict(word=wd[0],a=wd[1],slot=wd[2])),(B+k+.94,'pinsup',PINS,-9,{})]
+        marks.append((B+23.29,'on',RING,-4,{}))                                                          # the ring's last step, by which it brings the next slot under the chain
         marks+=[(B+.55,'feel',(-4.57,-.14,1.10),-3,{}),(B+.72,'clamp',(-4.57,-.14,1.05),-6,{})]
         if r['start']:
             x=XV(RD['voc'].index(r['word']));marks+=[(B+r['start'],'fall',(x,-.12,4.45),-6,{}),(B+r['touch'],'touch',(x,-.12,r['bar']+4.1),0,dict(word=r['word'])),(B+18.12,'trig',(x,0,4.55),-7,{})]

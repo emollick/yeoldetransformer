@@ -86,14 +86,26 @@ def beats(L,speed,u=.25):
     for t,*q in L:
         g=max(snap(t+x,u),last+BEAT*u);last=g;o.append((g-x,*q))
     return o
-def drops(L,lead=.12,hold=22.4,speed=1.):
+def drops(L,lead=.12,hold=22.4,speed=1.,pre=None):
     """machine time for tablets that fall into the ring on the spoken word: L = [(film time of the word, cycle, word), ...], one after the other.
-    The tablet before stays in the picture for a little more than half of the way from landing to landing, however fast the words come; the jump to the next one lies between two pictures. Short of time, the waiting before the fall is cut first"""
-    L=beats(L,speed);x=.02+(.20*speed-.02)*.905;g=[q[0]+x for q in L];o=[]
-    S_=[g[0]-lead-x]+[max(q-lead-x,min(q-.03,math.ceil((q-.45*(q-p))*FPS-.3)/FPS)) for p,q in zip(g,g[1:])]
+    The tablet before stays in the picture for a little more than half of the way from landing to landing, however fast the words come; the jump to the next one lies between two pictures. Short of time, the waiting before the fall is cut first.
+    Before the jump the ring turns on by one place (its movement lies between ticks 23.05 and 23.45), as it does in the machine: 2 to 5 pictures. Where the words come faster than that it is left out; the ring looks the same after every place, so only the tablets change. A turn that leaves a slot empty (session 'gap') brings the empty slot forward, where it stands for a moment, and takes it on again.
+    pre = (film time, turn before): what the ring shows until the first one falls"""
+    L=beats(L,speed);x=.02+(.20*speed-.02)*.905;g=[q[0]+x for q in L];o=[];fl=lambda v:math.floor(v*FPS+1e-6)/FPS
+    S_=[fl(g[0]-lead-x)]+[fl(max(q-lead-x,min(q-.03,math.ceil((q-.45*(q-p))*FPS-.3)/FPS))) for p,q in zip(g,g[1:])]
+    for i,(p,q) in enumerate(zip(g,g[1:])):
+        if L[i+1][1]-L[i][1]==2 and q-p>1.:S_[i+1]=fl(q-x-.06)
+    ON_={2:(.11,.33),3:(.10,.345),4:(.08,.37),5:(.06,.40)};on=lambda n,c,k:[[n-k/FPS,c*C+23+ON_[k][0],'lin'],[n-.001,c*C+23+ON_[k][1],'step']]                                    # the ring turns on by one place in k pictures, up to the film time n
+    if pre:
+        t0,c=pre;S_[0]=max(S_[0],t0)
+        if L[0][1]==0:o+=[[t0,19.5,'step']]                                                               # an empty ring before the first word
+        elif S_[0]-t0>.5:o+=[[t0,c*C+hold,'step']]+on(S_[0],c,5)
+        else:o+=[[t0,c*C+23.6,'step']]
     for i,(_,c,wd) in enumerate(L):
-        d=TD[wd];T=g[i]-S_[i];y=x if i==0 else min(x,.8*T);t=g[i]-y;r=y/x;e=t+.20*speed*r;n=S_[i+1] if i+1<len(L) else t+3.
-        o+=[[S_[i],c*C+d-.10,'lin'],[t+.02*r,c*C+d+.02,'lin'],[e,c*C+d+.23,'lin'],[max(e+.002,n-.001),c*C+min(hold,d+.23+(n-e)*.5),'step']]
+        d=TD[wd];T=g[i]-S_[i];y=x if i==0 else min(x,.8*T);t=g[i]-y;r=y/x;e=t+.20*speed*r;last=i+1==len(L);n=t+3. if last else S_[i+1];G=0. if last else g[i+1]-g[i];sk=0 if last else L[i+1][1]-c-1
+        k=0 if G<.43 or sk>1 or (sk==1 and G<1.) else 4 if sk else 2 if G<.55 else 3 if G<.70 else 4 if G<1. else 5
+        n1=n if sk==0 or not k else fl(g[i]+snap(.36*G,.25)+.03);v=lambda u:c*C+min(hold,d+.23+(u-e)*.5)
+        o+=[[S_[i],c*C+d-.10,'lin'],[t+.02*r,c*C+d+.02,'lin'],[e,c*C+d+.23,'lin']]+([[max(e+.002,n-.001),v(n),'step']] if not k else [[n1-k/FPS-.001,v(n1-k/FPS),'step']]+on(n1,c,k)+([[n1,(c+1)*C+22.4,'step']]+on(n,c+1,k) if n1<n else []))
     return o
 L=[(w('04a','Is',2),0,'IS'),(w('04a','the',4),1,'THE'),(w('04a','tea',2),2,'TEA'),(w('04a','hot'),3,'HOT'),(w('04a','question'),4,'?')]
 t=t9;t9=a('04b')-.2
@@ -160,7 +172,7 @@ shot('06j',t,two(t,t9,[-4.35,-2.75,1.62,-4.05,0,1.32,28,0,0],[-4.25,-2.6,1.6,-4.
 A0=DROP
 def answer(id,t,t9,s,L,lead=.07,speed=.7,a0=A0,**k):
     "tablets fall as the words are spoken: L = [(film time, cycle, word), ...]"
-    p=dict(k.pop('p',{}));q=k.pop('o',{});shot(id,t,two(t,t9,a0,[a0[0]+.03,a0[1]-.07,a0[2]-.04,a0[3],a0[4],a0[5]-.002,a0[6],0,0],'lin'),K(s,[[t,max(0,L[0][1]-1)*C+22.4,'step']]+drops(L,lead=lead,speed=speed),**q),sp=[BACK,FRONT],**{'lv':dict(carousel=.4),'p':p,**k})
+    p=dict(k.pop('p',{}));q=k.pop('o',{});shot(id,t,two(t,t9,a0,[a0[0]+.03,a0[1]-.07,a0[2]-.04,a0[3],a0[4],a0[5]-.002,a0[6],0,0],'lin'),K(s,drops(L,lead=lead,speed=speed,pre=(t,max(0,L[0][1]-1))),**q),sp=[BACK,FRONT],**{'lv':dict(carousel=.4),'p':p,**k})
 t=t9;t9=w('06e','Is',3)-.15;y=lambda x,n=1:w('06e',x,n)
 answer('06k',t,t9,'tea0',[(y('is'),0,'IS'),(y('the',2),1,'THE'),(y('tea'),2,'TEA'),(y('hot'),3,'HOT'),(y('hot')+.42,4,'?'),(y('the',3),8,'THE'),(y('egg'),9,'EGG'),(y('is',2),10,'IS'),(y('perhaps'),11,'PERHAPS'),(y('hungry'),12,'HUNGRY')],o=dict(lift=.034),p=dict(bulbs='w'))
 t=t9;t9=w('06e','It')-.12
@@ -272,7 +284,7 @@ shot('08y',t,two(t,t9,[2.6,-7.4,1.75,-2.0,0,1.95,26,0,0],[2.2,-7.2,1.75,-2.1,0,1
 y=lambda x,n=1:w('09a',x,n)
 t=t9;t9=y('But')-.2;RD=[2.55,-2.95,4.04,2.72,0,3.85,38,0,0];g=snap(t+.55,.5);d3=2.5*BEAT
 bar=[[t,11*C+17.0,'lin']]
-for i in range(3):u=g+i*d3;bar+=[[u-.32,11*C+17.155,'lin'],[u,11*C+17.492,'lin'],[(u+.95 if i<2 else t9-.001),11*C+18.3,'step']]+([[u+.951,11*C+17.0,'lin']] if i<2 else [])   # the bar comes down three times, every time on the same rod
+for i in range(3):u=g+i*d3;bar+=[[u-.32,11*C+17.155,'lin'],[u,11*C+17.492,'lin']]+([[u+.55,11*C+17.494,'s'],[u+.95,11*C+17.155,'lin']] if i<2 else [[t9-.001,11*C+18.3,'step']])   # the bar comes down three times, every time on the same rod; twice it goes up again the way it came
 shot('09a',t,two(t,t9,RD,[2.72,-2.78,4.06,2.80,0,3.87,38,0,0],'lin'),K('main',bar),lv=dict(rods=.75,wall2=.4),sp=[dict(RL(XV(17),t+.6,.143),lv=[[t+.2,0.],[t+.6,1.]])])
 t=t9;t9=a('09b')-.3
 shot('09b',t,two(t,t9,[-.05,-6.45,.62,-.62,-5.15,0,33,0,0],[-.45,-6.42,.60,-.95,-5.12,0,33,0,0],'lin'),K('main',.3),p=dict(cards=[dict(s='sol')]),sp=[POOL()],env=NM)

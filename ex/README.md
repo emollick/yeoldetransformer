@@ -29,7 +29,7 @@ Every program says at its top how it is started. After a change in `shots.py`: `
 
 ## What differs from `am/`
 
-The movement of the machine is the same, to the last wheel. The copy can leave a slot of the ring empty (`st_E.js`), draws the glass globes of the lamps finer (`st_G.py`), and hides or changes things only where something is different from the picture before (`look.py`), because every such setting makes Blender sort out the whole scene again.
+The movement of the machine is the same, to the last wheel. The copy can leave a slot of the ring empty (`st_E.js`; `kin.mjs` takes away the tablet that would come in that turn), draws the glass globes of the lamps finer (`st_G.py`), and hides or changes things only where something is different from the picture before (`look.py`), because every such setting makes Blender sort out the whole scene again.
 
 ## Where the parts are
 
@@ -52,7 +52,9 @@ Needed for every label and every line drawn along a part. Metres; x to the right
 | the bars that carry on what is above zero | `D.bar.h`, z = .85 + .27h; they move by .02 a unit and stay put below zero |
 | a row's string | `Q.fr['cords']['C.row.h']['p']`; its last straight stretch ends on the drum |
 
-A turn of the machine has 24 ticks and gives one word. Ticks 1 to 16: the ring stops at one word after another, the pins drop at .5 and are lifted at .9. Tick 17: the bar comes down. 18 to 22: the hook takes a tablet and the chain brings it to the ring.
+A turn of the machine has 24 ticks and gives one word. Ticks 1 to 16: the ring stops at one word after another, the pins drop at .5 and are lifted at .9. Tick 17: the bar comes down. 18 to 22: the hook takes a tablet and the chain brings it to the ring. 23 to 23.5: the ring turns on by one place, so that the next slot stands under the chain.
+
+In the film most of these ticks are left out between two tablets. `drops()` in `shots.py` sets the machine's time for that: a tablet falls, lands on the beat, stays, the ring turns on (only where the words come slower than about two a second), and the time jumps to the next fall. Such a jump has to lie between two pictures, and nothing that can be seen may be somewhere else after it.
 
 ## Lines along the parts
 
@@ -64,4 +66,5 @@ A turn of the machine has 24 ticks and gives one word. Ticks 1 to 16: the ring s
 - every word that is spoken twice in one line: is the right one meant? (`w('02a','steam',2)`)
 - `python snd/ev.py ID`: do the pins fall when the voice says so?
 - `python seams.py`: two shots that are one camera move (06g and 06g2) have to meet exactly. `path()` softens the ends of a move too, so such a pair takes its cameras from one common path
+- `python leaps.py`: parts that are in one place in one picture and somewhere else in the next. Test pictures don't show that
 - one picture for every part of a sentence: does it show what the voice is saying at that moment?

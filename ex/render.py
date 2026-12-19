@@ -116,17 +116,18 @@ def key2(o,p0,q0,p1,q1,fr):
     for c,u,v in zip(C,(*p0,*q0),(*p1,*q1)):c.keyframe_points.foreach_set('co',(fr-.25,u,fr+.25,v))
     o.animation_data.action.update_tag();MOVES.add(o.name)
 MOVES=set();QU=lambda v:Quaternion((v[6],v[3],v[4],v[5]))
-def moving(k,v,w,o):
+ontime=lambda a,b:0<=(b['x']['cyc']-a['x']['cyc'])*24+b['x']['t']-a['x']['t']<.45                                   # the machine runs on between the two states and does not jump
+def moving(k,v,w,o,on):
     d=math.dist(v[:3],w[:3]);g=2*math.acos(min(1,abs(sum(x*y for x,y in zip(v[3:7],w[3:7])))))
-    far=.40 if k.startswith('E.tab') and math.dist(v[:2],w[:2])<.04 else .12                            # further than that it is not a movement but a jump of the machine's time; only a tablet that falls straight down is really as fast
+    far=.40 if on else .12                                                                              # further than that it is not a movement but something that is taken from one place and put down in another
     return not(d+g*reach(o)<3e-4 or g>1.4 or d>far or(d>.05 and k.startswith('G.steam')))
 def blur_nodes(fa,fb,fr):
-    n=0;A_,B_=fa['nodes'],fb['nodes']
+    n=0;A_,B_=fa['nodes'],fb['nodes'];on=ontime(fa,fb)
     for k,v in A_.items():
         w=B_.get(k)
         if w is None or v==w:continue
         o=OBn(k)
-        if o is None or not moving(k,v,w,o):continue
+        if o is None or not moving(k,v,w,o,on):continue
         key2(o,v[:3],QU(v),w[:3],QU(w),fr);LV.pop(k,None);n+=1
     return n
 def rest(fr):
@@ -138,15 +139,15 @@ def rest(fr):
 POSE={};QP={}
 def premove(s,fr):
     "everything that will move at some time in this shot gets its keys now"
-    n=max(8,int((s['t1']-s['t0'])*5));T_=[s['t0']+(s['t1']-s['t0'])*i/n for i in range(n+1)];N0=[];h=.25/FPS;W=set()
+    m=(s.get('kin') or {}).get('mt');q=isinstance(m,list) and any('step' in z for z in m);n=max(8,int((s['t1']-s['t0'])*5));T_=[s['t0']+(i+.5)/FPS for i in range(frames(s))] if q else [s['t0']+(s['t1']-s['t0'])*i/n for i in range(n+1)];h=.25/FPS;W=set()   # where the machine is quick for a few pictures only (the ring between two tablets), every picture is looked at
     for t in T_:
-        a_,b_=K.ask([kinq(s,t-h),kinq(s,t+h)]);A_,B_=a_['nodes'],b_['nodes']
+        a_,b_=K.ask([kinq(s,t-h),kinq(s,t+h)]);A_,B_=a_['nodes'],b_['nodes'];on=ontime(a_,b_)
         for k,v in A_.items():
             if k in W:continue
             w=B_.get(k)
             if w is None or v==w:continue
             o=OBn(k)
-            if o is not None and moving(k,v,w,o):W.add(k)
+            if o is not None and moving(k,v,w,o,on):W.add(k)
         ma,mb=pstate(s,t-h,a_['x']),pstate(s,t+h,b_['x'])
         for k,m in ma.items():
             if k not in W and k in mb and max(abs(m[i][j]-mb[k][i][j])*(1. if j==3 else .1) for i in range(3) for j in range(4))>1.2e-4:W.add(k)
