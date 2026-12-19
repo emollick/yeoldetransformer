@@ -458,3 +458,27 @@ P 08o 339.14 0.13 2.06 0
 P 08o 340.29 0.09 2.11 0
 07:56.125  render           | Saved: 'D:\cth\explainer\res\0011_first\08o_341.44.jpg'
 P 08o 341.44 0.08 1.82 0
+08:12.703  render           | Saved: 'D:\cth\explainer\res\0011_first\08p_341.77.jpg'
+P 08p 341.77 14.16 2.43 0
+08:14.922  render           | Saved: 'D:\cth\explainer\res\0011_first\08p_343.87.jpg'
+P 08p 343.87 0.08 2.14 0
+08:17.125  render           | Saved: 'D:\cth\explainer\res\0011_first\08p_345.98.jpg'
+P 08p 345.98 0.09 2.1 0
+08:19.516  render           | Saved: 'D:\cth\explainer\res\0011_first\08q_346.26.jpg'
+P 08q 346.26 0.23 2.16 0
+08:21.703  render           | Saved: 'D:\cth\explainer\res\0011_first\08q_346.92.jpg'
+P 08q 346.92 0.08 2.11 0
+08:23.906  render           | Saved: 'D:\cth\explainer\res\0011_first\08q_347.57.jpg'
+P 08q 347.57 0.09 2.12 0
+08:40.922  render           | Saved: 'D:\cth\explainer\res\0011_first\08r_347.75.jpg'
+P 08r 347.75 14.57 2.43 0
+08:43.141  render           | Saved: 'D:\cth\explainer\res\0011_first\08r_348.71.jpg'
+P 08r 348.71 0.09 2.13 0
+08:45.094  render           | Saved: 'D:\cth\explainer\res\0011_first\08r_349.67.jpg'
+P 08r 349.67 0.1 1.86 0
+08:47.578  render           | Saved: 'D:\cth\explainer\res\0011_first\08s_349.84.jpg'
+P 08s 349.84 0.24 2.24 0
+08:49.485  render           | Saved: 'D:\cth\explainer\res\0011_first\08s_350.42.jpg'
+P 08s 350.42 0.07 1.85 0
+08:51.438  render           | Saved: 'D:\cth\explainer\res\0011_first\08s_350.99.jpg'
+P 08s 350.99 0.09 1.85 0
