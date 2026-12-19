@@ -144,25 +144,24 @@ shot('06b',t,two(t,t9,[-6.90,-.98,2.02,-5.82,.34,1.26,36,0,0],[-6.95,-.80,2.02,-
 t=t9;t9=w('06b','The',2)-.15
 shot('06c',t,two(t,t9,[-4.46,-1.28,1.03,-4.568,-.14,1.130,52,0,5],[-4.44,-1.16,1.04,-4.568,-.14,1.134,54,0,5],'lin'),K('main',[[t,11*C+.40,'lin'],[w('06b','say'),11*C+.60],[t9,11*C+.66]]),lv=dict(carousel=.3,attention=.5),sp=[dict(p=[-3.9,-2.3,1.15],a=[-4.57,-.14,1.17],w=22,deg=15),dict(p=[-4.75,-1.5,.62],a=[-4.57,-.14,1.12],w=4,deg=18)])
 t=t9;t9=w('06b','I\'ve')-.15
-h1=snap(w('06b',"one's")-.1,2)-BEAT                                             # HOT comes under the pins (THE two and a half seconds before, TEA between them): from there on the levers stay with it
-t0=round(t*24)/24                                                             # the pins fall on THE with the cut
-shot('06d',t,path([(t,[-4.26,-2.02,1.80,-4.09,-.35,1.455,33,0,0]),(t+1.15,[-4.23,-2.00,1.79,-4.06,-.36,1.455,33,0,0]),(t+2.65,[-3.61,-1.80,1.56,-3.57,-.60,1.428,34,0,0]),(t9,[-3.57,-1.68,1.53,-3.56,-.60,1.426,34,0,0])]),K('main',[[t0,11*C+7.497,'lin'],[t0+.045,round(11*C+9.5+(t0+.045-h1)*.5/BEAT,5),'lin'],[h1,11*C+9.5,'lin'],[h1+.02,11*C+9.51,'lin'],[h1+.10,11*C+9.56,'lin'],[t9,11*C+9.86]]),lv=dict(carousel=.8,attention=.6),sp=[dict(p=[-5.2,-2.6,2.9],a=[-4.58,-.14,1.27],w=34,deg=13),dict(p=[-4.7,-2.4,2.3],a=[-3.62,-.6,1.45],w=26,deg=26)])
+t0=round(t*24)/24;E_=snap(t9);h2,h3=E_-7*BEAT,E_-4*BEAT                       # the pins fall on THE with the cut and stay there while the camera goes up to the three levers; then, while the voice waits (tl.py, HOLD), TEA comes under them and three beats later HOT
+shot('06d',t,path([(t,[-4.26,-2.02,1.80,-4.09,-.35,1.455,33,0,0]),(t+1.9,[-4.23,-2.00,1.79,-4.06,-.36,1.455,33,0,0]),(t+3.5,[-3.61,-1.80,1.56,-3.57,-.60,1.428,34,0,0]),(t9,[-3.57,-1.68,1.53,-3.56,-.60,1.426,34,0,0])]),K('main',[[t0,11*C+7.497,'lin'],[t0+.05,11*C+7.55,'lin'],[t0+.12,11*C+7.56,'lin'],[h2-BEAT,11*C+7.86,'lin'],[h2,11*C+8.5,'lin'],[h2+.02,11*C+8.51,'lin'],[h2+.10,11*C+8.56,'lin'],[h3-BEAT,11*C+8.86,'lin'],[h3,11*C+9.5,'lin'],[h3+.02,11*C+9.51,'lin'],[h3+.10,11*C+9.56,'lin'],[t9,11*C+9.86]]),lv=dict(carousel=.8,attention=.6),sp=[dict(p=[-5.2,-2.6,2.9],a=[-4.58,-.14,1.27],w=34,deg=13),dict(p=[-4.7,-2.4,2.3],a=[-3.62,-.6,1.45],w=26,deg=26)])
 t=t9;t9=a('06c')-.3;DIM=dict(moon=4.,room=.45,exposure=.95)
 shot('06e',t,two(t,t9,[-7.05,-1.55,2.22,-5.45,.12,1.30,34,0,0],[-6.98,-1.38,2.15,-5.52,.15,1.30,34,0,0],'lin'),K('main',turn(t,t9,11*C+16.75-2/BEAT*(t9-t),2)),p=dict(bulbs='w'),lv=dict(carousel=.22),env=DIM)
 t=t9;t9=a('06d')-.3;th=[-5.855,.705,1.30];ho=[-6.085,.15,1.30];te=[-4.745,-.405,1.30]
 shot('06f',t,[[t,[-6.98,-.50,2.12,-5.95,.50,1.25,46,0,8]],[w('06c','Hot')-.55,[-6.98,-.54,2.11,-5.95,.48,1.25,46,0,8],'s'],[w('06c','Hot')+.1,[-6.96,-.62,2.06,-6.00,.34,1.25,46,0,8],'lin'],[t9,[-6.94,-.64,2.05,-6.00,.34,1.25,46,0,8]]],K('main',11*C+16.62),fo=[[w('06c','Hot')-.5,th],[w('06c','Hot')+.05,ho],[w('06c','tea')-.3,ho],[w('06c','tea')+.05,[-6.025,.45,1.3]]],p=dict(bulbs='w'),lv=dict(carousel=.2),env=DIM)
-t=t9;t9=w('06d','and')-.12
+t=t9;t9=w('06d','disc',end=1)-.04                                             # the voice waits here (tl.py, HOLD) while the camera goes down
 # 06g and 06g2 are one move of one camera: a single path, softened as a whole and then handed out to the two shots (softened one by one they do not meet: the wheel jumped by 90 dots)
 u,u9=t9,w('06d','paper')-.39
-ONE=path([(t,[-3.50,-1.05,2.36,-3.37,-.1,2.185,50,0,0]),(u,[-3.47,-.95,2.34,-3.37,-.1,2.185,50,0,0]),(u+.12,[-3.473,-.955,2.335,-3.372,-.1,2.18,49.8,0,0]),(u+.80,[-3.68,-1.42,1.68,-3.50,-.18,1.36,42,0,0]),(u+1.52,[-3.98,-1.72,.96,-3.675,-.3,.450,35,0,0]),(u+2.1,[-3.98,-1.715,.955,-3.675,-.3,.445,35,0,0]),(u9,[-3.93,-1.65,.93,-3.670,-.3,.437,35.3,0,0])])
+ONE=path([(t,[-3.50,-1.05,2.36,-3.37,-.1,2.185,50,0,0]),(u,[-3.47,-.95,2.34,-3.37,-.1,2.185,50,0,0]),(u+.12,[-3.473,-.955,2.335,-3.372,-.1,2.18,49.8,0,0]),(u+1.33,[-3.68,-1.42,1.68,-3.50,-.18,1.36,42,0,0]),(u+2.62,[-3.98,-1.72,.96,-3.675,-.3,.450,35,0,0]),(u+3.2,[-3.98,-1.715,.955,-3.675,-.3,.445,35,0,0]),(u9,[-3.93,-1.65,.93,-3.670,-.3,.437,35.3,0,0])])
 piece=lambda a_,b_:[k for k in ONE if a_-.13<k[0]<b_+.13]
 shot('06g',t,piece(t,t9),K('main',[[t,11*C+7.35,'lin'],[snap(t+.17),11*C+7.5],[snap(w('06d','fits')+.05,1),11*C+8.5],[snap(w('06d','out'),1),11*C+9.43],[snap(w('06d','out'),1)+BEAT,11*C+9.5],[w('06d','sits'),11*C+9.53],[t9-.10,11*C+9.883],[t9,11*C+9.884]]),lv=dict(attention=1.),sp=[dict(p=[-4.3,-2.2,3.3],a=[-3.4,-.1,2.2],w=40,deg=24),dict(p=[-4.4,-2.8,1.9],a=[-3.7,-.3,.4],w=60,deg=34,lv=0.)])
 # without a cut: down along that wheel's shaft to the four small discs it drives. Where neither the wheel nor the dials are in the picture the machine goes back to the moment before the disc turns (between ticks 9.55 and 9.88
 # nothing else moves), so the same turn is seen once more: the numbers of HOT go into the four sums
-t=t9;t9=w('06d','paper')-.39;J_=round((t+.80)*24)/24
+t=t9;t9=w('06d','paper')-.39;J_=round((t+.83)*24)/24                   # between .67 and 1.0 s of the ride nothing in the picture stands anywhere else at the two moments
 shot('06g2',t,piece(t,t9),
-  K('main',[[t,11*C+9.884,'step'],[J_,11*C+9.555,'lin'],[w('06d','numbers')+.05,11*C+9.57],[w('06d','in',1)+.92,11*C+9.876],[t9,11*C+9.884]]),lv=dict(attention=1.,wall1=[[t+.5,0.],[t+1.5,.3]]),
-  sp=[dict(p=[-4.3,-2.2,3.3],a=[-3.4,-.1,2.2],w=40,deg=24,lv=[[t+.4,1.],[t+1.5,.35]]),dict(p=[-4.4,-2.8,1.9],a=[-3.7,-.3,.4],w=60,deg=34,lv=[[t+.2,0.],[t+1.2,1.]])])
+  K('main',[[t,11*C+9.884,'step'],[J_,11*C+9.555,'lin'],[w('06d','numbers')+.05,11*C+9.57],[w('06d','in',1)+.92,11*C+9.876],[t9,11*C+9.884]]),lv=dict(attention=1.,wall1=[[t+.9,0.],[t+2.5,.3]]),
+  sp=[dict(p=[-4.3,-2.2,3.3],a=[-3.4,-.1,2.2],w=40,deg=24,lv=[[t+.7,1.],[t+2.5,.35]]),dict(p=[-4.4,-2.8,1.9],a=[-3.7,-.3,.4],w=60,deg=34,lv=[[t+.4,0.],[t+2.0,1.]])])
 t=t9;t9=a('06e')-.35
 shot('06h',t,path([(t,[-3.72,-3.12,1.84,-3.72,0,1.78,30,0,0]),(t+3.6,[-3.67,-2.80,1.98,-3.66,-.2,1.89,37,0,0]),(t9,[-3.65,-2.66,2.00,-3.65,-.2,1.915,38,0,0])]),K('main',turn(t,t9,11*C+16.6-.5/BEAT*(t9-t),.5)),lv=dict(attention=.55,carousel=.35),sp=[dict(p=[-4.9,-2.6,3.4],a=[-3.7,-.2,2.28],w=60,deg=24)],p=dict(bulbs='w'))
 t=t9;t9=w('06e','the')-.12

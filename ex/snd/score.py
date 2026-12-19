@@ -10,13 +10,17 @@ from tempo import BEAT
 import ev
 N=dict(IS='E5',THE='D5',TEA='F#5',HOT='A5',GREAT='G5',QUESTION='B5',EGG='C#5',PERHAPS='C#6',HUNGRY='B4',NOT='Bb4',MOON='C#6',ROUND='A4',TRAIN='B4',LATE='G5');N['?']='B5';N['!']='D6';N['.']='D5'
 Q=['E5','D5','F#5','A5','B5'];A=['G5','B5','D6','D5','F#5','E5','A5','D5']
-w=lambda k,x,n=1,end=0:ev.w(k,x,n,end)/BEAT                                    # the moment a word is spoken, in beats
-L0=lambda k:ev.LN[k]['t0']/BEAT;L1=lambda k:ev.LN[k]['t1']/BEAT
-EV=ev.events();E=lambda k,b0,b1,**q:[e for e in EV if e['k']==k and b0<=e['t']/BEAT<b1 and all(e.get(x)==y for x,y in q.items())]
+SH=0                                                                           # the pauses of tl.py (10 beats at 2:54, 2 more at 3:15) came into the film after the music was written: what follows them is played this many beats later than it says here. Cue.at() sets it
+w=lambda k,x,n=1,end=0:ev.w(k,x,n,end)/BEAT-SH                                 # the moment a word is spoken, in beats
+L0=lambda k:ev.LN[k]['t0']/BEAT-SH;L1=lambda k:ev.LN[k]['t1']/BEAT-SH
+EV=ev.events();E=lambda k,b0,b1,**q:[dict(e,t=e['t']-SH*BEAT) for e in EV if e['k']==k and b0<=e['t']/BEAT-SH<b1 and all(e.get(x)==y for x,y in q.items())]
 wave=lambda b,n=4.,a=.16:1+a*math.sin(2*math.pi*b/n-1.2)
 class Cue:
-    def __init__(s,b0,b1,seed=1):s.b0=b0;s.t0=b0*BEAT;s.m=Score((b1-b0)*BEAT+7,seed);s.w=Score((b1-b0)*BEAT+7,seed+50);s.r=np.random.default_rng(seed)
-    def T(s,b):return b*BEAT-s.t0
+    def __init__(s,b0,b1,seed=1):s.b0=b0;s.t0=b0*BEAT;s.base=SH;s.sh=0;s.m=Score((b1-b0)*BEAT+7,seed);s.w=Score((b1-b0)*BEAT+7,seed+50);s.r=np.random.default_rng(seed)
+    def T(s,b):return (b+s.sh)*BEAT-s.t0
+    def at(s,n):
+        "from here on everything comes n beats later than it says"
+        global SH;s.sh=n;SH=s.base+n
     def p(s,k,b,n,d=1.,v=.3,on=None,**o):
         "a note (or several) at beat b, d beats long"
         for x in(n if isinstance(n,(list,tuple)) else n.split() if isinstance(n,str) else [n]):
@@ -164,18 +168,22 @@ def c5(c):                                                                     #
         for i in range(13):
             if b+i*.5<250.6:c.p(k,b+i*.5,[steps13(i)+o],1.5,v*(1.15 if ISH[i]>.2 else .9)*wave(b+i*.5,6.5,.15))
     b=round(w('06a','is',2)*2)/2;c.p('vib',b,'E5',2,.36);c.p('harp',b,'E4',2,.26);b=round(w('06a','what')*2)/2;c.m.leg('clar',[(c.T(b-.5),.5*BEAT,'E4'),(c.T(b),1.3*BEAT,'B4')],.30,att=.05);c.strings([(252.5,'E3 B3 D4')],.14,end=260.3,arc=[(252.5,.5),(256,1),(260.3,.5)])
-    c.seq('harp',260.5,.5,'E4 D4 F#4 A4 B4',.30,d=2.5);c.seq('vlaP',260.5,.5,'E4 D4 F#4 A4 B4',.2);P=[(260.5,'D3 A3 F#4'),(266,'B2 A3 D4'),(268.5,'G2 G3 D4'),(271,'D3 A3 D4')];c.strings(P,.16,end=279.2,arc=[(260.5,.6),(263,1),(268,.8),(273,.75),(279.2,.8)]);c.p('celP',266,'B2',1.5,.26);c.p('celP',268.5,'G2',1.5,.26);c.p('celP',271,'D2',1.5,.28)
-    c.reads(271,279,'harp',.32);c.reads(271,279,'vlaP',.26,-1)
+    c.seq('harp',260.5,.5,'E4 D4 F#4 A4 B4',.30,d=2.5);c.seq('vlaP',260.5,.5,'E4 D4 F#4 A4 B4',.2);P=[(260.5,'D3 A3 F#4'),(266,'B2 A3 D4'),(268.5,'G2 G3 D4'),(271,'D3 A3 D4'),(277,'B2 F#3 D4'),(282,'D3 A3 F#4'),(285,'D3 A3 A4')];c.strings(P,.16,end=289.2,arc=[(260.5,.6),(263,1),(268,.8),(273,.75),(279,.7),(282,.8),(285,1.05),(289.2,.8)]);c.p('celP',266,'B2',1.5,.26);c.p('celP',268.5,'G2',1.5,.26);c.p('celP',271,'D2',1.5,.28)
+    c.reads(271,279,'harp',.32);c.reads(271,279,'vlaP',.26,-1);c.clock('vlaP',273,288.6,.13,0,arc=[(273,.6),(279,1.1),(288.6,.8)])
+    # the voice waits: THE has gone past, then TEA, then HOT, each as loud as it fits, and the chord grows by the note of the word
+    c.reads(279,289,'vib',.44,weigh=1);c.reads(279,289,'harp',.44,-1,weigh=1);c.p('basP',282,'D2',1.5,.24);c.p('basP',285,'D2',2,.36);c.roll('harp',285.04,'D3 A3 D4 F#4',2.5,.22)
+    c.at(10)
     c.reads(279,285.9,'vib',.40,weigh=1);c.reads(279,285.9,'harp',.40,-1,weigh=1);c.strings([(279.2,'E3 A3 D4'),(282.5,'E3 B3 E4')],.17,end=286.3,arc=[(279.2,.6),(286,1.15)],rel=.4)
     b=w('06c','The');c.p('celP',b,'D3',.4,.34,cut=700);b=w('06c','Hot');c.word(b,'HOT',.46);b2=w('06c','tea');c.word(b2,'TEA',.46);c.strings([(b,'D3 A3 D4'),(b2,'D3 A3 F#4')],.21,end=295,arc=[(b,.4),(b2,.9),(295,1.)],att=.5,rel=.5)
-    P=[(294.7,'D2 A2 F#3 D4'),(298.5,'B1 A2 F#3 D4'),(302.5,'G1 B2 G3 D4'),(306.5,'A1 A2 G3 D4'),(309,'F#2 A2 A3 D4'),(312,'G2 B2 B3 D4'),(315,'A2 E3 G3 C#4'),(317.5,'D2 A2 F#3 D4')]
+    c.at(12)                                                                   # the second chord and the long B last two beats more: the ride down the shaft
+    P=[(292.7,'D2 A2 F#3 D4'),(296.5,'B1 A2 F#3 D4'),(302.5,'G1 B2 G3 D4'),(306.5,'A1 A2 G3 D4'),(309,'F#2 A2 A3 D4'),(312,'G2 B2 B3 D4'),(315,'A2 E3 G3 C#4'),(317.5,'D2 A2 F#3 D4')]
     HP=['D4 A4 D5 F#5','D4 A4 B4 F#5','D4 G4 B4 F#5','E4 A4 D5 E5','D4 A4 D5 F#5','D4 G4 B4 D5','E4 A4 C#5 G5','D4 A4 D5 F#5']
-    c.strings(P,.23,end=320.35,arc=[(294.7,.6),(302.5,1.),(309,1.05),(313.5,1.2),(317.5,1.),(320.35,.95)],rel=.07)
+    c.strings(P,.23,end=320.35,arc=[(292.7,.6),(302.5,1.),(309,1.05),(313.5,1.2),(317.5,1.),(320.35,.95)],rel=.07)
     for j,(b,ch) in enumerate(P):
         e=P[j+1][0] if j+1<len(P) else 320.3
-        c.p('basP',b,ch.split()[0],1.6,.30);n=int((e-b)*2)
+        c.p('basP',b,ch.split()[0],1.6,.30);c.p('basP',b+4,ch.split()[0],1.6,.26) if e-b>5 else None;n=int((e-b)*2)
         for i in range(n):c.p('harp',b+i*.5,HP[j].split()[[0,1,2,3,2,1][i%6]],1.4,.21*wave(b+i*.5,6,.18),**(dict(rel=.05) if j==len(P)-1 else {}))
-    c.tune('vlnS',296,'E5:1.5 D5:1 F#5:2 A5:1.5 B5:3 .:.5 A5:1 F#5:1.5 E5:1.5 F#5:2 D5:1 B5:2 A5:1 G5:1 E5:1.5',.36,arc=((0,.8),(.5,1.),(1,.85)));c.m.leg('vlnS',[(c.T(317.5),2.85*BEAT,'D5')],.33,rel=.06)
+    c.tune('vlnS',294,'E5:1.5 D5:1 F#5:2 A5:1.5 B5:5 .:.5 A5:1 F#5:1.5 E5:1.5 F#5:2 D5:1 B5:2 A5:1 G5:1 E5:1.5',.36,arc=((0,.8),(.5,1.),(1,.85)));c.m.leg('vlnS',[(c.T(317.5),2.85*BEAT,'D5')],.33,rel=.06)
     # nothing gets through
     for i,e in enumerate(E('idx',322.2,328.4)):c.p('basP',e['t']/BEAT,'D2',.2,.30,cut=320,rel=.05,send=.3);c.p('up',e['t']/BEAT,'D2',.15,.16,cut=260,rel=.04,send=.3) if i%2==0 else None
     c.lands(328,339.4,.40)
@@ -387,25 +395,26 @@ def c12(c):                                                                    #
     c.lands(903,909.6,.42);c.strings([(908.3,'D3 A3 F#4')],.11,end=914.6,arc=[(908.3,.2),(910.5,1),(914.6,.5)],att=1.2,rel=1.)
 def c13(c):                                                                    # it's been standing there all night
     for b,x,v in((914.5,'E5',.32),(915,'D5',.28),(915.5,'F#5',.33),(916.25,'A5',.37),(917,'B5',.40)):c.p('up',b,x,4,v,rel=1.8)
-    c.strings([(917,'G2 D3 B3 G4'),(922,'A2 D3 A3 F#4'),(923,'A2 E3 G3 E4'),(924.5,'D2 D3 A3 F#4'),(929,'D2 A2 F#3 F#4'),(932,'B1 A2 F#3 D4'),(935,'G2 B2 G3 D4'),(938,'E2 B2 G3 E4'),(940,'G2 B2 G3 D4'),(942,'A2 D3 F#3 D4'),(944,'A1 E3 G3 C#4'),(947,'D2 A2 F#3 D4')],.23,end=952.5,arc=[(917,.3),(920,.7),(924.5,.9),(928.5,.6),(932,.8),(935.5,1.1),(940,1.25),(944,1.05),(947,1.),(949,.7),(952.5,.12)],att=.9,rel=2.2)
+    c.strings([(917,'G2 D3 B3 G4'),(922,'A2 D3 A3 F#4'),(923,'A2 E3 G3 E4'),(924.5,'D2 D3 A3 F#4'),(929,'D2 A2 F#3 F#4'),(932,'B1 A2 F#3 D4'),(935,'G2 B2 G3 D4'),(938,'D2 A2 F#3 F#4'),(941,'B1 A2 F#3 D4'),(944,'G2 B2 G3 D4'),(947,'E2 B2 G3 E4'),(949,'G2 B2 G3 D4'),(951,'A2 D3 F#3 D4'),(953,'A1 E3 G3 C#4'),(956,'D2 A2 F#3 D4')],.23,end=961.5,arc=[(917,.3),(920,.7),(924.5,.9),(928.5,.6),(932,.5),(937,.6),(941,.8),(944.5,1.1),(949,1.25),(953,1.05),(956,1.),(958,.7),(961.5,.12)],att=.9,rel=2.2)
     for b,x in zip([920+x for x in(0,.5,1,2,2.5,3,3.5)],A):c.p('vib',b,x,2.5,.38);c.p('harp',b,[M(x),M(x)-12],2.5,.32);c.p('bell',b,[M(x)+12 if M(x)<80 else M(x)],1.5,.22)
     c.roll('harp',924.5,'D3 A3 D4 F#4 A4 D5',3,.34,sp=.045);c.p('basP',924.5,'D2',2,.42)
-    # once more, slowly
-    c.m.leg('vlnS',[(c.T(b),d*BEAT,x) for b,d,x in((929,1.5,'E5'),(930.5,1.5,'D5'),(932,2,'F#5'),(934,1,'A5'),(935,2.8,'B5'))],.38,arc=((0,.7),(.7,1.1),(1,.7)),rel=.4);c.m.leg('vlnS',[(c.T(b),d*BEAT,x) for b,d,x in((938,1,'G5'),(939,1,'B5'),(940,2,'D6'),(942,1,'D5'),(943,1,'F#5'),(944,1.5,'E5'),(945.5,1.5,'A5'),(947,4.5,'D5'))],.40,arc=((0,.8),(.25,1.15),(.6,.9),(1,.25)),rel=1.6)
-    c.tune('flu',932,'D5:2 E5:1 F#5:3',.24);c.tune('clar',938,'B4:2 G4:2 F#4:2 G4:3 F#4:4',.24,arc=((0,.7),(.4,1),(1,.2)));c.tune('horn',940,'D4:2 A3:2 C#4:3 D4:4',.27,arc=((0,.6),(.4,1),(1,.2)),rel=1.2)
-    HP=[(929,932,'D4 F#4 A4 D5'),(932,935,'D4 F#4 B4 D5'),(935,938,'D4 G4 B4 F#5'),(938,940,'E4 G4 B4 E5'),(940,942,'D4 G4 B4 D5'),(942,944,'D4 F#4 A4 D5'),(944,947,'E4 G4 C#5 E5'),(947,949,'D4 F#4 A4 D5')]
-    for b,e,ch in HP:
-        for i in range(int((e-b)*2)):c.p('harp',b+i*.5,ch.split()[[0,1,2,3,2,1][i%6]],1.6,.21*wave(b+i*.5,6,.18))
-        c.p('basP',b,{929:'D2',932:'B1',935:'G1',938:'E2',940:'G1',942:'A1',944:'A1',947:'D2'}[b],2,.32)
-    c.roll('harp',949.,'D3 A3 D4 F#4 A4 D5 F#5',5,.30,sp=.07);c.p('up',949.6,'D5 D6',5,.24,rel=3.);c.p('bell',949.6,'D7',2,.12)
-CUES=dict(c1=(0,77),c2=(75,158),c3=(157,181),c4=(179.5,226),c5=(224,349.5),c6=(346.5,474),c7=(471.5,590),c8=(587.5,637),c9=(634.5,738),c10=(734.5,835),c11=(832.5,895),c12=(902,916),c13=(913.5,956))
+    # the question once more, slowly: first the clarinet, low; then the violins, and the answer
+    c.tune('clar',929,'E4:1.5 D4:1.5 F#4:2 A4:1 B4:2.7',.27,arc=((0,.7),(.7,1.),(1,.6)))
+    c.m.leg('vlnS',[(c.T(b),d*BEAT,x) for b,d,x in((938,1.5,'E5'),(939.5,1.5,'D5'),(941,2,'F#5'),(943,1,'A5'),(944,2.8,'B5'))],.38,arc=((0,.7),(.7,1.1),(1,.7)),rel=.4);c.m.leg('vlnS',[(c.T(b),d*BEAT,x) for b,d,x in((947,1,'G5'),(948,1,'B5'),(949,2,'D6'),(951,1,'D5'),(952,1,'F#5'),(953,1.5,'E5'),(954.5,1.5,'A5'),(956,4.5,'D5'))],.40,arc=((0,.8),(.25,1.15),(.6,.9),(1,.25)),rel=1.6)
+    c.tune('flu',941,'D5:2 E5:1 F#5:3',.24);c.tune('clar',947,'B4:2 G4:2 F#4:2 G4:3 F#4:4',.24,arc=((0,.7),(.4,1),(1,.2)));c.tune('horn',949,'D4:2 A3:2 C#4:3 D4:4',.27,arc=((0,.6),(.4,1),(1,.2)),rel=1.2)
+    HP=[(929,932,'D4 F#4 A4 D5','D2'),(932,935,'D4 F#4 B4 D5','B1'),(935,938,'D4 G4 B4 D5','G1'),(938,941,'D4 F#4 A4 D5','D2'),(941,944,'D4 F#4 B4 D5','B1'),(944,947,'D4 G4 B4 F#5','G1'),(947,949,'E4 G4 B4 E5','E2'),(949,951,'D4 G4 B4 D5','G1'),(951,953,'D4 F#4 A4 D5','A1'),(953,956,'E4 G4 C#5 E5','A1'),(956,958,'D4 F#4 A4 D5','D2')]
+    for b,e,ch,lo in HP:
+        for i in range(int((e-b)*2)):c.p('harp',b+i*.5,ch.split()[[0,1,2,3,2,1][i%6]],1.6,(.21 if b>=938 else .15)*wave(b+i*.5,6,.18))
+        c.p('basP',b,lo,2,.32 if b>=938 else .24)
+    c.roll('harp',958.,'D3 A3 D4 F#4 A4 D5 F#5',5,.30,sp=.07);c.p('up',958.6,'D5 D6',5,.24,rel=3.);c.p('bell',958.6,'D7',2,.12)
+CUES=dict(c1=(0,77),c2=(75,158),c3=(157,181),c4=(179.5,226),c5=(224,361.5),c6=(346.5,474),c7=(471.5,590),c8=(587.5,637),c9=(634.5,738),c10=(734.5,835),c11=(832.5,895),c12=(902,916),c13=(913.5,965))
 def one(k,D):
-    t=time.time();b0,b1=CUES[k];c=Cue(b0,b1,seed=int(k[1:])*7+1);globals()[k](c);f=np.float32;np.savez(f'{D}/{k}.npz',m=c.m.o.astype(f),ms=c.m.s.astype(f),w=c.w.o.astype(f),ws=c.w.s.astype(f),t0=c.t0);json.dump(c.m.ev+c.w.ev,open(f'{D}/{k}.json','w'));return k,len(c.m.ev)+len(c.w.ev),round(time.time()-t,1),float(np.abs(c.m.o).max())
+    global SH;SH=0 if int(k[1:])<6 else 12;base=SH;t=time.time();b0,b1=CUES[k];c=Cue(b0,b1,seed=int(k[1:])*7+1);globals()[k](c);f=np.float32;np.savez(f'{D}/{k}.npz',m=c.m.o.astype(f),ms=c.m.s.astype(f),w=c.w.o.astype(f),ws=c.w.s.astype(f),t0=c.t0+base*BEAT);json.dump(c.m.ev+c.w.ev,open(f'{D}/{k}.json','w'));return k,len(c.m.ev)+len(c.w.ev),round(time.time()-t,1),float(np.abs(c.m.o).max())
 if __name__=='__main__':
     D=sys.argv[1];os.makedirs(D,exist_ok=True);want=sys.argv[2].split(',') if len(sys.argv)>2 else list(CUES);import multiprocessing as mp,soundfile as sf
     with mp.get_context('fork').Pool(4) as P:
         for r in P.starmap(one,[(k,D) for k in want],chunksize=1):print(*r,flush=True)
-    n=int(604*SR)
+    n=int(618*SR)
     for nm,a,b,wet,kw in(('bed','m','ms',.30,dict(rt=2.3)),('words','w','ws',.42,dict(rt=2.9,bright=1.2))):
         x=np.zeros((n,2),np.float32);y=np.zeros((n,2),np.float32)
         for k in CUES:

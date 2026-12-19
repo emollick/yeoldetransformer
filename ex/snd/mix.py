@@ -8,7 +8,7 @@ from scipy.ndimage import maximum_filter1d,uniform_filter1d,minimum_filter1d
 H=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[H,os.path.dirname(H)]
 import ev,loud,voice
 from tempo import BEAT
-SR=48000;A=argparse.ArgumentParser();A.add_argument('score');A.add_argument('hits');A.add_argument('air');A.add_argument('out');A.add_argument('--stems');A.add_argument('--only');A.add_argument('--len',type=float,default=ev.S.F.get('sound',599.));a=A.parse_args()
+SR=48000;A=argparse.ArgumentParser();A.add_argument('score');A.add_argument('hits');A.add_argument('air');A.add_argument('out');A.add_argument('--stems');A.add_argument('--only');A.add_argument('--len',type=float,default=ev.FILM[-1]['t1']+10.875);a=A.parse_args()
 N=int(a.len*SR);rng=np.random.default_rng(12);ONLY=a.only.split(',') if a.only else None;on_=lambda k:ONLY is None or k in ONLY
 db=lambda x:10**(x/20);T_=np.arange(N)/SR
 # ---- single sounds: loudness (first 125 ms, weighted like the ear, dB) when the thing is one arm's length away
@@ -166,7 +166,7 @@ if on_('mus'):
     for nm,g in(('bed',0.),('words',.5)):x,_=sf.read(f'{a.score}/{nm}.wav',dtype='float32');n=min(N,len(x));B['mus'][:n]+=x[:n]*db(g)
 v=np.abs(B['nar']).max(1);on=(maximum_filter1d(v,int(.42*SR))>.018).astype(np.float32);on=uniform_filter1d(uniform_filter1d(on,int(.22*SR)),int(.18*SR))
 duck=lambda d:(10**(-d*on/20))[:,None]
-ride=db(np.interp(T_/BEAT,[846,852,864.6,865],[0,-3,-3.5,0]))[:,None].astype(np.float32)      # the big climb stays under the voice until its last word
+ride=db(np.interp(T_/BEAT,[858,864,876.6,877],[0,-3,-3.5,0]))[:,None].astype(np.float32)      # the big climb stays under the voice until its last word
 STEM=dict(nar=B['nar'],mus=B['mus']*duck(5.5)*ride,sfx=B['sfx']*duck(3.),amb=B['amb']*duck(4.));mix=sum(STEM.values());fo=int(1.2*SR);e=int(a.len*SR);mix[e-fo:e]*=np.linspace(1,0,fo)[:,None]**1.5
 L=loud.lufs(mix) if ONLY is None else -16.;g=db(-16-L);mix=mix*g
 # highest points: a limiter that looks 4 ms ahead, measured four times as finely

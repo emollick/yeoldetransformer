@@ -1,6 +1,6 @@
 # Is the Tea Hot?
 
-A film of just under ten minutes that explains how a language model works, shown on the brass machine: one question, one answer, and why a machine that can't see says the tea is hot. 48 spoken lines, 142 shots, 14,115 pictures, 24 a second, 1920 x 1080.
+A film of ten minutes that explains how a language model works, shown on the brass machine: one question, one answer, and why a machine that can't see says the tea is hot. 48 spoken lines, 142 shots, 14,430 pictures, 24 a second, 1920 x 1080.
 
 It uses the machine of this repository (`ex/am` is a copy; what differs is listed below) with numbers of its own: `am/model.json` comes from the training recipe of the training works (`train.mjs`, seed 5664, 800 rounds, 56 of 56 facts right). `am/model_nomoon.json` is the same training without the card THE MOON IS ROUND.
 
@@ -10,7 +10,7 @@ It uses the machine of this repository (`ex/am` is a copy; what differs is liste
 |---|---|---|
 | 1 | `script.py` | the 48 lines |
 | 2 | `nar.py`, `pick.py` | records them with ElevenLabs, checks them by transcription, picks a take. The takes are not in this repository |
-| 3 | `tl.py` | `data/tl.json`: when every word is spoken |
+| 3 | `tl.py` | `data/tl.json`: when every word is spoken. `HOLD` puts a pause inside a line where there is something to look at; it lasts whole beats, so that everything after it only comes later. The score was written before the pauses: what follows them is moved in `snd/score.py` (`SH`, `Cue.at`) |
 | 4 | `film.py` (reads `shots.py`) | `film.json`: camera, lamps and the machine's time for every shot. `w('04a','ring')` is the moment a word begins |
 | 5 | `tex.py` | everything printed: cards, the phone's screens, the photograph |
 | 6 | `build.py` | the Blender scene, `base.blend` |

@@ -7,13 +7,16 @@ import loud
 SR=48000;TL=json.load(open(os.path.dirname(H)+'/data/tl.json'))['lines'];V=os.environ.get('EX_VOICE',os.path.dirname(H)+'/voice')
 def load(p,ch=1):
     r=subprocess.run(['ffmpeg','-v','error','-i',p,'-f','f32le','-ac',str(ch),'-ar',str(SR),'-'],capture_output=True,check=True).stdout;x=np.frombuffer(r,np.float32);return x if ch==1 else x.reshape(-1,ch)
-def track(T=604.,level=-17.):
+def track(T=616.,level=-17.):
     n=int(T*SR);o=np.zeros(n,np.float32);G=[];X=[]
     for l in TL:
         x=load(f"{V}/{l['id']}_{l['take']}.mp3").astype(np.float64);x=sosfiltfilt(butter(2,75,'high',fs=SR,output='sos'),x);X.append(x);G.append(level-loud.lufs(np.stack([x,x],1)))
     med=float(np.median(G))
     for l,x,g in zip(TL,X,G):
-        g=med+np.clip(g-med,-3.5,3.5);x=x*10**(g/20);a=int(.004*SR);x[:a]*=np.linspace(0,1,a);b=int(.03*SR);x[-b:]*=np.linspace(1,0,b);i=int((l['t0']-l['off'])*SR);e=min(n-i,len(x));o[i:i+e]+=x[:e].astype(np.float32)
+        g=med+np.clip(g-med,-3.5,3.5);x=x*10**(g/20);a=int(.004*SR);x[:a]*=np.linspace(0,1,a);b=int(.03*SR);x[-b:]*=np.linspace(1,0,b)
+        if l.get('hold'):                                                     # a pause inside the line (tl.py): the recording is cut in a silent place and the rest comes later
+            c,d=l['hold'];c=int(c*SR);f=int(.006*SR);p,q=x[:c].copy(),x[c:].copy();p[-f:]*=np.linspace(1,0,f);q[:f]*=np.linspace(0,1,f);x=np.concatenate([p,np.zeros(int(d*SR)),q])
+        i=int((l['t0']-l['off'])*SR);e=min(n-i,len(x));o[i:i+e]+=x[:e].astype(np.float32)
     # evens out the loudest syllables: above -12 dB only a third of what is too much
     e=np.abs(o);k=int(.006*SR);from scipy.ndimage import maximum_filter1d,uniform_filter1d
     e=uniform_filter1d(maximum_filter1d(e,2*k),2*k);th=10**(-12/20);g=np.where(e>th,(np.maximum(e,1e-9)/th)**(-.45),1.);o*=uniform_filter1d(g,k).astype(np.float32)
