@@ -74,3 +74,17 @@ P 03is16 76.91 1.18 2.75 109
 P 03is32 76.87 1.26 3.47 110
 02:58.985  render           | Saved: 'D:\cth\explainer\res\0015_time\03is32_076.91.jpg'
 P 03is32 76.91 1.23 3.38 109
+03:04.500  render           | Saved: 'D:\cth\explainer\res\0015_time\03is64_076.87.jpg'
+P 03is64 76.87 1.27 4.2 110
+03:10.125  render           | Saved: 'D:\cth\explainer\res\0015_time\03is64_076.91.jpg'
+P 03is64 76.91 1.24 4.38 109
+03:17.203  render           | Saved: 'D:\cth\explainer\res\0015_time\03inm64_076.87.jpg'
+P 03inm64 76.87 3.32 3.75 110
+03:21.672  render           | Saved: 'D:\cth\explainer\res\0015_time\03inm64_076.91.jpg'
+P 03inm64 76.91 1.14 3.34 109
+03:23.922  render           | Saved: 'D:\cth\explainer\res\0015_time\03inm1_076.87.jpg'
+P 03inm1 76.87 1.22 1.03 110
+03:26.141  render           | Saved: 'D:\cth\explainer\res\0015_time\03inm1_076.91.jpg'
+P 03inm1 76.91 1.2 1.02 109
+DONE 205 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
