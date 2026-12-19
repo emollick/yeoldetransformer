@@ -1,1 +1,1 @@
-{"cmd": ["{BL}", "-b", "{B}/scene/base2.blend", "-P", "{SRC}/ex/render.py", "--", "run", "--fr", "{B}/fr", "--spp", "48", "--thr", "0.02"], "gpu": 1, "t": 72000, "prio": 3, "beat": 300, "env": {"EX_TEX": "{B}/scene/tex", "EX_NODE": "{NODE}"}, "after": "0012_tex"}
+{"cmd": ["{BL}", "-b", "{B}/scene/base2.blend", "-P", "{SRC}/ex/render.py", "--", "run", "--fr", "{B}/fr", "--spp", "48", "--thr", "0.02"], "gpu": 1, "t": 72000, "prio": 3, "beat": 300, "env": {"EX_TEX": "{B}/scene/tex", "EX_NODE": "{NODE}"}, "after": "0025_tex"}

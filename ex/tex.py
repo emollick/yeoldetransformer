@@ -106,7 +106,13 @@ def phone(clock,q,a,nw=None,dot=0.,slide=1.,size=46,typed=None):
     if dot>0:
         g=tuple(int(BG[i]+(TXT[i]-BG[i])*dot) for i in range(3));d.ellipse([56*S,(y+14)*S,84*S,(y+42)*S],fill=g)
     if a:
-        fa=f(IR,size);w=a.split(' ');w=w if nw is None else w[:nw];L=wrap(d,a,fa,(PW-112)*S);k=0
+        fa=f(IR,size);w=a.split(' ');w=w if nw is None else w[:nw];L=wrap(d,a,fa,(PW-112)*S) if '\n' not in a else [];k=0
+        if '\n' in a:                                   # a long answer in paragraphs, all of it at once; what does not fit goes on below the screen
+            for p in a.split('\n'):
+                for l in(wrap(d,p,fa,(PW-112)*S) if p.strip() else []):
+                    if y<PH-190-70:t(56,y,l,fa,TXT)
+                    y+=size*1.42
+                y+=size*.36
         for i,l in enumerate(L):
             m=l.split(' ');u=m[:max(0,len(w)-k)];k+=len(m)
             if u:t(56,y+i*size*1.42,' '.join(u),fa,TXT)
@@ -124,6 +130,7 @@ def phones():
     B="I can’t tell from here. Is it still steaming?"
     for i in range(1,len(B.split(' '))+1):put(f'b_w{i}',phone('5:36',Q,B,i))
     for i in range(8):put(f'b_d{i}',phone('5:36',Q,None,dot=.25+.75*(.5-.5*math.cos(i/8*2*math.pi))))
+    for i,x in enumerate(json.load(open(H+'/data/others.json'))['a']):put(f'b_m{i+1}',phone('5:36',Q,x))
     C="Yes, steam is rising from the tea."
     for i in range(1,len(C.split(' '))+1):put(f'c_w{i}',phone('8:03',Q,C,i))
     put('c_q',phone('8:03',Q,None));put('off',Image.new('RGB',(PW,PH),(2,2,3)))

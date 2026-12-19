@@ -71,6 +71,19 @@ if on_('sfx'):
             if not q['t0']-.1<=a0<q['t1']:continue
             g,side,hz=ev.near(q,b0,(-1.7,0,2.3));hit('trig',b0,g+2,side,hz,.4)
             for t in np.arange(a0,b0,.052):hit('press',t+rng.normal(0,.006),g-3+4*math.sin((t-a0)/(b0-a0)*math.pi),side,hz,.4,pitch=rng.uniform(.8,1.3))
+    # the disc turns under the little wheel: 7 teeth of its drive for every word (ticks k+.53 to k+.91); in the second wall the levers of that word tip at the same time
+    for sh in('06g','06g2','07i','07i2'):
+        q=SEE[sh];tt=np.arange(q['t0'],q['t1'],.002);m=np.array([ev.mt(q,t)%24 for t in tt])
+        for k in range(1,17):
+            z=(m>k+.52)&(m<k+.93)
+            if z.sum()<30:continue
+            for j in range(7):
+                x=k+.53+.38*(j+.5)/7
+                if not m[z][0]<x<m[z][-1]:continue
+                t=float(np.interp(x,m[z],tt[z]))
+                if sh<'07':g,side,hz=ev.near(q,t,(-3.25,.15,2.17) if sh=='06g' else (-3.6,-.35,.6));hit('tooth',t+rng.normal(0,.003),g,side,hz,.4,pitch=1.12+.02*(j%2),lev=-33.5+rng.uniform(-1.5,1))
+                else:
+                    for i in range(6):c=ev.camera(q,t).p;p=(c[0]+rng.uniform(-.7,1.1),0.,c[2]+rng.uniform(-.5,.4));g,side,hz=ev.near(q,t,p);hit('press',t+rng.uniform(-.09,.09),g,side,hz,.45,pitch=rng.uniform(.6,1.5),lev=-41+rng.uniform(-6,2))
     # one round of the training: every pulley moves a little. Hundreds of tiny taps
     for e in E:
         if e['k'] not in('round','rounds'):continue

@@ -135,8 +135,11 @@ t=t9;t9=a('06c')-.3;DIM=dict(moon=4.,room=.45,exposure=.95)
 shot('06e',t,two(t,t9,[-7.05,-1.55,2.22,-5.45,.12,1.30,34,0,0],[-6.98,-1.38,2.15,-5.52,.15,1.30,34,0,0],'lin'),K('main',turn(t,t9,11*C+16.75-2/BEAT*(t9-t),2)),p=dict(bulbs='w'),lv=dict(carousel=.22),env=DIM)
 t=t9;t9=a('06d')-.3;th=[-5.855,.705,1.30];ho=[-6.085,.15,1.30];te=[-4.745,-.405,1.30]
 shot('06f',t,[[t,[-6.98,-.50,2.12,-5.95,.50,1.25,46,0,8]],[w('06c','Hot')-.55,[-6.98,-.54,2.11,-5.95,.48,1.25,46,0,8],'s'],[w('06c','Hot')+.1,[-6.96,-.62,2.06,-6.00,.34,1.25,46,0,8],'lin'],[t9,[-6.94,-.64,2.05,-6.00,.34,1.25,46,0,8]]],K('main',11*C+16.62),fo=[[w('06c','Hot')-.5,th],[w('06c','Hot')+.05,ho],[w('06c','tea')-.3,ho],[w('06c','tea')+.05,[-6.025,.45,1.3]]],p=dict(bulbs='w'),lv=dict(carousel=.2),env=DIM)
-t=t9;t9=w('06d','It\'s')-.15
-shot('06g',t,two(t,t9,[-3.50,-1.05,2.36,-3.37,-.1,2.185,50,0,0],[-3.47,-.95,2.34,-3.37,-.1,2.185,50,0,0],'lin'),K('main',[[t,11*C+7.35,'lin'],[w('06d','fits'),11*C+8.40],[w('06d','out')-.1,11*C+9.42],[w('06d','sits'),11*C+9.545],[t9,11*C+9.89]]),lv=dict(attention=1.),sp=[dict(p=[-4.3,-2.2,3.3],a=[-3.4,-.1,2.2],w=40,deg=24)])
+t=t9;t9=w('06d','and')-.12
+shot('06g',t,two(t,t9,[-3.50,-1.05,2.36,-3.37,-.1,2.185,50,0,0],[-3.47,-.95,2.34,-3.37,-.1,2.185,50,0,0],'lin'),K('main',[[t,11*C+7.35,'lin'],[snap(t+.17),11*C+7.5],[snap(w('06d','fits')+.05,1),11*C+8.5],[snap(w('06d','out'),1),11*C+9.43],[snap(w('06d','out'),1)+BEAT,11*C+9.5],[w('06d','sits'),11*C+9.53],[t9,11*C+9.93]]),lv=dict(attention=1.),sp=[dict(p=[-4.3,-2.2,3.3],a=[-3.4,-.1,2.2],w=40,deg=24)])
+# the same turn of the disc once more, seen at the four small discs which that wheel drives: the numbers of HOT go into the four sums
+t=t9;t9=w('06d','It\'s',2)-.15
+shot('06g2',t,two(t,t9,[-3.98,-1.66,.93,-3.675,-.3,.430,37,0,0],[-3.92,-1.59,.91,-3.665,-.3,.430,37,0,0],'lin'),K('main',[[t,11*C+9.505,'lin'],[t+.30,11*C+9.53],[t9-.5,11*C+9.915],[t9,11*C+9.935]]),lv=dict(attention=1.,wall1=.3),sp=[dict(p=[-4.4,-2.8,1.9],a=[-3.7,-.3,.4],w=60,deg=34)])
 t=t9;t9=a('06e')-.35
 shot('06h',t,two(t,t9,[-3.72,-3.15,1.72,-3.72,0,1.66,30,0,0],[-3.70,-2.35,1.80,-3.70,0,1.74,30,0,0],'oi'),K('main',turn(t,t9,11*C+16.6-.5/BEAT*(t9-t),.5)),lv=dict(attention=.42,carousel=.35),p=dict(bulbs='w'))
 t=t9;t9=w('06e','the')-.12
@@ -173,10 +176,13 @@ t=t9;t9=w('07d','Each')-.12
 shot('07g',t,two(t,t9,[-.15,-2.7,3.1,-.95,0,2.35,33,0,0],[-.2,-2.3,2.9,-.85,0,2.38,33,0,0],'lin'),K('main',turn(t,t9,11*C+8.6,.5)),lv=dict(wall1=1.))
 t=t9;t9=w('07d','The')-.12
 shot('07h',t,two(t,t9,[-.70,-1.30,2.62,-.47,-.03,2.52,42,0,0],[-.62,-1.20,2.60,-.47,-.03,2.52,42,0,0],'lin'),K('main',turn(t,t9,11*C+16.7-1/BEAT*(t9-t),1)),lv=dict(wall1=.9))
+# the second wall while HOT goes past the feelers (ticks 9.53 to 9.91, as in 06g): the catch of row 9 pulls its bar along, the bar tips a lever for every word, and the string of HOT lifts its rod from 28 to 113 mm
+t=t9;t9=w('07d','with')-.12;ZB=.85+.27*9
+shot('07i',t,[[t,[-.20,-1.72,ZB+.20,.02,0,ZB-.01,42,0,0],'io'],[t9,[.62,-1.72,ZB+.20,.90,0,ZB-.01,42,0,0]]],K('main',[[t,11*C+9.505,'lin'],[t+.4,11*C+9.53],[t9,11*C+9.90]]),lv=dict(wall1=.7,wall2=1.,rods=.5))
 t=t9;t9=a('07e')-.3
-shot('07i',t,[[t,[-.2,-2.3,1.25,1.3,0,1.9,29,0,0],'oi'],[t9,[1.9,-3.7,2.1,2.4,0,2.65,29,0,0]]],K('main',turn(t,t9,11*C+14.6-1/BEAT*(t9-t),1)),lv=dict(wall2=1.,rods=.6))
+shot('07i2',t,[[t,[3.28,-1.75,3.22,3.62,0,3.27,36,0,0],'io'],[t9-.35,[3.30,-2.0,4.20,3.64,0,4.03,36,0,0]]],K('main',[[t,11*C+9.53,'lin'],[t9-.25,11*C+9.91],[t9,11*C+9.93]]),lv=dict(wall2=1.,rods=.75))
 t=t9;t9=a('07f')-.1;RL=lambda x,t,r=.1,k=1.:dict(p=[x-.35,-2.9,3.78+r],a=[x,-.12,3.93+r],w=170.*k,deg=4.4,r=.02,blend=.4,lv=[[t-.25,0.],[t+.1,1.],[t+1.6,.45]])
-shot('07j',t,[[t,[2.35,-3.6,4.32,2.55,0,4.17,31,0,0],'oi'],[w('07e','cheese'),[2.72,-3.05,4.36,2.74,0,4.19,31,0,0],'oi'],[t9,[2.95,-2.75,4.40,3.0,0,4.22,33,0,0]]],K('main',turn(t,w('07e','Here\'s')-.4,11*C+16.95-.5/BEAT*(w('07e','Here\'s')-.4-t),.5)+[[w('07e','Here\'s')-.3,11*C+17.02,'lin'],[w('07e','bar')-.10,11*C+17.155],[snap(w('07e','lands')+.04,.5),11*C+17.492],[t9,11*C+18.3]]),lv=dict(rods=.75,wall2=.4),sp=[RL(XV(14),w('07e','cheese'),-.099),RL(XV(8),w('07e','perhaps'),.105),RL(XV(17),w('07e','hot'),.143)])
+shot('07j',t,[[t,[2.20,-3.75,3.85,2.45,0,3.52,32,0,0],'oi'],[w('07e','cheese'),[2.62,-2.95,4.02,2.70,0,3.84,37,0,0],'oi'],[t9,[2.68,-2.66,4.06,2.70,0,3.88,38,0,0]]],K('main',turn(t,w('07e','Here\'s')-.4,11*C+16.95-.5/BEAT*(w('07e','Here\'s')-.4-t),.5)+[[w('07e','Here\'s')-.3,11*C+17.02,'lin'],[w('07e','bar')-.10,11*C+17.155],[snap(w('07e','lands')+.04,.5),11*C+17.492],[t9,11*C+18.3]]),lv=dict(rods=.75,wall2=.4),sp=[RL(XV(14),w('07e','cheese'),-.099),RL(XV(8),w('07e','perhaps'),.105),RL(XV(17),w('07e','hot'),.143)])
 t=t9;t9=w('07f','One')-.15
 shot('07k',t,two(t,t9,DROP,DROP2,'lin'),K('main',drops([(w('07f','ring'),11,'HOT')],lead=.62)),sp=[BACK,FRONT],lv=dict(carousel=.3),p=dict(bulbs='w'))
 t=t9;t9=w('07f','stop')-.25
@@ -221,7 +227,8 @@ shot('08l',t,two(t,t9,[1.86,-.98,2.84,1.38,-.03,2.70,44,0,4],[1.72,-.92,2.82,1.3
 t=t9;t9=w('08c2','whichever')-.15;q=[[t,12]]+[[snap(t+.1,.5)+i*BEAT/2,12+(i+1)*5] for i in range(8) if snap(t+.1,.5)+i*BEAT/2<t9-.02]
 shot('08m',t,two(t,t9,[-1.36,-4.18,1.70,-1.262,-3.62,1.69,60,0,5],[-1.33,-4.16,1.70,-1.258,-3.62,1.69,60,0,5],'lin'),K('main',.3),p=dict(tab=[dict(o='P.is',v=0,at=[*HANG,0,0,-6],rounds=q)],hang=[HANG]),lv=dict(ON,wall1=.35,wall2=.25,rods=.2,carousel=.3),sp=[dict(p=[-2.3,-4.7,2.7],a=HANG,w=26,deg=20,r=.06),dict(p=[-.2,-2.7,2.3],a=HANG,w=18,deg=22,c='cool',r=.05),dict(p=[-1.5,-5.4,1.2],a=HANG,w=9,deg=20,r=.15)],env=dict(room=.5))
 t=t9;t9=a('08c3')-.35
-shot('08n',t,two(t,t9,[.55,-2.35,2.6,1.75,0,2.35,30,0,0],[.75,-2.35,2.6,1.85,0,2.35,30,0,0],'lin'),K('train',0.,round=rounds(t,t9,12,15,2)),lv=dict(wall2=1.,rods=.4))
+# "whichever way would have helped": the rod of HOT, the word that the plate covered, goes up; rounds 12 to 21 of the training, three at a time
+shot('08n',t,two(t,t9,[3.48,-1.56,4.12,3.73,0,3.965,50,0,0],[3.52,-1.50,4.11,3.74,0,3.965,50,0,0],'lin'),K('train',0.,round=rounds(t,t9,12,21,3)),lv=dict(wall2=.6,rods=.8))
 # what it said after 15, 30, 100, 800 rounds
 y=lambda x,n=1:w('08c3',x,n);WV=lambda k:[[-.9+k,-2.7,2.55,1.0+k,0,2.35,30,0,0],[-.5+k,-2.7,2.55,1.4+k,0,2.35,30,0,0]]
 t=t9;t9=y('great')-.2
@@ -250,10 +257,10 @@ t=t9;t9=a('09a')-.6;M0,M1=[-.70,.20,.32],[-.72,-.42,.30]
 shot('08y',t,two(t,t9,[2.6,-7.4,1.75,-2.0,0,1.95,26,0,0],[2.2,-7.2,1.75,-2.1,0,1.95,26,0,0],'lin'),K('main',[[t,2.,'lin'],[t9,2.+C*2/BEAT*(t9-t)]]),lv=dict(carousel=.35,attention=.35,wall1=.35,wall2=.35,rods=.3),env=dict(moon=16.,room=.45,moondir=[[t,M0,'lin'],[t9,M1]],candle=1.,wax=[[t,1.],[t9,.45]]))
 # =============================================================== 9. the tea and the temperature
 y=lambda x,n=1:w('09a',x,n)
-t=t9;t9=y('But')-.2;RD=[2.55,-3.0,4.40,2.75,0,4.22,32,0,0];g=snap(t+.55,.5);d3=2.5*BEAT
+t=t9;t9=y('But')-.2;RD=[2.55,-2.95,4.04,2.72,0,3.85,38,0,0];g=snap(t+.55,.5);d3=2.5*BEAT
 bar=[[t,11*C+17.0,'lin']]
 for i in range(3):u=g+i*d3;bar+=[[u-.32,11*C+17.155,'lin'],[u,11*C+17.492,'lin'],[(u+.95 if i<2 else t9-.001),11*C+18.3,'step']]+([[u+.951,11*C+17.0,'lin']] if i<2 else [])   # the bar comes down three times, every time on the same rod
-shot('09a',t,two(t,t9,RD,[2.75,-2.85,4.40,2.85,0,4.22,32,0,0],'lin'),K('main',bar),lv=dict(rods=.75,wall2=.4),sp=[dict(RL(XV(17),t+.6,.143),lv=[[t+.2,0.],[t+.6,1.]])])
+shot('09a',t,two(t,t9,RD,[2.72,-2.78,4.06,2.80,0,3.87,38,0,0],'lin'),K('main',bar),lv=dict(rods=.75,wall2=.4),sp=[dict(RL(XV(17),t+.6,.143),lv=[[t+.2,0.],[t+.6,1.]])])
 t=t9;t9=a('09b')-.3
 shot('09b',t,two(t,t9,[-.05,-6.45,.62,-.62,-5.15,0,33,0,0],[-.45,-6.42,.60,-.95,-5.12,0,33,0,0],'lin'),K('main',.3),p=dict(cards=[dict(s='sol')]),sp=[POOL()],env=NM)
 y=lambda x,n=1:w('09b',x,n);TT=[[y('hotter')-.2,.35],[y('is')+.5,1.2]]
@@ -264,9 +271,9 @@ shot('09d',t,two(t,t9,[-2.275,-1.99,.965,-2.245,-1.664,.924,62,0,5],[-2.27,-1.95
 t=t9;t9=y('right')-.05
 shot('09e',t,two(t,t9,[2.62,1.05,.92,1.72,.20,.44,40,0,5],[2.52,1.05,.90,1.66,.20,.44,40,0,5],'lin'),K('warm',turn(t,t9,11*C+15.-2/BEAT*(t9-t),2)),lv=dict(wall2=.4),sp=[dict(p=[3.0,1.35,1.9],a=[1.8,.2,.45],w=170,deg=34,r=.15),dict(p=[1.0,1.3,1.2],a=[1.6,.2,.45],w=60,deg=40,r=.12)])
 t=t9;t9=y('so')-.12
-shot('09f',t,two(t,t9,[1.35,-1.75,4.42,2.05,-.05,4.20,34,0,0],[1.45,-1.70,4.42,2.10,-.05,4.20,34,0,0],'lin'),K('warm',[[t,11*C+14.6,'lin'],[y('comes')-.05,11*C+17.15],[t9,11*C+17.27]]),lv=dict(rods=.9,wall2=.4))
+shot('09f',t,two(t,t9,[2.62,-2.62,4.05,2.70,0,3.86,34,0,0],[2.70,-2.48,4.06,2.70,0,3.87,34,0,0],'lin'),K('warm',[[t,11*C+14.6,'lin'],[y('bar')-.03,11*C+17.0,'lin'],[y('comes')-.05,11*C+17.155,'lin'],[t9,11*C+17.36]]),lv=dict(rods=.75,wall2=.4),sp=[dict(RL(XV(8),t,.150),lv=.55),dict(RL(XV(17),t,.130),lv=.55)])   # PERHAPS overtakes HOT while the wheels jog them
 t=t9;t9=y('the',6)-.2
-shot('09g',t,two(t,t9,RD,[2.60,-2.65,4.40,2.72,0,4.24,32,0,0],'lin'),K('warm',[[t,11*C+17.27,'lin'],[snap(y('top'),.5),11*C+17.468],[t9,11*C+18.0]]),lv=dict(rods=.75,wall2=.4),sp=[dict(RL(XV(8),y('shorter'),.168),lv=[[y('shorter')-.2,0.],[y('shorter')+.2,1.]]),dict(RL(XV(17),t,.138),lv=.45)])
+shot('09g',t,two(t,t9,[1.34,-1.76,4.14,2.48,0,3.87,31,0,0],[1.40,-1.62,4.14,2.46,0,3.88,31,0,0],'lin'),K('warm',[[t,11*C+17.36,'lin'],[snap(y('top'),.5),11*C+17.468],[t9,11*C+18.0]]),lv=dict(rods=.75,wall2=.4),sp=[dict(RL(XV(8),y('shorter'),.168),lv=[[y('shorter')-.2,0.],[y('shorter')+.2,1.]]),dict(RL(XV(17),t,.138),lv=.45)])
 t=t9;t9=y('Chatbots')-.3
 answer('09h',t,t9,'warm',[(y('the',6),8,'THE'),(y('tea'),9,'TEA'),(y('is',2),10,'IS'),(y('perhaps'),11,'PERHAPS'),(y('hot'),12,'HOT')])
 t=t9;t9=a('10a')-.4
@@ -287,11 +294,11 @@ t=t9;t9=a('10c')-.25
 answer('10e',t,t9,'gap',[(y('great'),5,'GREAT'),(y('question'),6,'QUESTION'),(y('question')+.42,7,'!'),(y('the'),8,'THE'),(y('tea'),9,'TEA'),(y('is'),10,'IS'),(y('hot'),11,'HOT'),(y('hot')+.42,12,'.')])
 y=lambda x,n=1:w('10c',x,n);RT=lambda x:[x-.25,-2.55,4.42,x+.02,0,4.22,33,0,0]
 t=t9;t9=y('so')-.15
-shot('10f',t,two(t,t9,[1.2,-2.9,4.42,1.75,0,4.22,32,0,0],[1.75,-2.75,4.42,2.05,0,4.22,32,0,0],'lin'),K('gap',turn(t,t9,9*C+16.95-.5/BEAT*(t9-t),.5),tea=.3),lv=dict(rods=.75,wall2=.4))
+shot('10f',t,two(t,t9,[.95,-2.08,4.03,1.35,0,3.91,32,0,0],[2.12,-2.00,4.03,2.46,0,3.91,32,0,0],'lin'),K('gap',turn(t,t9,9*C+16.95-.5/BEAT*(t9-t),.5),tea=.3),lv=dict(rods=.75,wall2=.4))
 t=t9;t9=y('tea')-.12
 shot('10g',t,two(t,t9,[-6.98,-.98,2.02,-5.92,.34,1.26,40,0,0],[-6.95,-.93,1.99,-5.92,.32,1.26,41,0,0],'lin'),K('gap',9*C+2.7,tea=.3),lv=dict(carousel=.22),sp=[WL(180,up(y('hot')-.05))])
 t=t9;t9=y('It',3)-.2
-shot('10h',t,two(t,t9,[1.75,-2.75,4.42,2.05,0,4.22,32,0,0],[1.85,-2.55,4.42,2.05,0,4.23,32,0,0],'lin'),K('gap',[[t,9*C+17.0,'lin'],[y('what')-.1,9*C+17.155],[snap(y('best')+.04,.5),9*C+17.57],[t9,9*C+18.25]],tea=.3),lv=dict(rods=.75,wall2=.4),sp=[RL(XV(9),y('tea'),.054)])
+shot('10h',t,two(t,t9,[1.75,-2.70,4.06,2.05,0,3.87,38,0,0],[1.85,-2.50,4.08,2.05,0,3.90,38,0,0],'lin'),K('gap',[[t,9*C+17.0,'lin'],[y('what')-.1,9*C+17.155],[snap(y('best')+.04,.5),9*C+17.57],[t9,9*C+18.25]],tea=.3),lv=dict(rods=.75,wall2=.4),sp=[RL(XV(9),y('tea'),.054)])
 t=t9;t9=a('10d')-.35
 shot('10i',t,two(t,t9,[-6.98,-1.10,1.98,-5.98,.16,1.27,42,0,0],[-6.92,-1.00,1.92,-6.00,.16,1.27,44,0,0],'lin'),K('gap',12*C+14.6,tea=.3),lv=dict(carousel=.4),sp=[WL(180,up(y("isn't")-.1,.3))])
 # a hundred answers of the machine
@@ -353,13 +360,14 @@ t=t9;t9=y('And',2)-.2
 shot('12a',t,two(t,t9,[-6.98,-1.05,2.02,-5.96,.27,1.27,43,0,0],[-6.90,-1.00,1.95,-6.02,.27,1.27,49,0,0],'lin'),K('main',5*C+9.7),p=dict(big=[dict(PG[0],z=dropz(z1)),dict(PG[1],z=dropz(z2))]),lv=dict(carousel=.45),sp=[WL(157.5,up(z1,.3),420.),WL(180,up(z2,.3),420.)])
 t=t9;t9=y('I')-.25
 shot('12b',t,two(t,t9,[1.86,-.98,2.84,1.38,-.03,2.70,44,0,4],[1.78,-.94,2.83,1.34,-.03,2.70,44,0,4],'lin'),K('train',0.,round=rounds(t+.3,t9,60,84,5)),lv=dict(wall2=.9),sp=[dict(p=[.7,-1.9,3.4],a=[1.3,0,2.7],w=16,deg=30)])
-t=t9;t9=a('12b')-.4;aw=[y('I',2),y("can't",2),y('tell',2),y('from'),y('here'),y('is'),y('it',6),y('still'),y('steaming')]
-shot('12c',t,two(t,t9,[-2.158,-2.115,.845,-2.128,-1.79,.799,56,0,3.2],[-2.145,-2.055,.838,-2.128,-1.79,.803,56,0,3.2],'lin'),K('main',.3,tea=0.),p=dict(phone=dict(PH_AT,pic=[[u,p_.replace('a_d','b_d')] for u,p_ in dots(t-.1,aw[0]-.02)]+[[u,f'b_w{i+1}'] for i,u in enumerate(aw)]),hide=['steam']))
+t=t9;t9=a('12b')-.4;m1=snap(y('asked'),1)                                                # the five other models' answers, one a beat
+aw=[y('I',2),y("can't",2),y('tell',2),y('from'),y('here'),y('is'),y('it',6),y('still'),y('steaming')]
+shot('12c',t,two(t,t9,[-2.158,-2.115,.845,-2.128,-1.79,.799,56,0,3.2],[-2.145,-2.055,.838,-2.128,-1.79,.803,56,0,3.2],'lin'),K('main',.3,tea=0.),p=dict(phone=dict(PH_AT,pic=[[t-.1,'b_m1']]+[[m1+BEAT*i,f'b_m{i+1}'] for i in range(1,5)]+[[u,p_.replace('a_d','b_d')] for u,p_ in dots(y('One')-.08,aw[0]-.02)]+[[u,f'b_w{i+1}'] for i,u in enumerate(aw)]),hide=['steam']))
 FIELD=(a('12b')-.4,a('12c')-.5,b('12c')+.7)
 shot('F1',FIELD[0],[[FIELD[0],[0,0,0,0,0,0,30,0,0]]],None,field=1)
 y=lambda x,n=1:w('12c',x,n)
 t=FIELD[1];t9=y('But')-.25
-shot('12d',t,two(t,t9,RD,[2.75,-2.75,4.40,2.9,0,4.22,33,0,0],'lin'),K('main',[[t,11*C+16.99,'lin'],[y('picks')-.05,11*C+17.155],[snap(y('next')+.06,.5),11*C+17.492],[t9,11*C+18.3]]),lv=dict(rods=.75,wall2=.4),sp=[RL(XV(17),y('next'),.143)])
+shot('12d',t,two(t,t9,RD,[2.80,-2.70,4.06,2.90,0,3.88,38,0,0],'lin'),K('main',[[t,11*C+16.99,'lin'],[y('picks')-.05,11*C+17.155],[snap(y('next')+.06,.5),11*C+17.492],[t9,11*C+18.3]]),lv=dict(rods=.75,wall2=.4),sp=[RL(XV(17),y('next'),.143)])
 shot('F2',t9,[[t9,[0,0,0,0,0,0,30,0,0]]],None,field=2)
 t=y('You',2)-.2;t9=y('In',2)-.1
 shot('12e',t,[[t,[1.2,-1.15,3.35,2.35,-.05,3.25,38,0,4],'oi'],[t9,[3.6,-1.15,3.55,4.35,-.05,3.45,38,0,4]]],K('main',turn(t,t9,11*C+5.6,1)),lv=dict(ON,wall2=.9))

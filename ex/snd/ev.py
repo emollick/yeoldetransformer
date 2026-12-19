@@ -82,6 +82,8 @@ def handmade():
     for i,(t,n) in enumerate(by['01a']['p']['phone']['pic']):
         if n.startswith('a_t') and i:a('01a',t,'tap',PH,0)
         if n=='a_s0':a('01a',t,'send',PH,0)
+    for t,n in by['12c']['p']['phone']['pic']:
+        if n.startswith('b_m') and n!='b_m1':a('12c',t,'tap',PH,1)
     lv=by['03b']['lv']
     for k,p in(('carousel',(-5.3,.15,2.)),('attention',(-3.4,0,2.5)),('wall1',(-1.7,0,3.)),('wall2',(1.6,0,3.)),('rods',(2.4,0,4.4)),('tower',(6.2,0,3.))):a('03b',lv[k][0][0]+.05,'lamp',p,0,n=k)
     q=by['06i']['kin']['o']['lift'];a('06i',q[0][0]+.02,'lift',(-3.365,-.15,2.18),0)
