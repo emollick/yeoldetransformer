@@ -17,6 +17,9 @@ def glow(L,k,thr=.10):
     y=L.max(2);hi=L*np.clip((y-thr)/(1-thr),0,1)[...,None];o=.30*np.maximum(cv2.GaussianBlur(hi,(0,0),3.)-hi,0);s=cv2.resize(hi,(W//4,H//4),interpolation=cv2.INTER_AREA);h=s.copy();g=.22*np.maximum(cv2.GaussianBlur(s,(0,0),3.5)-h,0)
     s=cv2.resize(s,(W//16,H//16),interpolation=cv2.INTER_AREA);e=.17*cv2.GaussianBlur(s,(0,0),3.75)+.08*cv2.GaussianBlur(s,(0,0),10.6);g+=np.maximum(cv2.resize(e,(W//4,H//4),interpolation=cv2.INTER_CUBIC)-.25*h,0)
     o+=cv2.resize(g,(W,H),interpolation=cv2.INTER_LINEAR);return L+k*o
+def tone(x,g=1.65,b=.0015):
+    "the whole picture a little lighter, for screens in a bright room: g times as much light in the dark parts, white stays white, black stays black (the first films with this machine, measured: middle grey of a picture 55 of 255, this one without the curve 31)"
+    y=x*g;y/=1+(g-1)*x;return y*y/(y+b)
 _g=None
 def grain(F,n):
     "very fine grain, strongest in the middle greys; it also hides the steps in dark gradients"
@@ -57,7 +60,7 @@ def part(q,d,out,g,holes,lim=None):
             miss+=1;a=last if last is not None else np.zeros((H,W,3),np.uint8)
         last=a
         if a.shape[:2]!=(H,W):a=cv2.resize(a,(W,H),interpolation=cv2.INTER_CUBIC)
-        F=srgb(glow(LIN[a[...,::-1]],g*GLOW.get(q['id'],1.)));O.draw(F,t);k=level(t,over)
+        F=srgb(tone(glow(LIN[a[...,::-1]],g*GLOW.get(q['id'],1.))));O.draw(F,t);k=level(t,over)
         if k<1:F*=k
         p.stdin.write(grain(F,n0+i).tobytes())
     p.stdin.close()
