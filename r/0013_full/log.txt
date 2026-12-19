@@ -1,0 +1,18 @@
+00:00.625  blend            | Read blend: "D:\cth\explainer\scene\base2.blend"
+00:05.594  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+twins 795 objects 9238 gpu True ready 3.9 s
+cup 60 steam 6
+00:15.687  render           | Saved: 'D:\cth\explainer\res\0013_full\01a_000.49.jpg'
+P 01a 0.49 2.45 8.03 7
+00:21.672  render           | Saved: 'D:\cth\explainer\res\0013_full\02a_026.69.jpg'
+P 02a 26.69 1.27 4.23 35
+00:29.437  render           | Saved: 'D:\cth\explainer\res\0013_full\03i_076.87.jpg'
+P 03i 76.87 3.23 4.53 110
+00:37.141  render           | Saved: 'D:\cth\explainer\res\0013_full\04e_110.52.jpg'
+P 04e 110.52 2.97 4.75 1208
+00:43.516  render           | Saved: 'D:\cth\explainer\res\0013_full\05a_143.36.jpg'
+P 05a 143.36 1.42 4.92 69
+00:49.969  render           | Saved: 'D:\cth\explainer\res\0013_full\06e_178.48.jpg'
+P 06e 178.48 1.57 4.9 677
+00:57.016  render           | Saved: 'D:\cth\explainer\res\0013_full\07d_235.42.jpg'
+P 07d 235.42 2.44 4.61 1210
