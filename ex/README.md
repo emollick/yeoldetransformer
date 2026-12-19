@@ -67,4 +67,6 @@ In the film most of these ticks are left out between two tablets. `drops()` in `
 - `python snd/ev.py ID`: do the pins fall when the voice says so?
 - `python seams.py`: two shots that are one camera move (06g and 06g2) have to meet exactly. `path()` softens the ends of a move too, so such a pair takes its cameras from one common path
 - `python leaps.py`: parts that are in one place in one picture and somewhere else in the next. Test pictures don't show that
+- `python oneplace.py`: two word tablets in one place
+- `python readtime.py`: labels that are gone before somebody could have read them. Shorten them or leave them longer. At 2:53, where two words are compared, nine numbers and eight labels were too many for everybody; one line with the three distances and what comes of them was enough
 - one picture for every part of a sentence: does it show what the voice is saying at that moment?
