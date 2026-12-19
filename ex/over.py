@@ -325,7 +325,7 @@ T_TITLE=(snap(w('03a','So')+.30,.5)+4*BEAT,a('03b')-.2)                       # 
 def l03b(F,Q):
     al=fade(Q.t,T_TITLE[0],T_TITLE[1],.9,.6)
     if al<=0:return
-    shade(F,40,70,900,370,.55*al,220.);put(F,text('Is the Tea Hot?',112,'o',CREAM),118,238,al);put(F,text('How a large language model works, shown on one made of gears and pulleys',31,'oi',CREAM),124,298,al*sm((Q.t-T_TITLE[0]-.5)/.8))
+    shade(F,40,70,900,370,.55*al,220.);put(F,text('Is the Tea Hot?',112,'o',CREAM),118,238,al);put(F,text('How a large language model works, in gears and pulleys',33,'oi',CREAM),124,300,al*sm((Q.t-T_TITLE[0]-.1)/.5))
 @lab('03l')
 def l03l(F,Q):
     al=Q.f(w('03c','question')-.25);P=Q.p((-5.55,-.62,1.30))
@@ -369,29 +369,23 @@ def l06c(F,Q):
 def l06d(F,Q):
     "the three levers that compare: at the top each is pushed by a step of the word that goes past, at the bottom by a step of IS; if the two match, the roller in the middle stays at the bottom of its V"
     t0=Q.t0+.15;t9=Q.t0+2.95;b1,b2=Q.f(t0,.3,.4,t9),Q.f(t0+.55,.3,.4,t9);n=Q.n;R=Q.p((-4.02,G_YK[0],1.12));E_=[]
-    if b1>0:x,y=446,88;shade(F,x-20,y-44,x+440,y+18,.72*b1,60.);put(F,text('what the word in the ring has',34,'oi',CREAM),x,y,b1);put(F,text('key',34,'o',GOLD),x+text('what the word in the ring has',34,'oi',CREAM).wd+20,y,b1)
-    if b2>0 and R:x,y=R[0]-26,R[1]+10;shade(F,x-390,y-44,x+6,y+18,.72*b2,60.);B=text([('what ','oi',CREAM),('IS','ob',CREAM),(' looks for','oi',CREAM)],34,'oi');put(F,B,x,y,b2,1);put(F,text('query',34,'o',GOLD),x-B.wd-20,y,b2,1)
+    if b1>0:x,y=446,88;B=text([('what ','oi',CREAM),('THE','ob',CREAM),(' has','oi',CREAM)],36,'oi');shade(F,x-20,y-44,x+B.wd+110,y+18,.72*b1,60.);put(F,B,x,y,b1);put(F,text('key',36,'o',GOLD),x+B.wd+20,y,b1)
+    if b2>0 and R:x,y=R[0]-26,R[1]+10;shade(F,x-390,y-44,x+6,y+18,.72*b2,60.);B=text([('what ','oi',CREAM),('IS','ob',CREAM),(' looks for','oi',CREAM)],36,'oi');put(F,B,x,y,b2,1);put(F,text('query',36,'o',GOLD),x-B.wd-20,y,b2,1)
     for i in range(3):                                                        # above: from the two steps (and from the roller on the ring's wavy edge) up over a crank and along a rod; below: from the clamp along a slide
         x,y,z=n[f'A.fu.{i}'][:3];xp=x-.08;yr=G_YK[i];E_.append((trace(F,Q,[(x,y,z),(x,y,1.848),(xp,y,1.848),(xp,yr,1.848),(xp,yr,1.72),tuple(place(n[f'B.beam.{i}'],(0,.30,0)))],(Q.t-t0-.10*i)/.70,b1,wd=4.,tip=0),b1))
         E_.append((trace(F,Q,[(-4.02,yr,1.12),tuple(place(n[f'B.beam.{i}'],(0,-.30,0)))],(Q.t-t0-.55-.08*i)/.40,b2,wd=4.,tip=0),b2))
     for p,k in E_:
         if p:dot(F,p[0],p[1],8.5,(.05,.04,.03),.8*k);dot(F,p[0],p[1],6.5,GOLD,k)
-    m=model('main');al=Q.f(Q.t0+3.10,.30);P=lambda i,z:Q.p(place(Q.n[f'B.beam.{i}'],(0,z,-.03)));T_=[P(i,.235) for i in range(3)];B_=[P(i,-.262) for i in range(3)]
-    if al<=0 or not all(T_+B_):return
+    # close by: on top the word that goes past, at the bottom IS, and between them on one line how far apart the two are at each lever and what comes of it. Nothing more: with all nine numbers and eight labels nobody could follow
+    m=model('main');al=Q.f(Q.t0+3.10,.30);P=lambda i,z:Q.p(place(Q.n[f'B.beam.{i}'],(0,z,-.03)));T0_,B0_=P(0,.235),P(0,-.262);C_=[Q.p(Q.n[f'B.mp.{i}'][:3]) for i in range(3)]
+    if al<=0 or not all([T0_,B0_]+C_):return
     h=int(round(Q.x['h']))%16;L=list(Q.x['ctx']);v=L[h] if h<len(L) else None;f=Q.x['t']%1;k=al*sm((f-.46)/.09)*(1-sm((f-.87)/.05)) if v is not None else 0.
-    for (x,y),e,tx in zip(B_,m['Q'][0],('step 1','step 2','place')):shade(F,x-4,y-30,x+118,y+8,.55*al,40.);put(F,text(num(e),40,'i',CREAM),x+26,y+8,al)
-    x,y=B_[0];shade(F,x-250,y-30,x-20,y+52,.6*al,50.);put(F,text([('IS','ob',CREAM),('  looks for','oi',DIM)],34,'o'),x-34,y+8,al,1);put(F,text('query',34,'o',GOLD),x-34,y+50,al,1)
-    if v is not None:
-        K=m['K'][v]+[.5*math.sin(2*math.pi*h*3/16)]
-        for i,((x,y),e,tx) in enumerate(zip(T_,K,('step 1','step 2','in the ring'))):
-            shade(F,x-4,y-64,x+150,y+10,.55*al,40.);put(F,text(tx,27,'oi',CREAM),x+30,y-34,.85*al);put(F,text(num(e),40,'i',CREAM),x+28,y+8,k);put(F,text('its place',27,'oi',CREAM),x+30,y-64,.85*al) if i==2 else None
-        x,y=T_[0];shade(F,x-250,y-30,x-20,y+52,.6*al,50.);put(F,text([(VOC[v],'ob',CREAM),('  has','oi',DIM)],34,'o'),x-34,y+8,k,1);put(F,text('key',34,'o',GOLD),x-34,y+50,al,1)
-        e=math.exp(-2.5*sum(abs(p-q) for p,q in zip(m['Q'][0],K)));x,y=1548,96;a3=Q.f(Q.t0+4.6,.35);shade(F,x-20,y-50,x+350,y+130,.7*a3,80.);put(F,text('so it fits',34,'oi',CREAM),x,y,a3);box(F,x+136,y-25,x+136+max(3.,150*e),y+3,GOLD,.95*a3*k,2.);put(F,text(num(e),40,'i',GOLD),x+136+150*e+14,y+3,a3*k)
-    a1,a2=Q.f(Q.t0+3.9,.35),Q.f(Q.t0+5.3,.35);C_=[Q.p(Q.n[f'B.mp.{i}'][:3]) for i in range(3)]
-    if v is not None and all(C_):                                             # in the middle, beside each roller: how far apart the two numbers are
-        x,y=C_[0][0]-50,C_[0][1]+12;shade(F,x-250,y-38,x+10,y+4,.7*a1,50.);put(F,text('how far apart',34,'oi',CREAM),x,y,a1,1)
-        for (x,y),p_,q_ in zip(C_,m['Q'][0],K):x+=54;y-=30;shade(F,x-6,y-30,x+84,y+6,.6*a1,36.);put(F,text(num(abs(round(p_,2)-round(q_,2))),40,'i',GOLD),x,y,a1*k)
-        x,y=1548,174;put(F,text('the closer the two are,',34,'oi',CREAM),x,y,a2);put(F,text('the lower the roller sits',34,'oi',CREAM),x,y+42,a2);line(F,(x-8,y+34),(C_[2][0]+24,C_[2][1]-34),1.7,CREAM,.85*a2)
+    x,y=B0_;shade(F,x-330,y-30,x-20,y+12,.6*al,50.);put(F,text([('what ','oi',CREAM),('IS','ob',CREAM),(' looks for','oi',CREAM)],36,'oi'),x-34,y+8,al,1)
+    if v is None:return
+    K=m['K'][v]+[.5*math.sin(2*math.pi*h*3/16)];x,y=T0_;shade(F,x-330,y-30,x-20,y+12,.6*al,50.);put(F,text([('what ','oi',CREAM),(VOC[v],'ob',CREAM,1.3),(' has','oi',CREAM)],36,'oi'),x-34,y+8,k,1)
+    a1,a3=Q.f(Q.t0+3.9,.35),Q.f(Q.t0+4.6,.35);x,y=C_[0][0]-50,C_[0][1]+12;shade(F,x-250,y-38,x+10,y+4,.7*a1,50.);put(F,text('how far apart',36,'oi',CREAM),x,y,a1,1)
+    for (x,y),p_,q_ in zip(C_,m['Q'][0],K):x+=54;y-=30;shade(F,x-6,y-34,x+92,y+6,.65*a1,36.);put(F,text(num(abs(round(p_,2)-round(q_,2))),46,'i',GOLD),x,y,a1*k)
+    e=math.exp(-2.5*sum(abs(p-q) for p,q in zip(m['Q'][0],K)));x,y=C_[2][0]+190,C_[2][1]+12;shade(F,x-20,y-56,x+330,y+66,.72*a3,70.);put(F,text('so it fits',36,'oi',CREAM),x,y-6,a3);put(F,text(num(e),46,'i',GOLD),x+140,y-6,a3*k);box(F,x+2,y+20,x+2+max(3.,300*e),y+46,GOLD,.95*a3*k,2.)
 G_YK=(-.62,-.57,-.52)
 @lab('06f')
 def l06f(F,Q):
@@ -429,26 +423,26 @@ def l06g2(F,Q):
     a0,a1,a2=Q.f(T0-.25),Q.f(t1-.10),Q.f(t2);W_=[Q.p(n[f'B.w.{i}'][:3]) for i in range(4)];D_=[Q.p(n[f'B.hst.{i}'][:3]) for i in range(4)]
     x,y=1646,70;shade(F,x-10,y-34,x+240,y+54,.66*a0,100.);put(F,text('that wheel turns',34,'oi',CREAM),x,y,a0);put(F,text('these four discs',34,'oi',CREAM),x,y+42,a0)
     X0,Y0=236,462;shade(F,X0-130,Y0-380,X0+140,Y0+150,.60*a1,110.);inset(F,X0,Y0,256.,'main',17,a1,'V',fs=27,gap=34.,nc=GOLD);x,y=96,92
-    put(F,text([('HOT','ob',GOLD),('\u2019s numbers,','oi',CREAM)],33,'oi'),x,y,a1);put(F,text('one for each small wheel',33,'oi',CREAM),x,y+40,a1);put(F,text('value',33,'o',GOLD),x,y+82,a1)
+    put(F,text([('HOT','ob',GOLD),('\u2019s numbers','oi',CREAM)],34,'oi'),x,y,a1);put(F,text('value',34,'o',GOLD),x,y+44,a1)
     for i in range(4):
         x,y,z=n[f'B.w.{i}'][:3];h=n[f'B.hs.{i}'][:3];trace(F,Q,[(x,y,1.30),(x,y,z+.012)],(Q.t-t1-.15)/.45,a1,foot=0,tip=1);trace(F,Q,[(x,y,z-.012),(x,y,h[2]+.012),(x,y-.116,h[2])],(Q.t-t2)/.45,a2,foot=0,tip=1)
         if W_[i]:put(F,text(num(V_[i]),38,'i',GOLD),W_[i][0]+86,W_[i][1]+12,Q.f(t1+.35))
         if D_[i]:put(F,text(num(Q.x['u'][i]),38,'i',CREAM),D_[i][0]+104,D_[i][1]-12,Q.f(T0+.15))
     if D_[0]:put(F,text('added up here',33,'oi',CREAM),D_[0][0]-112,D_[0][1]-20,a2,1)
-card(w('06d','called',1)-.15,a('06e')-.4,'attention',['\u201cAttention Is All You Need\u201d, Vaswani and seven others, 2017'],y=912,ts=w('06d','called',2)-.1)
+card(w('06d','called',1)-.15,a('06e')-.4,'attention',[],y=940)                      # who wrote the paper stands in the credits: here the voice names it, and there is enough to read
 # --- 7: sums
 @lab('06h')
 def l06h(F,Q):
     "the whole of it: levers, string, arm, wheel"
     h=int(round(Q.x['h']))%16;L=list(Q.x['ctx']);v=L[h] if h<len(L) else None;f=Q.x['t']%1;k=sm((f-.46)/.09)*(1-sm((f-.87)/.05)) if v is not None else 0.
-    a1,a2,a3=Q.f(Q.t0+.25),Q.f(w('06d','comes')-.05),Q.f(w('06d','seventeen')-.15);o=dict(ns=34)
+    a1,a2,a3=Q.f(Q.t0+.12),Q.f(w('06d','design')+.1),Q.f(w('06d','twenty')+.1);o=dict(ns=34)
     P=Q.p((-3.55,-.66,1.475));R=Q.p((-3.68,-.62,1.665))
-    if P and R:x,y=R[0]-150,R[1]-20;shade(F,x-20,y-40,x+560,y+16,.72*a1,60.);line(F,(P[0]-6,P[1]-26),(P[0]-40,y+18),1.7,CREAM,.85*a1);put(F,text('three levers compare the word with IS',34,'oi',CREAM),x,y,a1)
+    if P and R:x,y=R[0]-150,R[1]-20;shade(F,x-20,y-40,x+240,y+16,.72*a1,60.);line(F,(P[0]-6,P[1]-26),(P[0]-40,y+18),1.7,CREAM,.85*a1);put(F,text('the three levers',34,'oi',CREAM),x,y,a1)
     P=Q.p((-4.02,-.66,1.93))
-    if P:x,y=P[0]-70,P[1]-60;shade(F,x-360,y-74,x+6,y+18,.72*a2,60.);line(F,(P[0]-5,P[1]-4),(x+10,y-16),1.7,CREAM,.85*a2);put(F,text('a string adds up',34,'oi',CREAM),x,y-42,a2,1);put(F,text('how far apart they are',34,'oi',CREAM),x,y,a2,1)
+    if P:x,y=P[0]-70,P[1]-60;shade(F,x-360,y-74,x+6,y+18,.72*a2,60.);line(F,(P[0]-5,P[1]-4),(x+10,y-16),1.7,CREAM,.85*a2);put(F,text('a string adds up',34,'oi',CREAM),x,y-42,a2,1);put(F,text('the three distances',34,'oi',CREAM),x,y,a2,1)
     P=Q.p(place(Q.n['B.car'],(0,-.03,0)));W=Q.p((-3.365,-.15,2.17+.17))
     if P and W:
-        x,y=W[0]-130,W[1]-52;shade(F,x-20,y-80,x+470,y+16,.72*a3,60.);put(F,text('and the closer they are,',34,'oi',CREAM),x,y-42,a3);put(F,text('the further out the wheel goes',34,'oi',CREAM),x,y,a3);line(F,(W[0]-10,y+14),(P[0]-4,P[1]-24),1.7,CREAM,.85*a3)
+        x,y=W[0]-130,W[1]-52;shade(F,x-20,y-80,x+470,y+16,.72*a3,60.);put(F,text('the smaller the sum,',34,'oi',CREAM),x,y-42,a3);put(F,text('the further out the wheel sits',34,'oi',CREAM),x,y,a3);line(F,(W[0]-10,y+14),(P[0]-4,P[1]-24),1.7,CREAM,.85*a3)
         X_=Q.p((-3.50,-.15,2.17))
         if v is not None:put(F,text(VOC[v],30,'ob',CREAM),X_[0],X_[1]+62,a3*k,1);put(F,text(num(Q.x['a']),42,'i',GOLD),X_[0],X_[1]+106,a3*k,1)
 @lab('07b')
@@ -470,7 +464,7 @@ def l07b(F,Q):
         else:
             e=R_[i-4];x0,x1=X0+(-.105+.03*(i-1))*s,X0+(-.105+.03*i)*s;ys=Y0+(.10-.025*e)*s;xm=(x0+x1)/2;line(F,(x0+2,ys),(x1-2,ys),5.,GOLD,a2,.5);grow(F,[(xm,ys+5),(xm,rod(i,xm)),(1950.,rod(i,1950.))],(Q.t-tg)/.6,Q.f(tg,.2),GOLD,4.,0,Q.t<tg+.6)
         box(F,XN-B.wd/2-7,y-16,XN+B.wd/2+7,y+16,(.02,.02,.02),.86*al,5.);put(F,B,XN,y+10,al,.5)
-card(w('07a','number')-.1,a('07b')-.4,'1.00 = 40 mm',['a rod that has moved 40 millimetres counts as 1'],bf='i',size=54)
+card(w('07a','how')-.1,a('07b')-.4,'1.00 = 40 mm',[],bf='i',size=54,y=985)
 colX=lambda i:-2.84+.297*i
 @lab('07c')
 def l07c(F,Q):
@@ -486,19 +480,19 @@ def l07c(F,Q):
         if Z0 is None or not -200<Z0[0]<2100:continue
         yy=Z0[1]-1;al*=sm((1905-max(Z0[0],Z1[0])-14-text(num(Q.x['u'][i]),29,'i',CREAM).wd)/40);line(F,(Z0[0],yy-15),(Z0[0],yy+15),1.8,CREAM,.9*al,.5);line(F,(Z0[0],yy),(Z1[0],yy),6.,GOLD,al,.5) if abs(Z1[0]-Z0[0])>1 else None
         put(F,text(num(Q.x['u'][i]),29,'i',CREAM),max(Z0[0],Z1[0])+14,yy+10,al)
-    P=Q.p((colX(1)+.012,-.09,.165));a1=Q.f(w('07a','rods')-.12)*(sm((1090-P[1])/70) if P else 0)
+    P=Q.p((colX(1)+.012,-.09,.165));a1=Q.f(w('07a',"They're")+.05)*(sm((1090-P[1])/70) if P else 0)
     if P:x,y=P[0]+96,min(1036.,P[1]+112);shade(F,x-14,y-38,x+400,y+16,.7*a1,60.);line(F,(P[0]+12,P[1]+8),(x-10,y-12),1.7,CREAM,.85*a1);ring(F,P[0],P[1],11.,1.8,CREAM,.95*a1);put(F,text('each rod turns a corner here',34,'oi',CREAM),x,y,a1)
-    a2=Q.f(w('07a','far')+.12);c=ev(Q.q['cam'],Q.t,'lin')
+    a2=Q.f(w('07a','is',2)-.12);c=ev(Q.q['cam'],Q.t,'lin')
     P=Q.p((Q.n['C.rod.1'][0],-.004,min(1.565,c[5]+.03)))
     if P:x,y=P[0]+210,P[1]-34;shade(F,x-14,y-38,x+440,y+16,.7*a2,60.);line(F,(P[0]+9,P[1]-3),(x-10,y-12),1.7,CREAM,.85*a2);ring(F,P[0],P[1],9.,1.8,CREAM,.95*a2);put(F,text('and goes up behind the levers',34,'oi',CREAM),x,y,a2)
 @lab('07d')
 def l07d(F,Q):
-    s=abs(ev(Q.q['kin']['o']['u'],Q.t)[1]);k=ev(Q.q['kin']['o']['wt'][0][3],Q.t);e=w('07b','So')-.05
+    s=abs(ev(Q.q['kin']['o']['u'],Q.t)[1]);k=ev(Q.q['kin']['o']['wt'][0][3],Q.t);e=w('07b','far',2)-.02                      # then the three numbers become a sum of the usual kind, for two seconds
     a1=Q.f(w('07b','rod')-.1,t1=e);a2=Q.f(w('07b','pulley')-.1,t1=e);a3=Q.f(w('07b','goes')-.1,t1=e);LX,LZ=-2.543,2.74;o=dict(vs=50,ns=33)
     R=Q.p((LX+.09,-.004,LZ-.052));tag(F,R,(R[0]+120,R[1]+30),'the rod has moved',num(s),a1,0,**o)
     P=Q.p(place(Q.n['C.pul.7.1'],(0,-.03,0)));tag(F,P,(P[0]-170,P[1]-130),'the pulley is this far along',num(k),a2,1,**o)
     G=Q.p((LX+.155,-.02,LZ+.1365));tag(F,G,(G[0]+70,G[1]+150),'the string has moved',num(s*k),a3,0,gold=1,**o)
-    al=Q.f(w('07b','multiplying')-.35)
+    al=Q.f(e-.06)
     if al>0:
         shade(F,560,760,1400,960,.55*al,140.);X_=(700,850,1000,1150,1300)
         for x,(tx,c,nm) in zip(X_,((num(1.),CREAM,'the rod'),('\u00d7',DIM,''),(num(.5),CREAM,'the pulley'),('=',DIM,''),(num(.5),GOLD,'the string'))):
@@ -512,7 +506,7 @@ def l07e(F,Q):
         al=Q.f(Q.t0+.35)*sm((c[0]-130)/140)*sm((1790-c[0])/140);put(F,text([(num(U_[i]),None,CREAM),(' \u00d7 ',None,DIM),(num(W1[i]),None,CREAM),(' = ',None,DIM),(num(v),None,GOLD)],31,'i'),c[0],c[1],al,.5)
     al=Q.f(w('07b','everything')-.25);x,y=112,936;shade(F,x-20,y-60,x+420,y+60,.72*al,120.);put(F,text(num(tot),66,'i',GOLD),x,y,al);put(F,text('all eight added together',30,'oi',CREAM),x+3,y+46,al)
 card(a('07c')+1.55,w('07c','In',2)-.15,'448',['multiplications for each word'],bf='i',size=64)
-card(w('07c','something')-.1,a('07d')-.4,'100,000,000,000',['multiplications for each word in the big ones, more or less'],bf='i',size=64)
+card(w('07c',"it's",2)-.1,a('07d')-.4,'100,000,000,000',['in the big ones, more or less'],bf='i',size=64)
 @lab('07h')
 def l07h(F,Q):
     "each string ends on a drum; the bar to the right of it moves only if the number is above zero"
@@ -540,8 +534,8 @@ def rods(F,Q,L,zero=1,side=None,al0=1.):
 @lab('07i')
 def l07i(F,Q):
     "one of the twelve numbers on its way through the second wall"
-    ax=ev(Q.q['cam'],Q.t,'io')[3];zb=.85+.27*9;P=Q.p((ax-.33,-.02,zb-.004));a1=Q.f(w('07d','takes')-.1);a2=Q.f(w('07d','does')-.15);x,y=112,914
-    shade(F,x-20,y-70,x+640,y+60,.66*a1,120.);put(F,text(num(Q.x['z'][9]),66,'i',GOLD),x,y,a1);wd=text('0.00',66,'i').wd;put(F,text('one of the twelve numbers moves this bar,',33,'oi',CREAM),x+wd+26,y-22,a1);put(F,text('and the bar tips a lever for every word',33,'oi',CREAM),x+wd+26,y+18,a2)
+    ax=ev(Q.q['cam'],Q.t,'io')[3];zb=.85+.27*9;P=Q.p((ax-.33,-.02,zb-.004));a1=Q.f(Q.t0+.05);a2=Q.f(w('07d','twelve',2)+.1);x,y=112,914
+    shade(F,x-20,y-70,x+640,y+60,.66*a1,120.);put(F,text(num(Q.x['z'][9]),66,'i',GOLD),x,y,a1);wd=text('0.00',66,'i').wd;put(F,text('one of the twelve moves this bar',33,'oi',CREAM),x+wd+26,y-22,a1);put(F,text('and tips its levers',33,'oi',CREAM),x+wd+26,y+18,a2)
     trace(F,Q,[(-.40+.02*Q.x['z'][9],-.02,zb-.004),(5.15,-.02,zb-.004)],(Q.t-w('07d','takes')+.1)/.7,a1,foot=0,tip=Q.t<w('07d','takes')+.6)
     if P:line(F,(x+60,y-60),(P[0],P[1]+9),1.7,CREAM,.85*a1);ring(F,P[0],P[1],9.,1.8,CREAM,.95*a1)
 @lab('07i2')
@@ -576,7 +570,7 @@ def l08f(F,Q):
     k=ev(Q.q['kin']['o']['wt'][1][3],Q.t);P=Q.p(place(Q.n['D.pul.7.7'],(0,-.006,0)));tag(F,P,(P[0]+122,P[1]+176),'the pulley',num(k),Q.f(Q.t0+.1),0,vs=56,ns=34,dotr=40.)
 card(w('08b','twenty-two')-.1,w('08b','If',2)-.13,'22 of 56',['answers change'],bf='i',size=60,pl=1,fo=.06)
 card(w('08b','none')-.1,a('08c')-.4,'0 of 56',['answers change'],bf='i',size=60,pl=1)
-card(w('08c2','every')-.25,b('08c2')+.20,'gradient',['which way to move each pulley and each step','so that the right word goes up,','worked out on a computer, going backwards from each guess'],pl=1)
+card(w('08c2','every')-.25,b('08c2')+.20,'gradient',['which way to move each pulley and each step,','worked out on a computer, backwards from each guess'],pl=1)
 _end={}
 def arrow(F,P,R,al,col=GOLD,wd=4.6):
     "from P to R, with a head"
@@ -623,11 +617,11 @@ class Rounds:
             else:box(F,X0,Y0,X0+32,Y0+19,(.62,.56,.46),.30*al,2.)
         put(F,text([(str(ok),'i',CREAM),(' of 56','i',CREAM)],38,'i'),x+330,y+62,al);put(F,text('questions right',26,'oi',DIM),x+331,y+96,al)
 card(w('08d',"that's" if 0 else 'training')-.15,Shots.__name__ and w('08d','And')-.3,'training',[],y=985)
-card(w('08d','You')+.2,a('09a')-.61,'memory',['a chatbot that remembers you has kept notes,','and they go in along with your question'],pl=1)
+card(w('08d','You')+.2,a('09a')-.61,'memory',['notes about you, put in with your question'],pl=1)
 # --- 9: temperature
-card(w('09b','harder')-.1,w('09b','right')-.12,'the thermometer sets how far they push the rods',[],size=36,bf='oi',y=985)
+card(w('09b','harder')-.32,w('09b','right')-.10,'the thermometer sets how hard',[],size=38,bf='oi',y=985,fi=.25)
 card(w('09a','sixty-four')-.1,a('09b')-.4,'64',['different answers'],bf='i',size=72,pl=1)
-card(w('09b','called')-.1,a('10a')-.5,'temperature',['the higher it is, the more often','a shorter rod ends up on top'],x=1330,y=740)
+card(w('09b','called')-.1,a('10a')-.5,'temperature',['how often a shorter rod wins'],x=1330,y=740)
 # --- 10: the machine's hundred answers
 TALLY=[('THE TEA IS HOT',23),('THE TEA IS PERHAPS HOT',20),('THE EGG IS HOT',12),('THE GHOST IS PERHAPS HOT',11),('THE QUEEN IS PERHAPS HOT',8),('THE MOON IS NOT HOT',5),('THE CAT IS PERHAPS HOT',5),('THE CHEESE IS NOT HOT',5),('THE GHOST IS NOT HOT',3),('THE TRAIN IS PERHAPS HOT',1),('no proper sentence',7)]
 @lab('10o')
@@ -635,11 +629,11 @@ def l10o(F,Q):
     al=Q.f(Q.t0+.05,.4);x,y=1180,300;panel(F,x-40,y-64,x+640,y+560,al)
     for i,(s_,n) in enumerate(TALLY):
         A=al*sm((Q.t-Q.t0-.05-i*.05)/.3);yy=y+i*44;put(F,text(s_,25,'oi' if i==10 else 'o',CREAM if i<10 else DIM),x+375,yy,A,1);box(F,x+392,yy-19,x+392+7.2*n,yy+3,GOLD,.95*A,2.);put(F,text(str(n),25,'i',CREAM),x+392+7.2*n+12,yy,A)
-    A=Q.f(w('10d','word')-.35);yy=y+11*44+26;line(F,(x+30,yy-34),(x+580,yy-34),1.5,BRASS,.8*A,.3);put(F,text('says that a word is missing',27,'oi',CREAM),x+375,yy+4,A,1);put(F,text('0',30,'i',CREAM),x+392,yy+4,A)
+    A=Q.f(w('10d','None')+.1);yy=y+11*44+26;line(F,(x+30,yy-34),(x+580,yy-34),1.5,BRASS,.8*A,.3);put(F,text('says that a word is missing',27,'oi',CREAM),x+375,yy+4,A,1);put(F,text('0',30,'i',CREAM),x+392,yy+4,A)
 card(w('10e','so')+.15,w('10e','When')-.27,'8 of 100',['talk about a video'],bf='i',size=60,fo=.06)
 # --- 11
 card(w('11d','third')-.75,a('11e')-.4,'37 of 100',['right about the missing fact'],bf='i',size=60,pl=1)
-card(w('11d','guessed')-.35,a('11e')-.4,'33 of 100',['with a plain guess'],bf='i',size=60,x=690,pl=1)
+card(w('11d','three')-.1,a('11e')-.4,'33 of 100',['with a plain guess'],bf='i',size=60,x=690,pl=1)
 card(w('11e','hallucinating')-.15,a('12a')-.5,'hallucination',['nothing in here checks whether an answer\u2019s true'])
 # --- 12: the other models, the landscape
 @lab('12a')
@@ -652,13 +646,13 @@ def l12a(F,Q):
         k=sm(g*1.6-.6*i/n);p,q,r,s_=pt(i/n,1),pt(i/n,0),pt(0,1-i/n),pt(1,1-i/n)
         if k>0 and p and q and r and s_:line(F,p,(p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k),2.2,GOLD,.92*al,.5);line(F,r,(r[0]+(s_[0]-r[0])*k,r[1]+(s_[1]-r[1])*k),2.2,GOLD,.92*al,.5)
     x,y=112,236;shade(F,x-20,y-46,x+500,y+104,.6*al,90.)
-    for i,s_ in enumerate(('a picture is cut into small squares,','and each square becomes numbers,','as every word does')):put(F,text(s_,34,'oi',CREAM),x,y+42*i,al*sm((g2-.3*i)/.6))
-card(w('12a','something')-.2,w('12a','would')-.02,'context window',['the ring: all it has in front of it','when it picks the next word'])
-card(w('12a','none')-.1,w('12a',"can't",2)-.3,'0 of 120',['can see the steam','(six models, asked 20 times each)'],bf='i',size=60,pl=1)
+    for i,s_ in enumerate(('cut into small squares,','and each one becomes numbers')):put(F,text(s_,34,'oi',CREAM),x,y+42*i,al*sm((g2-.3*i)/.6))
+card(w('12a','something')-.2,w('12a','would')-.02,'context window',['what fits in the ring'])
+card(w('12a','none')-.1,w('12a',"can't",2)-.3,'0 of 120',['answers can see the steam'],bf='i',size=60,pl=1)
 card(w('12b','ninety-six')-.15,w('12b','hundred')-.45,'96',['machines, one after another, for every word'],bf='i',size=72)
 card(w('12b','hundred')-.15,w('12b','In')-.1,'175,000,000,000',['numbers in GPT-3'],bf='i',size=66)
-card(w('12b','two')-.15,w('12b','With')-.1,'240,000,000',['machines like this one, with 732 numbers each'],bf='i',size=66)
-card(w('12b','Wales')-.15,b('12b')+1.4,'Wales',['20,779 km\u00b2: room for 240 million, each with a path round it'],size=72)
+card(w('12b','two')-.15,w('12b','With')-.1,'240,000,000',['machines like this one'],bf='i',size=66)
+card(w('12b','Wales')-.15,b('12b')+1.4,'Wales',['20,779 km\u00b2'],size=72)
 # --- 3: how large
 card(w('03b','large')-.2,w('03b','This')-.25,'large language model',['the thing behind a chatbot'],size=60)
 @lab('03i')
@@ -667,20 +661,20 @@ def l03i(F,Q):
     if al<=0:return
     k=sm((Q.t-w('03b','transformer')+.15)/.4);shade(F,x-20,y-70,x+620,y+80,.6*al,120.);G_=tuple(CREAM[i]+(GOLD[i]-CREAM[i])*1. for i in range(3));put(F,text([('ChatGP',),('T',None,G_)],72,'o'),x,y,al)
     put(F,text([('generative pre-trained ',None,DIM),('transformer',None,GOLD)],33,'oi'),x+3,y+50,al*sm((Q.t-w('03b','stands')+.1)/.4))
-card(w('03c','seven')-.15,w('03c','and',2)-.15,'732 numbers',['parameters, as they\u2019re called'],size=62)
-card(w('03c','twenty-four')-.1,w('03c','So')-.15,'24 words',[],size=62,y=985)
+card(w('03c','seven')-.15,w('03c','So')-.15,'732 numbers',['parameters, as they\u2019re called'],size=62)
+card(w('03c','twenty-four')-.1,w('03c','So')-.15,'24 words',[],size=62,x=640,y=942)
 card(w('04c','a',2)-.1,a('04d')-.4,'token',['a word, or a piece of one'],size=58,x=1370,y=520)
-card(w('02a','More')-.1,w('02a','This')-.2,'93 of 100',['say the tea is hot, or looks hot'],bf='i',size=60,pl=1)
+card(w('02a','More')-.1,w('02a','This')-.2,'93 of 100',['say it\u2019s hot, or looks hot'],bf='i',size=60,pl=1)
 card(w('02a','most')-.1,w('02a','This')-.2,'69 of 100',['can see the steam'],bf='i',size=60,x=690,pl=1)
 # --- 13: the whole machine once more, with the names its parts have in a language model, and how many there are of them in GPT-3 (Brown and others, 2020)
 #        part in the room, writing (x, y of the name), the end of the line at the writing, name, part, how many
 PLATE=[((-3.365,-.15,2.183),(330,62),(330+70,168),'attention',"the disc and its little wheel",'1 here, 9,216 in GPT-3'),
        ((-.52,-.02,.888+.27*9),(742,62),(742+70,168),'neurons','the strings that end in a catch','12 here, 4.7 million in GPT-3'),
-       ((-.05+.22*17,-.05,4.02),(1250,62),(1250+70,168),'scores','the tall rods, one for every word','24 here, 50,257 in GPT-3'),
+       ((-.05+.22*17,-.05,4.02),(1250,62),(1250+70,168),'scores','the tall rods','24 here, 50,257 in GPT-3'),
        ((-5.3,-.70,1.20),(60,930),(60+40,896),'context window','the ring','16 words here, 2,048 tokens in GPT-3'),
        ((-4.575,-.15,1.25),(512,930),(512+40,896),'embedding','the steps on a tablet','13 numbers here, 12,288 in GPT-3'),
        ((-2.245,-1.63,.79),(930,930),(930+40,896),'temperature','how hot the tea is','a setting, in a chatbot'),
-       ((-.05+.22*8,-.05,.85+.27*3),(1290,930),(1290+40,896),'parameters','how the steps are cut, where the pulleys sit','732 here, 175 billion in GPT-3')]
+       ((-.05+.22*8,-.05,.85+.27*3),(1290,930),(1290+40,896),'parameters','the steps, and where the pulleys sit','732 here, 175 billion in GPT-3')]
 B0_=math.ceil(b('13c')/BEAT-1e-6)+6;B_PLATE=[B0_+x for x in(0,.5,1,2,2.5,3,3.5)]          # the seven names come on the notes of the music (beats, see tempo.py)
 T_PLATE=(B0_*BEAT-1.1,TL['dur']-1.6)
 @lab('13e')
@@ -699,7 +693,7 @@ CREDITS=[('Is the Tea Hot?',74,'o',CREAM,0),('Made by Claude, as prompted by Eth
          ('The hundred answers on the cards are one chatbot\u2019s, from December 2026.',23,'ir',DIM,36),
          ('The music was written by Claude and is played from recorded notes by Versilian Studios, the University of Iowa and FreePats.',23,'ir',DIM,36),
          ('Sounds of the machine: recordings by Brian MacIntosh, Kenney, rubberduck, bart, isaiah658 and Luke.RUSTLTD, on OpenGameArt.',23,'ir',DIM,36),
-         ('GPT-3: Brown and others, \u201cLanguage Models are Few-Shot Learners\u201d, 2020.',23,'ir',DIM,36),
+         ('The paper about attention: Vaswani and seven others, \u201cAttention Is All You Need\u201d, 2017. GPT-3: Brown and others, \u201cLanguage Models are Few-Shot Learners\u201d, 2020.',23,'ir',DIM,36),
          ('Wales: Terrain Tiles (Mapzen, AWS), from EU-DEM (Copernicus) and Environment Agency data; coast and towns from Natural Earth.',23,'ir',DIM,36)]
 CRED=10.5
 def credits(F,u):
