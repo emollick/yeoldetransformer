@@ -482,23 +482,26 @@ PLATE=[((-3.365,-.15,2.183),(330,62),(330+70,168),'attention',"the disc and its 
        ((-4.575,-.15,1.25),(512,930),(512+40,896),'embedding','the steps on a tablet','13 numbers here, 12,288 in GPT-3'),
        ((-2.245,-1.63,.79),(930,930),(930+40,896),'temperature','how hot the tea is','a setting, in a chatbot'),
        ((-.05+.22*8,-.05,.85+.27*3),(1290,930),(1290+40,896),'parameters','how the steps are cut, where the pulleys sit','732 here, 175 billion in GPT-3')]
-T_PLATE=(b('13c')+3.1,b('13c')+15.4)
+B_PLATE=(920,920.5,921,922,922.5,923,923.5)                      # the seven names come on the notes of the music (beats, see tempo.py)
+T_PLATE=(920*.625-1.1,b('13c')+15.4)
 @lab('13e')
 def l13e(F,Q):
     al=fade(Q.t,T_PLATE[0],T_PLATE[1],1.2,.9)
     if al<=0:return
     F*=1-.46*al;g=np.arange(H,dtype=np.float32);F*=(1-.45*al*(np.clip((260-g)/200,0,1)+np.clip((g-800)/160,0,1)))[:,None,None]
     for i,(p,(x,y),e,name,part,n) in enumerate(PLATE):
-        A=al*sm((Q.t-T_PLATE[0]-.5-.42*i)/.5);P=Q.p(p)
+        A=al*sm((Q.t-B_PLATE[i]*.625+.12)/.36);P=Q.p(p)
         if A<=.004:continue
         d=math.hypot(e[0]-P[0],e[1]-P[1]);u=((e[0]-P[0])/d,(e[1]-P[1])/d);line(F,(P[0]+u[0]*6,P[1]+u[1]*6),e,1.6,BRASS,.95*A);ring(F,P[0],P[1],6.,1.9,GOLD,A)
         put(F,text(name,40,'oi',GOLD),x,y,A);put(F,text(part,23,'ir',CREAM),x+1,y+36,A);put(F,text(n,23,'ir',CREAM),x+1,y+67,A)
 # --- the end: on black, after the last picture
-CREDITS=[('Is the Tea Hot?',74,'o',CREAM,0),('Made by Claude, as prompted by Ethan Mollick.',30,'oi',CREAM,76),('Voice and music: ElevenLabs.',30,'oi',CREAM,46),
-         ('Everything the machine says in the film was worked out with its own 732 numbers.',23,'ir',DIM,92),('The hundred answers on the cards are one chatbot\u2019s, from December 2026.',23,'ir',DIM,36),
+CREDITS=[('Is the Tea Hot?',74,'o',CREAM,0),('Made by Claude, as prompted by Ethan Mollick.',30,'oi',CREAM,76),('Voice: ElevenLabs.',30,'oi',CREAM,46),
+         ('Everything the machine says in the film was worked out with its own 732 numbers.',23,'ir',DIM,88),('The hundred answers on the cards are one chatbot\u2019s, from December 2026.',23,'ir',DIM,36),
+         ('The music was written by Claude and is played from recorded notes by Versilian Studios, the University of Iowa and FreePats.',23,'ir',DIM,36),
+         ('Sounds of the machine: recordings by Brian MacIntosh, Kenney, rubberduck, bart, isaiah658 and Luke.RUSTLTD, on OpenGameArt.',23,'ir',DIM,36),
          ('GPT-3: Brown and others, \u201cLanguage Models are Few-Shot Learners\u201d, 2020.',23,'ir',DIM,36),
          ('Wales: Terrain Tiles (Mapzen, AWS), from EU-DEM (Copernicus) and Environment Agency data; coast and towns from Natural Earth.',23,'ir',DIM,36)]
-CRED=7.5
+CRED=10.5
 def credits(F,u):
     "u: seconds after the last picture"
     al=fade(u,.2,CRED-.1,.9,.9);y=(H-sum(c[4] for c in CREDITS))/2+10

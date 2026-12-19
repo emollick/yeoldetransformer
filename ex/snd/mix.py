@@ -12,7 +12,7 @@ SR=48000;A=argparse.ArgumentParser();A.add_argument('score');A.add_argument('hit
 N=int(a.len*SR);rng=np.random.default_rng(12);ONLY=a.only.split(',') if a.only else None;on_=lambda k:ONLY is None or k in ONLY
 db=lambda x:10**(x/20);T_=np.arange(N)/SR
 # ---- single sounds: loudness (first 125 ms, weighted like the ear, dB) when the thing is one arm's length away
-LEV=dict(idx=-37.5,pins=-32,pinsup=-28,feel=-33,clamp=-35,key=-30,touch=-23.5,fall=-38,trig=-37,hook=-26.5,hang=-28.5,land=-23,press=-37,card=-38.5,pick=-43,tap=-38,send=-37,lamp=-21.5,bulb=-31,lift=-30,put=-25,slide=-32,plate=-31,cut=-31,key_in=-28,clamped=-23,turnkey=-32,photo=-31.5,away=-30,cup=-29.5)
+LEV=dict(idx=-37.5,pins=-32,pinsup=-28,feel=-33,clamp=-35,key=-30,touch=-23.5,fall=-38,trig=-37,hook=-26.5,hang=-28.5,land=-23,press=-37,card=-38.5,pick=-43,tap=-42,send=-43,lamp=-21.5,bulb=-31,lift=-30,put=-25,slide=-32,plate=-31,cut=-31,key_in=-28,clamped=-23,turnkey=-32,photo=-31.5,away=-30,cup=-29.5,tooth=-37,bevel=-46)
 J=json.load(open(a.hits+'/hits.json'));_h={};_last={}
 def energy(x,c):
     y=np.zeros((SR//2,2));k=x[max(0,c-int(.05*SR)):c+int(.3*SR)];o=int(.1*SR)-min(c,int(.05*SR));y[o:o+len(k)]=k[:SR//2-o];return 10*math.log10((loud.k(y)[int(.09*SR):int(.225*SR)]**2).sum(1).mean()+1e-12)
@@ -74,16 +74,16 @@ if on_('sfx'):
     # one round of the training: every pulley moves a little. Hundreds of tiny taps
     for e in E:
         if e['k'] not in('round','rounds'):continue
-        q=SEE[e['shot']];d=e['dur'];many=e['k']=='rounds';n=int((230 if many else 150)*d/.6) if many else 130
+        q=SEE[e['shot']];d=e['dur'];many=e['k']=='rounds';n=int(130*d/.6) if many else 26
         for i in range(min(n,900)):
-            z=rng.random() if many else rng.beta(2.2,2.8);t=e['t']+d*z;x=(rng.uniform(-3.4,3.4) if e['p'][0]<0 else rng.uniform(0,5.2)),0.,rng.uniform(.9,3.6);g,side,hz=ev.near(q,min(max(t,q['t0']),q['t1']-.01),x);hit('press',t,g*.8,side,hz,.5,pitch=rng.uniform(.7,1.7),lev=-41-(1.5 if many else 0)+rng.uniform(-5,2))
+            z=rng.random() if many else rng.beta(2.2,2.8);t=e['t']+d*z;x=(rng.uniform(-3.4,3.4) if e['p'][0]<0 else rng.uniform(0,5.2)),0.,rng.uniform(.9,3.6);g,side,hz=ev.near(q,min(max(t,q['t0']),q['t1']-.01),x);hit('press',t,g*.8,side,hz,.5,pitch=rng.uniform(.6,1.7),lev=(-41.5 if many else -43)+rng.uniform(-8,2))
     # the gears, tooth by tooth: 5 teeth a tick on the wheel that turns the ring (ticks 1-17 and 23-24), 9 on the one that pulls the chain, 15 on the camshaft's, 28 a tick on the bevel wheels of the tower
-    TE=np.array([1+.2*(k+1) for k in range(80)]+[23+.2*(k+1) for k in range(5)]);TC=np.array([18.8+3.5*(.06+.88*(k+1)/10) for k in range(9)]);TJ=np.array([22.2+.2*(k+1) for k in range(9)]+[.2*(k+1) for k in range(6)]);WH=[(TE,(.15,.7,.55),-37.5,.72,20),(TC,(-2.6,.9,.7),-33,.5,9),(np.sort(TJ),(-2.95,.9,.7),-39,.85,15),(np.arange(28*24)/28.,(5.62,.7,.9),-46,1.15,28)]
+    TE=np.array([1+.2*(k+1) for k in range(80)]+[23+.2*(k+1) for k in range(5)]);TC=np.array([18.8+3.5*(.06+.88*(k+1)/10) for k in range(9)]);TJ=np.array([22.2+.2*(k+1) for k in range(9)]+[.2*(k+1) for k in range(6)]);WH=[(TE,(.15,.7,.55),-36,1.,20,'tooth'),(TC,(-2.6,.9,.7),-32,.8,9,'tooth'),(np.sort(TJ),(-2.95,.9,.7),-38,1.15,15,'tooth'),(np.arange(28*24)/28.,(5.62,.7,.9),-50,1.,28,'bevel')]
     for q in ev.FILM:
         k=q.get('kin') or {}
         if k.get('s')=='train' or not isinstance(k.get('mt'),list) or q.get('field'):continue
         tt=np.arange(q['t0'],q['t1'],.002);m=np.array([ev.mt(q,t) for t in tt]);dm=np.diff(m)
-        for nw,(teeth,p,lv,pi,per) in enumerate(WH):
+        for nw,(teeth,p,lv,pi,per,kd) in enumerate(WH):
             nr=[ev.near(q,t,p) for t in np.linspace(q['t0'],q['t1']-.01,max(2,int((q['t1']-q['t0'])*4)))];ax=np.linspace(q['t0'],q['t1'],len(nr))
             for s0,s1 in zip(np.r_[0,np.where((dm<0)|(dm>.2))[0]+1],np.r_[np.where((dm<0)|(dm>.2))[0],len(m)-1]):
                 if m[s1]-m[s0]<.02:continue
@@ -91,38 +91,37 @@ if on_('sfx'):
                 if not len(X):continue
                 t=np.interp(X,m[s0:s1+1],tt[s0:s1+1]);rate=len(X)/max(.05,t[-1]-t[0]) if len(X)>1 else 1.;z=max(1,int(rate/160));t=t[::z];X=X[::z];v=np.gradient(m,tt);vr=np.interp(t,tt,v)
                 for j,(ti,xi) in enumerate(zip(t,X)):
-                    u=(ti-q['t0'])/max(1e-6,q['t1']-q['t0'])*(len(nr)-1);g,side,hz=nr[int(round(u))];wob=2.2*math.sin(2*math.pi*(j%per)/per+nw);r=max(.05,vr[j]);g=.75*g+wob+min(4,6*math.log10(r/1.6))-8*max(0,math.log10(rate/40.))
-                    hit('press' if nw!=1 else 'clamp',ti+rng.normal(0,.0012),g,side,hz,.45,pitch=pi*(1+.02*math.sin(2*math.pi*(j%per)/per)),lev=lv+rng.uniform(-2.5,1))
+                    u=(ti-q['t0'])/max(1e-6,q['t1']-q['t0'])*(len(nr)-1);g,side,hz=nr[int(round(u))];wob=2.2*math.sin(2*math.pi*(j%per)/per+nw);r=max(.05,vr[j]);g=.75*g+wob+min(2.5,4*math.log10(r/1.6))-11*max(0,math.log10(rate/11.))
+                    hit(kd,ti+rng.normal(0,.0012),g,side,hz,.45,pitch=pi*(1+.02*math.sin(2*math.pi*(j%per)/per)),lev=lv+rng.uniform(-2.5,1))
 # ---- what goes on while the machine runs: chain, cords, the wheels under the tea
 AIR=lambda n:load(f'{a.air}/{n}')
 if on_('amb'):
-    hop=.02;n=int(a.len/hop)+1;tt=np.arange(n)*hop;G={k:np.full(n,-60.) for k in('cord','chain')};jog=[]
+    hop=.02;n=int(a.len/hop)+1;tt=np.arange(n)*hop;G={k:np.full(n,-60.) for k in('chain',)};jog=[]
     for q in ev.FILM:
         i0,i1=int(q['t0']/hop),int(q['t1']/hop)
         for i in range(i0,min(i1+1,n)):
             t=min(max(i*hop,q['t0']),q['t1']-1e-3);r=ev.rate(q,t)
             if r<=.02:continue
             m=ev.mt(q,t)%24;s=min(1.,r/3.2)**.5;l=20*math.log10(s+1e-3)-(6*math.log10(r/5) if r>5 else 0);near=lambda p:ev.near(q,t,p)[0]
-            G['cord'][i]=l+.8*near((-1.,0,3.2)) if 1<m<17.6 else -60
             if 18.75<m<22.3:G['chain'][i]=l+.9*near((-3.6 if m>21 else -1.,.1,3.6))
             if q['kin']['s'] in('warm','cold0') and 1<m<17 and rng.random()<min(.5,hop*r*3.4):jog.append((t+rng.random()*hop,q,int(rng.integers(24))))
     def bed(x,lv,g,lo=None,hi=None,sm=.12,send=.25):
         x=level(loop(x,a.len,lo=lo,hi=hi),lv);k=np.where(g>-50,10**(g/20),0.);k=np.interp(T_,tt,uniform_filter1d(k,max(1,int(sm/hop))));y=(x[:N]*k[:,None]).astype(np.float32);B['amb'][:len(y)]+=y;B['send'][:len(y)]+=y*send
-    bed(AIR('cords_2.mp3'),-33,G['cord'],lo=1200);bed(AIR('chain_1.mp3'),-26,G['chain'],lo=450);bed(AIR('chain2_2.mp3'),-32,G['chain'],lo=700)
-    for t,q,v in jog:g,side,hz=ev.near(q,t,(-.05+.22*v,-.1,4.1));hit('press',t,g+3,side,hz,.45,pitch=.6*2**(rng.integers(0,5)/12),lev=-31+rng.uniform(-4,1),bus='amb')
+    bed(AIR('chain_1.mp3'),-26,G['chain'],lo=450);bed(AIR('chain2_2.mp3'),-32,G['chain'],lo=700)
+    for t,q,v in jog:g,side,hz=ev.near(q,t,(-.05+.22*v,-.1,4.1));hit('press',t,g+3,side,hz,.45,pitch=.58*2**(int(rng.integers(0,6))/12),lev=-31+rng.uniform(-4,1),bus='amb')
     # rooms: a large hall at night is nearly silent; in the morning there are birds outside the windows
     t_f=[(q['t0'],q['t1'],q['id']) for q in ev.FILM if q['id'][0]=='F'];m0=next(q for q in ev.FILM if q['id']=='13a')['t0'];end=ev.FILM[-1]['t1'];ins=np.ones(N)
     for x0,x1,_ in t_f:ins*=1-np.interp(T_,[x0-.03,x0+.03,x1-.03,x1+.03],[0,1,1,0])
-    room=loop(AIR('room_1.mp3'),a.len,hi=900);night=ins*curve([(0,0),(.6,1),(m0+.4,1),(end,.8),(a.len-.3,.0)]);B['amb']+=(level(room,-54)*night[:,None]).astype(np.float32)
+    room=loop(AIR('room_1.mp3'),a.len,hi=420);night=ins*curve([(0,0),(.6,1),(m0+.4,1),(end,.8),(a.len-.3,.0)]);B['amb']+=(level(room,-57)*night[:,None]).astype(np.float32)
     x=AIR('birds.ogg');x=level(sosfilt(butter(1,5200,'low',fs=SR,output='sos'),loop(x,a.len,1.5),axis=0),-42);day=curve([(m0-.06,0),(m0+.8,1),(m0+9,.9),(end-14,.6),(end,.45),(a.len-2.5,.4),(a.len-.1,0)]);y=(x*day[:,None]).astype(np.float32);B['amb']+=y*.7;B['send']+=y*.5
     # the landscape: thousands of machines, first beside you, then below you. Every tablet that lands rings on the note of its word
     WD=[w for w in('IS','THE','TEA','HOT','?','GREAT','QUESTION','.','HUNGRY','ROUND','TRAIN','QUEEN','CAT','LATE') for _ in range(2)];li={w:[i for i,z in enumerate(J['land']) if z[2]==w] for w in set(WD)}
     for x0,x1,i in t_f:
         d=x1-x0;m=int((d+1.2)*SR);y=np.zeros((m,2));H0=dict(F1=1.,F2=.4,F3=.8)[i]
-        for _ in range(int(d*150)):
+        for _ in range(int(d*64)):
             z=rng.random();t=z*d;up=min(1.,z/.75)**1.3 if i=='F1' else .25;dist=rng.random()**.5*18+1.2+up*60;s=rng.uniform(-1,1);c=rng.random()
-            if c<.30:k='land';x,o=get(k,li[(w:=WD[int(rng.integers(len(WD)))])][int(rng.integers(3))])
-            else:k='idx' if c<.6 else 'pins' if c<.82 else 'hook' if c<.92 else 'press';x,o=get(k,int(rng.integers(len(J[k]))))
+            if c<.45:k='land';x,o=get(k,li[(w:=WD[int(rng.integers(len(WD)))])][int(rng.integers(3))])
+            else:k='idx' if c<.7 else 'pins' if c<.86 else 'hook' if c<.92 else 'tooth';x,o=get(k,int(rng.integers(len(J[k]))))
             j=int(t*SR);e=min(m-j,len(x));th=(s+1)*math.pi/4;y[j:j+e]+=x[:e]*db(LEV[k]+ (3 if k=='land' else 0))/dist*np.array([math.cos(th),math.sin(th)])
         # the ones farther off: so many that single ones can't be told apart
         far=np.zeros((m,2))

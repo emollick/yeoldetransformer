@@ -53,9 +53,11 @@ def recipe(k,i,w):
     if k=='hang':return [layer('clink3.wav',-2,.78,.5,ln=.3,tau=.08),layer('clank1.wav',-5,.95,.4,pre=.01,ln=.4,tau=.12),layer('chain_01.ogg@.12',-9,.8,.6,pre=.01,ln=.3,tau=.12),layer(pick(MT),-8,.55,.5,ln=.25,tau=.06)]
     if k=='land':r=tuned(WN[w],1077,.54,1.1);return [layer('clink1_0.wav',0,r,.0,ln=.5,tau=.13),layer('clink3.wav',-8,r*1.02,.1,ln=.3,tau=.07),layer('thud3.wav',-3,.95,.4,ln=.24,tau=.06,lp=2200),layer(pick(P4),-11,.55,.4,ln=.3,tau=.07),layer('metalLatch.ogg',-9,.8,.5,ln=.15,tau=.04,at=-.016)]
     if k=='press':return [layer(pick(P1),0,.8,.6,ln=.12,tau=.025)]
+    if k=='tooth':return [layer(P1[i%4],0,.62,.1,ln=.14,tau=.024,hp=500),layer(MT[(0,2,5,1,4,0)[i%6]],-2.5,.45,.1,ln=.14,tau=.024),layer('singlewind%d.wav'%(i%3+1),-4,1.,.15,ln=.06,tau=.014),layer('thud3.wav',-11,1.6,.1,ln=.07,tau=.014,lp=2500)]
+    if k=='bevel':return [layer('thud3.wav',0,2.4,.1,ln=.04,tau=.007,lp=2600),layer(MT[4],-9,.36,.08,ln=.06,tau=.010,lp=3600)]
     if k=='card':return [layer(C_[i%9],0,1.,.7,pre=.09,ln=.12,tau=.06)]
     if k=='pick':return [layer(['card-slide-4.ogg','card-slide-7.ogg','card-slide-5.ogg','card-slide-8.ogg'][i%4],-2,1.12,.7,pre=.10,ln=.02,tau=.01,lp=9000)]
-    if k=='tap':return [layer('chip-lay-3.ogg',0,1.15,.5,ln=.09,tau=.025,lp=5200)]
+    if k=='tap':return [layer('chip-lay-3.ogg',0,1.05,.4,ln=.09,tau=.018,lp=2600)]
     if k=='lamp':return [layer('lightclunk1.wav',-3,.82,.4,pre=.01,ln=.3,tau=.12),layer('switch_01.ogg',-5,.62,.4,ln=.3,tau=.09),layer('thud2.wav',0,.70,.4,ln=.45,tau=.12,lp=1800),layer('metal_hit_01.ogg',-9,.8,.4,ln=.25,tau=.05),layer('lock_02.ogg',-7,.7,.5,ln=.2,tau=.06,at=.045)]
     if k=='bulb':return [layer(['switch_02.ogg','switch_01.ogg'][i%2],0,.95,.5,ln=.2,tau=.05),layer(pick(P1),-15,.8,.5,ln=.2,tau=.05)]
     if k=='lift':return [layer('scrape3.wav@.95',-12,1.,.2,pre=.05,ln=.3,tau=.12,at=.12),layer('clink1_0.wav',-3,1.1,.2,ln=.4,tau=.15),layer(MT[2],-5,.8,.2,ln=.4,tau=.12)]
@@ -72,10 +74,10 @@ def recipe(k,i,w):
     raise KeyError(k)
 def whoosh():
     "the phone sends a message: a breath of noise that rises"
-    n=int(.2*SR);t=np.arange(n)/SR;x=rng.standard_normal(n);y=np.zeros(n);B=24
-    for j in range(B):f=700*2**(j/B*2.6);b=sosfilt(butter(2,[f*.9,f*1.1],'band',fs=SR,output='sos'),x);y+=b*np.exp(-((t-.03-.12*j/B)/.028)**2)
+    n=int(.26*SR);t=np.arange(n)/SR;x=rng.standard_normal(n);y=np.zeros(n);B=24
+    for j in range(B):f=420*2**(j/B*2.1);b=sosfilt(butter(2,[f*.9,f*1.1],'band',fs=SR,output='sos'),x);y+=b*np.exp(-((t-.05-.11*j/B)/.036)**2)
     y/=np.abs(y).max();return np.stack([y,y],1)*np.minimum(1,(n-np.arange(n))/2000)[:,None],int(.06*SR)
-NUM=dict(idx=9,pins=12,pinsup=7,feel=5,clamp=4,key=5,fall=3,trig=3,hook=6,hang=6,press=4,card=18,pick=8,tap=7,lamp=6,bulb=6,lift=1,put=1,slide=2,plate=2,cut=3,key_in=1,clamped=1,turnkey=2,photo=8,away=1,cup=1)
+NUM=dict(idx=9,pins=12,pinsup=7,feel=5,clamp=4,key=5,fall=3,trig=3,hook=6,hang=6,press=4,card=18,pick=8,tap=7,lamp=6,bulb=6,lift=1,put=1,slide=2,plate=2,cut=3,key_in=1,clamped=1,turnkey=2,photo=8,away=1,cup=1,tooth=8,bevel=3)
 if __name__=='__main__':
     cc,out=sys.argv[1:3];want=sys.argv[3].split(',') if len(sys.argv)>3 else None;FILES=[f for f in glob.glob(cc+'/**/*',recursive=True) if f.lower().endswith(('.wav','.ogg','.flac')) and 'prev' not in f.lower()];os.makedirs(out,exist_ok=True)
     J=json.load(open(out+'/hits.json')) if os.path.exists(out+'/hits.json') else {}
