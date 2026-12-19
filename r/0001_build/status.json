@@ -1,3 +1,15 @@
 {
- "running": 90
+ "code": 0,
+ "seconds": 107.2,
+ "cmd": [
+  "D:\\cth\\blender-5.2.5-windows-x64\\blender.exe",
+  "-b",
+  "--factory-startup",
+  "--python-exit-code",
+  "1",
+  "-P",
+  "D:\\cth\\explainer\\src/ex/build.py",
+  "--",
+  "D:\\cth\\explainer/scene/base.blend"
+ ]
 }
