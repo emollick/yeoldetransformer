@@ -73,7 +73,8 @@ if on_('sfx'):
             for t in np.arange(a0,b0,.052):hit('press',t+rng.normal(0,.006),g-3+4*math.sin((t-a0)/(b0-a0)*math.pi),side,hz,.4,pitch=rng.uniform(.8,1.3))
     # the disc turns under the little wheel: 7 teeth of its drive for every word (ticks k+.53 to k+.91); in the second wall the levers of that word tip at the same time
     for sh in('06g','06g2','07i','07i2'):
-        q=SEE[sh];tt=np.arange(q['t0'],q['t1'],.002);m=np.array([ev.mt(q,t)%24 for t in tt])
+        q=SEE[sh];tt=np.arange(q['t0'],q['t1'],.002);m=np.array([ev.mt(q,t)%24 for t in tt]);b_=np.where(np.diff(m)<-1e-6)[0]
+        if len(b_):tt,m=tt[b_[-1]+1:],m[b_[-1]+1:]                             # 06g2: the same turn of the disc once more
         for k in range(1,17):
             z=(m>k+.52)&(m<k+.93)
             if z.sum()<30:continue
