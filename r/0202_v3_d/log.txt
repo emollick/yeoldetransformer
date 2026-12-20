@@ -95,3 +95,15 @@ P 08n 370.54 0.22 1.04 63
 P 08n 372.46 0.59 1.43 497
 01:52.281  render           | Saved: 'C:\cth\explainer\res\0202_v3_d\08n_374.42.jpg'
 P 08n 374.42 0.2 1.02 7
+02:00.641  render           | Saved: 'C:\cth\explainer\res\0202_v3_d\08o_374.58.jpg'
+P 08o 374.58 6.84 1.51 54
+02:01.766  render           | Saved: 'C:\cth\explainer\res\0202_v3_d\08o_377.62.jpg'
+P 08o 377.62 0.14 1.0 64
+02:03.000  render           | Saved: 'C:\cth\explainer\res\0202_v3_d\08o_380.67.jpg'
+P 08o 380.67 0.21 1.0 27
+02:04.031  render           | Saved: 'C:\cth\explainer\res\0202_v3_d\08o_383.71.jpg'
+P 08o 383.71 0.15 0.88 43
+02:04.719  render           | Saved: 'C:\cth\explainer\res\0202_v3_d\08o_386.75.jpg'
+P 08o 386.75 0.14 0.56 28
+DONE 124 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
