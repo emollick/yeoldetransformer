@@ -634,6 +634,7 @@ def l08l(F,Q):
     zb=.85+.27*9;a1=Q.f(w('08d','goes')-.10);trace(F,Q,[(-.40+.02*Q.x['z'][9],-.02,zb-.004),(5.15,-.02,zb-.004)],(Q.t-w('08d','goes')+.1)/1.5,a1,foot=0,tip=Q.t<w('08d','goes')+1.4,wd=5.)
 # --- the rods: how high they are
 ROD0=3.93
+def score(Q,k):return Q.x['rod'][k]/SCORE if Q.q['kin']['s']=='warm' else Q.x['L'][k]/.08     # with hot tea the rods shake, and then what counts is how high they stand
 def rods(F,Q,L,zero=1,al0=1.,size=52,t1=None):
     "L: [(word, time from which its score is shown)]: a bar from the zero line to the rod's height, and the score"
     if zero:
@@ -642,7 +643,7 @@ def rods(F,Q,L,zero=1,al0=1.,size=52,t1=None):
     for v,t0 in L:
         k=VOC.index(v);h=Q.x['rod'][k];x=-.05+.22*k;up=h>0;P=Q.p((x,-.115,ROD0+h+(.172 if up else -.012)));al=al0*Q.f(t0-.05)
         if P is None:continue
-        Z=Q.p((x+.106,-.115,ROD0));T_=Q.p((x+.106,-.115,ROD0+h));line(F,Z,T_,5.,GOLD,.95*al,.5);line(F,(T_[0]-9,T_[1]),(T_[0]+9,T_[1]),2.,GOLD,al,.4);put(F,text(num(h/SCORE),size,'i',GOLD),P[0],P[1] if up else P[1]+48,al,.5)
+        Z=Q.p((x+.106,-.115,ROD0));T_=Q.p((x+.106,-.115,ROD0+h));line(F,Z,T_,5.,GOLD,.95*al,.5);line(F,(T_[0]-9,T_[1]),(T_[0]+9,T_[1]),2.,GOLD,al,.4);S_=text(num(score(Q,k)),size,'i',GOLD);yy=P[1] if up else P[1]+48;box(F,P[0]-S_.wd/2-10,yy-size*.86,P[0]+S_.wd/2+10,yy+size*.20,(.02,.02,.02),.66*al,6.);put(F,S_,P[0],yy,al,.5)
 @lab('08n')
 def l08n(F,Q):
     "HOT's string lifts HOT's rod; then all of them"
@@ -659,6 +660,125 @@ def l08o(F,Q):
 def l09a(F,Q):
     "the bar: a gold line along it when it is named"
     y=lambda x,n=1:w('08e',x,n);rods(F,Q,[(v,Q.t0-9.) for v in('HOT','CHEESE','NOT','PERHAPS')]);z=Q.n['D.bail'][2];a1=Q.f(y('this')-.08,.25);trace(F,Q,[(-.35,-.135,z-.012),(5.25,-.135,z-.012)],(Q.t-y('this')+.08)/.6,a1*(1-.55*sm((Q.t-y('lands')-.6)/.4)),foot=0,tip=0,wd=5.)
+# --- 9 goes on: the photograph in the ring
+def quad(Q,j,w_=.196,h_=.196,z=1.25,o=.006):
+    "the four corners of a sheet that stands in place j of the ring"
+    an=Q.x['slot'][j];c,s=math.cos(an),math.sin(an);return [Q.p((-5.3+(.785+u*w_/2)*c-o*s,.15+(.785+u*w_/2)*s+o*c,z+v*h_/2)) for u,v in((-1,1),(1,1),(1,-1),(-1,-1))]
+def frame(F,Q,j,al,wd=4.,col=GOLD,**k):
+    P=quad(Q,j,**k)
+    if al>.004 and all(P):poly(F,P+P[:2],wd,col,al)
+    return P
+def frames(F,Q,L,al,**k):
+    "edges round several sheets, L from the back to the front"
+    if al<=.004:return
+    for n,j in enumerate(L):
+        B=[quad(Q,i,**k) for i in L[n+1:]];B=[b for b in B if all(b)]
+        if B:G=F.copy();M=np.zeros(F.shape[:2],np.uint8);[cv2.fillPoly(M,[np.round(np.array(b)).astype(np.int32)],1) for b in B]
+        frame(F,Q,j,al,**k)
+        if B:F[M>0]=G[M>0]
+_sq={}
+def numlist(F,x0,y0,vals,t,t0,al,head,dy=46.,n=13,step=.045):
+    "a list of numbers on a plate, as TEA had one: head = a word, or a small picture"
+    if al<=.004:return
+    g=dy*sum(sm((t-t0-step*i)/.2) for i in range(n));panel(F,x0-92,y0-88,x0+92,y0+g+22,al)
+    if isinstance(head,str):put(F,text(head,34,'ob',CREAM),x0,y0-34,al,.5)
+    else:h_,w_=head.shape[:2];a0,b0=round(x0-w_/2),round(y0-80);G=F[b0:b0+h_,a0:a0+w_];G*=1-al;G+=head*al
+    for i,v in enumerate(vals[:n]):
+        k=al*sm((t-t0-step*i)/.2);last=i==n-1 and len(vals)>n;S_=text('\u2026' if last else num(v),32,'i',CREAM);put(F,S_,x0+(46 if not last else S_.wd/2),y0+30+dy*i-(8 if last else 0),k,1)
+@lab('09g')
+def l09g(F,Q):
+    "one of the squares and its own list of numbers: the colours in it. Beside it the list of a word"
+    if 'p' not in _sq:
+        im=cv2.imread(X+'/tex/sq_2.jpg')[...,::-1].astype(np.float32)/255;_sq['p']=cv2.resize(im,(66,66),interpolation=cv2.INTER_AREA);_sq['n']=cv2.resize(im,(4,4),interpolation=cv2.INTER_AREA).reshape(-1).tolist()
+    y=lambda x,n=1:w('08f',x,n);t1=y('every')-.12;t2=y('word')-.35;a1=Q.f(t1,.25);P=frame(F,Q,12,a1);x0=402.
+    if all(P):line(F,(P[1][0],(P[1][1]+P[2][1])/2),(x0+92,(P[1][1]+P[2][1])/2),2.,GOLD,.9*a1*sm((Q.t-t1-.15)/.3))
+    m=model('main');numlist(F,x0,160.,_sq['n'],Q.t,t1+.35,Q.f(t1+.2,.3),_sq['p'],step=.09)
+    q=Q.f(t2,.3)
+    if q>0:numlist(F,x0-206,160.,list(m['K'][9])+list(m['V'][9])+list(m['Q'][9])+list(m['R'][9]),Q.t,t2-.6,q,'TEA')
+@lab('09h')
+def l09h(F,Q):
+    "gold edges round the squares with the steam; one that stands in front hides what lies behind it"
+    frames(F,Q,(11,12,13),Q.f(w('08f','squares',2)-.25,.35))
+@lab('09k')
+def l09k(F,Q):rods(F,Q,[('HOT',w('09a','highest')-.15),('PERHAPS',w('09a','every')-.1)])
+@lab('09p')
+def l09p(F,Q):rods(F,Q,[('PERHAPS',Q.t0+.15),('HOT',Q.t0+.15)])
+@lab('09q')
+def l09q(F,Q):rods(F,Q,[('PERHAPS',Q.t0-9.),('HOT',Q.t0-9.)])
+Term(w('09b','called')-.1,a('10a')-.42,'Temperature',('how often the model picks','a word with a lower score'))
+# --- 10: the training
+Term(w('10b','trained')-.1,w('10b','take')-.24,'Training',('changing the numbers until','the answers come out right'),('56','questions'),tr=w('10b','fifty-six')-.12)
+@lab('10j')
+def l10j(F,Q):rods(F,Q,[('ROUND',Q.t0+.15),('HOT',Q.t0+.15)])
+def arrow(F,P,R,al,col=GOLD,wd=4.6):
+    "from P to R, with a head"
+    d=math.dist(P,R)
+    if al<=.004 or d<4:return
+    u=((R[0]-P[0])/d,(R[1]-P[1])/d);k=min(19.,.6*d);n=(-u[1],u[0]);poly(F,[P,(R[0]-u[0]*2,R[1]-u[1]*2)],wd,col,al);poly(F,[(R[0]-k*(u[0]+.62*n[0]),R[1]-k*(u[1]+.62*n[1])),R,(R[0]-k*(u[0]-.62*n[0]),R[1]-k*(u[1]-.62*n[1]))],wd,col,al)
+_end={}
+@lab('10j2')
+def l10j2(F,Q):
+    "beside every pulley the way it has to go: on the string of HOT (gold) the way that lifts its rod, on the other strings (blue) the way that lets theirs down a little"
+    if 'n' not in _end:_end['a'],_end['n']=(Q.S.kin(Q.q,Q.q[k]+e)['nodes'] for k,e in(('t0',.02),('t1',-.001)))
+    al=Q.f(w('10b','which')-.12,.3);c=ev(Q.q['cam'],Q.t,Q.q.get('ease','io'));A,B=_end['a'],_end['n']
+    if al<=0:return
+    for v in range(14,21):
+        for h in range(12):
+            k=f'D.pul.{v}.{h}'
+            if k not in A:continue
+            p=A[k][:3];P=Q.p(Q.n[k][:3]);d3=[B[k][i]-A[k][i] for i in range(3)]
+            if not P or not(-40<P[0]<W+40 and -20<P[1]<H+20) or max(map(abs,d3))<1e-5:continue
+            R=Q.p([Q.n[k][i]+d3[i]*(.01/max(1e-9,math.dist(d3,(0,0,0)))) for i in range(3)]);u=(R[0]-P[0],R[1]-P[1]);l=math.hypot(*u);u=(u[0]/l,u[1]/l);hot=v==17;L=clip_(2600*math.dist(d3,(0,0,0)),46,118);r=.024*c[6]/36*W/math.dist(c[:3],p)+26;x,y=P[0]+r,P[1]
+            arrow(F,(x-u[0]*L/2,y-u[1]*L/2),(x+u[0]*L/2,y+u[1]*L/2),al,GOLD if hot else COOL,6. if hot else 4.2)
+clip_=lambda x,a_,b_:max(a_,min(b_,x))
+@lab('10j3')
+def l10j3(F,Q):
+    "HOT's score goes up, the others go down a little: the numbers with an arrow beside each"
+    y=lambda x,n=1:w('10b',x,n);rods(F,Q,[('ROUND',Q.t0-9.),('HOT',Q.t0-9.)]);rods(F,Q,[(v,Q.t0+.25) for v in('LATE','ASLEEP','REAL')],zero=0)
+    for wd in('HOT','LATE','ASLEEP','ROUND','REAL'):
+        k=VOC.index(wd);up=wd=='HOT';a_=Q.f(y('goes')-.1 if up else y('others')-.1,.3);P=Q.p((-.05+.22*k,-.115,ROD0+Q.x['rod'][k]+.172))
+        if P:x,y1=P[0]+text(num(score(Q,k)),52,'i',GOLD).wd/2+30,P[1]-18;arrow(F,(x,y1+(28 if up else -22)),(x,y1-(28 if up else -22)),a_,GOLD if up else COOL,6. if up else 5.)
+RIGHT=json.load(open(X+'/data/right.json'))
+class Rounds:
+    "how many rounds of the training, and which of the 56 questions it gets right by then: a small field of cards"
+    SH=['10n','10o','10p','10q','10r','10s','10t','10u','10v'];SET=dict(r0=0,r15=15,r30=30,r100=100)
+    def __init__(s,S):s.S=S
+    def n(s,q,t):
+        k=q['kin']
+        if q['id']=='10v':return 800.
+        return float(s.SET[k['s']]) if k['s'] in s.SET else ev(k['o']['round'],t,'lin')
+    def draw(s,F,q,t):
+        if q['id'] not in s.SH:return
+        al=fade(t,s.S.by['10n']['t0']+.05,s.S.by['10v']['t1'],.4,.3)
+        if al<=0:return
+        n=int(round(s.n(q,t)));bits=RIGHT[min(800,n)];ok=bits.count('1');x,y=118,868;panel(F,x-34,y-136,x+540,y+176,al)
+        put(F,text(str(n),66,'i',CREAM),x,y-58,al);wd=text(str(n),66,'i',CREAM).wd;put(F,text('round of training' if n==1 else 'rounds of training',31,'ir',CREAM),x+wd+16,y-58,al)
+        for i in range(56):
+            c,rw=i//7,i%7;X0,Y0=x+c*38,y-28+rw*25;on=bits[i]=='1'
+            if on:box(F,X0-2,Y0-2,X0+34,Y0+21,GOLD,.16*al,4.);box(F,X0,Y0,X0+32,Y0+19,GOLD,.97*al,2.)
+            else:box(F,X0,Y0,X0+32,Y0+19,(.62,.56,.46),.36*al,2.)
+        put(F,text([(str(ok),'i',GOLD if ok==56 else CREAM),(' of 56','i',CREAM)],38,'i'),x+326,y+66,al);put(F,text('questions right',26,'ir',CREAM),x+327,y+102,al)
+HI=(1.,.84,.46)
+@lab('10w','10x')
+def l10w(F,Q):
+    "the four steps at the corner of seven tablets, as they are after so many rounds: things in gold, properties in blue"
+    y=lambda x,n=1:w('10d',x,n);T0=dict(tb0=Q.t0+.35,tb1=Q.t0+.35,tb2=y('moon')-.05,tb3=y('train')-.05,tb4=y('hot')-.05,tb5=y('late')-.05,tb6=y('asleep')-.05)
+    for tb in Q.q['p']['tab']:
+        r=int(ev(tb['rounds'],Q.t,'step')) if 'rounds' in tb else 800;i=int(tb['o'][-1]);t0=T0[f'tb{i}'] if Q.q['id']=='10w' else Q.t0-9.;corner(F,Q,tb,tb['v'],f'r{r}' if r<800 else 'main',Q.f(t0,.3,.08 if Q.q['id']=='10w' else .3),HI if i<4 else COOL,1.,0,wd=6.)
+    if Q.q['id']=='10x':                                                          # what the two groups have in common
+        for tbs,tx,col,t0 in(((0,3),'things',HI,y('nobody')-.1),((4,6),'words that describe a thing',COOL,y('nobody')+.25)):
+            A,B=(tabf(Q.q['p']['tab'][i],Q.t) for i in tbs);p,q=Q.p(A(-.105,-.150)),Q.p(B(.105,-.150));al=Q.f(t0,.3,.3)
+            if p and q:yb=max(p[1],q[1])+20;bracket(F,p[0],q[0],yb,-14,al,col);note(F,(p[0]+q[0])/2,yb+50,[(tx,'oi',CREAM)],al,.5,40)
+@lab('10z','10B1')
+def l10z(F,Q):
+    "the pulley that is pushed to the middle, and its weight"
+    k=0 if Q.q['id']=='10z' else 1;W_=Q.q['kin']['o']['wt'][k];v=ev(W_[3],Q.t);P=Q.p(place(Q.n[f'D.pul.17.{W_[2]}'],(0,-.006,0)));al=Q.f(Q.t0+.15)
+    if P:
+        x,y=P[0]+104,P[1]+176;S_=text(num(v),62,'i',GOLD);N_=text('weight',38,'oi',CREAM);d=math.hypot(96,96);line(F,(P[0]+42*.62,P[1]+42*.78),(x+8,y-74),2.,CREAM,.9*al);ring(F,P[0],P[1],42.,2.4,CREAM,al);box(F,x-14,y-76,x+max(S_.wd,N_.wd)+16,y+44,(.02,.02,.02),.80*al,8.);put(F,N_,x,y-34,al);put(F,S_,x,y+28,al)
+@lab('10A1')
+def l10A1(F,Q):rods(F,Q,[('PERHAPS',Q.t0+.15),('HOT',Q.t0+.15)])
+Lines(a('10f')-.36,[(w('10e','still')-.1,'378','pulleys: THE TEA IS HOT'),(w('10e','perhaps')-.15,'6','pulleys: THE TEA IS PERHAPS HOT')])
+num_card(w('10f','huge')-.15,w('10f','when')-.30,'300 billion','tokens of text, for GPT-3')
 class Over:
     def __init__(s,S=None):s.S=S or Shots();s.strip=Strip(s.S);s.rounds=Rounds(s.S) if 'Rounds' in globals() else None
     def draw(s,F,t):

@@ -25,7 +25,7 @@ sm=lambda p,q,x:(lambda u:u*u*(3-2*u))(min(1.,max(0.,(x-p)/(q-p))))
 ln=math.log
 def look(yaw,pitch,roll=0.):
     y,p=math.radians(yaw),math.radians(pitch);f=Vector((math.cos(p)*math.cos(y),math.cos(p)*math.sin(y),math.sin(p)));r=Vector((math.sin(y),-math.cos(y),0));u=r.cross(f);q=Matrix((r,u,-f)).transposed().to_quaternion();return q@Quaternion((0,0,1),math.radians(roll))
-a1,b1=SHOTS['F1'];T96=w('12a','ninety-six');TR=w('12a','next',end=1)+.2;TW=w('12a','with')+.95
+a1,b1=SHOTS['F1'];T96=w('12a','ninety-six');TR=w('12a','before',end=1)+.2;TW=w('12a','with')+.95
 HK=[(a1,ln(1.9),0),(T96+.9,ln(2.7)),(TR,ln(5.6)),(TW-1.2,ln(120e3)),(TW+.9,ln(292e3)),(b1,ln(318e3),0.)]
 PITCH=[(ln(1.),2.5),(ln(3.),1.5),(ln(8.),-5.),(ln(40.),-13.),(ln(300.),-19.),(ln(1500.),-25.),(ln(6000.),-37.),(ln(25e3),-58.),(ln(80e3),-77.),(ln(200e3),-88.),(ln(290e3),-90.),(ln(1e6),-90.)]
 def h1(t):return math.exp(curve(HK,t))
