@@ -1,0 +1,32 @@
+00:00.547  blend            | Read blend: "C:\cth\explainer\scene\base2.blend"
+twins 795 objects 9238 gpu True ready 2.1 s
+cup 60 steam 6
+00:10.563  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00000.t.jpg'
+F 01a 0 3.46 4.22 7 7.68
+00:12.860  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00001.t.jpg'
+00:14.750  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00002.t.jpg'
+00:16.610  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00003.t.jpg'
+00:18.391  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00004.t.jpg'
+00:20.219  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00005.t.jpg'
+00:22.047  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00006.t.jpg'
+00:23.907  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00007.t.jpg'
+00:25.922  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00008.t.jpg'
+00:27.766  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00009.t.jpg'
+00:29.594  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00010.t.jpg'
+00:31.422  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00011.t.jpg'
+00:33.235  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00012.t.jpg'
+00:35.079  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00013.t.jpg'
+00:36.954  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00014.t.jpg'
+00:38.891  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00015.t.jpg'
+00:40.735  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00016.t.jpg'
+00:42.516  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00017.t.jpg'
+00:44.360  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00018.t.jpg'
+00:46.188  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00019.t.jpg'
+00:47.985  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00020.t.jpg'
+00:49.829  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00021.t.jpg'
+00:51.704  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00022.t.jpg'
+00:53.563  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00023.t.jpg'
+00:55.391  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00024.t.jpg'
+F 01a 24 0.09 1.72 7 2.09
+00:57.204  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00025.t.jpg'
+00:59.032  render           | Saved: 'C:\cth\explainer\fr\01a_928330d4\00026.t.jpg'
