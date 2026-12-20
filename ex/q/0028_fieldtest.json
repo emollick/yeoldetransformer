@@ -1,1 +1,1 @@
-{"cmd": ["{BL}", "-b", "{B}/scene/base2.blend", "-P", "{SRC}/ex/field/field.py", "--", "still", "--at", "F1@526,F1@540,F2@551,F3@559", "--res", "1920x1080", "--spp", "48", "--thr", "0.02", "--out", "{OUT}"], "gpu": 1, "t": 2400, "prio": 1, "beat": 60, "after": "0012_tex"}
+{"cmd": ["{BL}", "-b", "{B}/scene/base2.blend", "-P", "{SRC}/ex/field/field.py", "--", "still", "--at", "F1@526,F1@540,F2@551,F3@559", "--res", "1920x1080", "--spp", "96", "--thr", "0.02", "--out", "{OUT}"], "gpu": 1, "t": 2400, "prio": 1, "beat": 60, "after": "0012_tex"}
