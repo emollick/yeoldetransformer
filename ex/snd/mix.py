@@ -183,7 +183,7 @@ if on_('mus'):
 v=np.abs(B['nar']).max(1);on=(maximum_filter1d(v,int(.42*SR))>.018).astype(np.float32);on=uniform_filter1d(uniform_filter1d(on,int(.22*SR)),int(.18*SR))
 duck=lambda d:(10**(-d*on/20))[:,None]
 ride=np.ones(N)                                                                                                                 # two big climbs over the landscape stay under the voice until its last word there
-for id_,P_,end in(('F1',(0,-4.5,-5.5,-8.5),0.),('F3',(0,-3.,-5.,-6.),-3.5)):                                                        # end: how loud it is afterwards (the second one only leads to a cut)
+for id_,P_,end in(('F1',(0,-4.5,-5.5,-8.5),-2.),('F3',(0,-3.,-5.,-6.),-3.5)):                                                        # end: how loud it is afterwards (the second one only leads to a cut)
     f_=ev.S.by[id_];e_=max(z[2] for l in ev.TL['lines'] for z in l['words'] if z[1]<f_['t1']);ride*=db(np.interp(T_,[f_['t0'],f_['t0']+min(3.75,(e_-f_['t0'])/2),e_-2,e_,e_+.3,f_['t1']+.5,f_['t1']+3.],[*P_,end,end,0]))
 ride=ride[:,None].astype(np.float32)
 def under(x,gap,most,lo=1500.,hi=6500.,h=48):
