@@ -382,7 +382,7 @@ t=t9;t9=y("it's",2)-.18
 shot('09s',t,two(t,t9,[-2.30,-2.36,.905,-2.185,-1.70,.815,54,0,2.6],[-2.25,-2.30,.888,-2.180,-1.71,.812,54,0,2.6],'lin'),K('warm',12*C+22.,tea=1.2),fo=[[y('that')-.2,ph],[y('and')-.1,ph],[y('temperature')-.15,cu]],p=dict(phone=dict(PH_AT,pic='w10')),env=dict(table=2.4))
 A2=[y('and',2)-.10+i*(a('10a')-1.15-y('and',2)+.10)/6 for i in range(7)];u=y('same')-.05
 t=t9;t9=a('10a')-.40
-shot('09t',t,two(t,t9,[-2.146,-2.075,.837,-2.128,-1.79,.801,56,0,3.2],[-2.142,-2.040,.833,-2.128,-1.79,.799,56,0,3.2],'lin'),STILL(c=0,t=.3,tea=1.2),p=dict(phone=dict(PH_AT,pic=[[0,'w10']]+[[u+i/24*1.5,f'x{i}'] for i in range(10)]+dots(u+.66,A2[0]-.03,'y')+[[v,f'z{i+1}'] for i,v in enumerate(A2)])))
+shot('09t',t,two(t,t9,[-2.146,-2.075,.837,-2.128,-1.79,.801,56,0,3.2],[-2.142,-2.040,.833,-2.128,-1.79,.799,56,0,3.2],'lin'),STILL(c=0,t=.3,tea=1.2),p=dict(phone=dict(PH_AT,pic=[[0,'w10']]+[[u+i/24*1.5,f'nx{i}'] for i in range(10)]+dots(u+.66,A2[0]-.03,'ny')+[[v,f'nz{i+1}'] for i,v in enumerate(A2)])))
 # =============================================================== 10. where the numbers come from
 y=lambda x,n=1:w('10a',x,n);END=12*C+22.3
 t=t9;t9=y('nobody')-.16
@@ -527,7 +527,7 @@ t=t9;t9=a('11h')-.28
 shot('11r',t,[[t,[-3.4,-6.2,2.2,-2.0,0,2.2,28,0,0],'oi'],[t9,[1.9,-6.0,2.5,1.2,0,2.4,28,0,0]]],K('main',turn(t,t9,9*C+17.5-1/BEAT*(snap(b('11e')+.4,1)-t),1)),lv=dict(ON,wall1=.8,wall2=.8))
 y=lambda x,n=1:w('11h',x,n)
 t=t9;t9=y('or')-.10
-shot('11y',t,two(t,t9,[-2.158,-2.112,.845,-2.130,-1.79,.802,56,0,3.2],[-2.150,-2.070,.838,-2.128,-1.79,.803,56,0,3.2],'lin'),STILL(c=0,t=.3,tea=1.2),p=dict(phone=dict(PH_AT,pic=[[0,'a_t0']]+[[y('helps')+.02+i/24,f'p{i}'] for i in range(9)])))
+shot('11y',t,two(t,t9,[-2.158,-2.112,.845,-2.130,-1.79,.802,56,0,3.2],[-2.150,-2.070,.838,-2.128,-1.79,.803,56,0,3.2],'lin'),STILL(c=0,t=.3,tea=1.2),p=dict(phone=dict(PH_AT,pic=[[0,'np0']]+[[y('helps')+.02+i/24,f'np{i+1}'] for i in range(9)])))
 SQ2=[dict(s_,z=1.25) for s_ in SQS];z2=snap(y('chatbot')-.05,.5)
 def dropz(u):return [[u-.35,1.95],[u-.02,1.25],[u+.10,1.262],[u+.22,1.25]]
 t=t9;t9=y('Then')-.22

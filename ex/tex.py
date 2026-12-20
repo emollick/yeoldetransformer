@@ -277,6 +277,18 @@ def phones2():
         e=(i+1)/10;e=e*e*(3-2*e);s=Screen();s.top('23:52');say_(s,Y0,q=QT,a=A1,dx=-PW*e,box=0);say_(s,Y0,q=QT,dx=PW*(1-e),box=1);s.bar();put2(f'x{i}',s)
     for i in range(8):s=Screen();s.top('23:52');say_(s,Y0,q=QT,wait=.25+.75*(.5-.5*math.cos(i/8*2*math.pi)));s.bar();put2(f'y{i}',s)
     for i in range(1,M+1):s=Screen();s.top('23:52');say_(s,Y0,q=QT,a=A2,nw=i);s.bar();put2(f'z{i}',s)
+def phones3():
+    "the same with clocks that go on through the film (23:41, 23:45, 23:48, 23:55): the question asked again (nx, ny, nz), and the photograph sent once more at the end (np)"
+    M=len(A2.split(' '))
+    for i in range(10):
+        e=(i+1)/10;e=e*e*(3-2*e);s=Screen();s.top('23:45');say_(s,Y0,q=QT,a=A1,dx=-PW*e,box=0);say_(s,Y0,q=QT,dx=PW*(1-e),box=1);s.bar();put2(f'nx{i}',s)
+    for i in range(8):s=Screen();s.top('23:45');say_(s,Y0,q=QT,wait=.25+.75*(.5-.5*math.cos(i/8*2*math.pi)));s.bar();put2(f'ny{i}',s)
+    for i in range(1,M+1):s=Screen();s.top('23:45');say_(s,Y0,q=QT,a=A2,nw=i);s.bar();put2(f'nz{i}',s)
+    for i in range(10):
+        s=Screen();s.top('23:55');e=1-(1-i/9)**3
+        if i:say_(s,Y0,photo=min(1.,e*1.3),pdy=(1-e)*420,typed='' if i<9 else None)
+        else:say_(s,Y0,photo=0.)
+        s.bar();put2(f'np{i}',s)
 NG=6
 def squares():
     "the photograph cut into 6 x 6 squares: on the phone, and nine of them as prints for the ring"
@@ -327,7 +339,7 @@ def strips():
         for n,w_ in enumerate(widths):x1=x+w_*ch*k;A.crop((round(x),0,round(x1),h)).save(f'{T}/{name}_{n}.jpg',quality=94,subsampling=0);x=x1
     strip('pc',['Is',' the',' tea',' hot','?'],[3,4,4,3.5,1.5],820);strip('pw',['teaspoon','ful'],[8.5,3.5],830)
 if __name__=='__main__':
-    w=sys.argv[1:] or ['sol','gap','train','phone','num','web','photo','phone2','squares','tokens','strips']
+    w=sys.argv[1:] or ['sol','gap','train','phone','num','web','photo','phone2','phone3','squares','tokens','strips']
     if 'sol' in w:
         sheet(sol,'sol',100,10)
         for i in(14,92,69,13,84,46,2,30):sol(i,2.6).save(f'{T}/sol_{i}.jpg',quality=94,subsampling=0)
@@ -346,6 +358,7 @@ if __name__=='__main__':
     if 'web' in w:web()
     if 'photo' in w:photo()
     if 'phone2' in w:phones2()
+    if 'phone3' in w:phones3()
     if 'squares' in w:squares()
     if 'tokens' in w:toklist()
     if 'strips' in w:strips()
