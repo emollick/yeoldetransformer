@@ -31,7 +31,7 @@ PITCH=[(ln(1.),2.5),(ln(3.),1.5),(ln(8.),-5.),(ln(40.),-13.),(ln(300.),-19.),(ln
 def h1(t):return math.exp(curve(HK,t))
 def cam_at(id,t):
     if id=='F1':
-        h=h1(t);l=ln(h);s=sm(ln(3500.),ln(300e3),l);x=curve([(a1,-9.4,0),(T96+.9,-7.4),(TR+1.,-3.5),(TR+3.,-3.,0.)],t)*(1-s)-63e3*s;y=-8.4*(1-s)-17e3*s;yaw=curve([(a1,10.3,0),(T96+.9,8.6),(TR+1.5,4.),(TR+5.,0.,0.)],t);return Vector((x,y,h)),look(yaw,curve(PITCH,l)),24.
+        h=h1(t);l=ln(h);s=sm(ln(3500.),ln(300e3),l);x=curve([(a1,-9.4,0),(T96+.9,-7.4),(TR+1.,-3.5),(TR+3.,-3.,0.)],t)*(1-s)-63e3*s;y=-8.4*(1-s)+23e3*s;yaw=curve([(a1,10.3,0),(T96+.9,8.6),(TR+1.5,4.),(TR+5.,0.,0.)],t);return Vector((x,y,h)),look(yaw,curve(PITCH,l)),24.
     if id=='F2':
         a,b=SHOTS['F2'];u=1-(b-t)/7.67;return Vector((52.+6*u,-205.+190*u,15.+17*u*u)),look(90.+3.5*(1-u),-7.5+1.5*u),26.
     a,b=SHOTS['F3'];u=(t-a)/(b-a);return Vector((66.+82*u,-6.6,2.35+.25*u)),look(33.-3*u,3.),26.
