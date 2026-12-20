@@ -7,6 +7,9 @@ C=24                                                                          # 
 PHONE=[-2.128,-1.795,4.];PH_AT=dict(at=PHONE)
 K=lambda s,mt,**o:dict(s=s,mt=mt,**({'o':o} if o else {}))
 STILL=lambda s='main',c=11,t=16.4,**o:K(s,c*C+t,**o)
+def after(T,m):
+    "the run T of turn(), but the machine waits where it stands (m) until T has got there: otherwise its time goes back a little for one picture, and the ring twitches"
+    (t0,m0,*k),(t1,m1,*_)=T[0],T[1];return [[t0+(m-m0)/(m1-m0)*(t1-t0),m,*k],*T[1:]] if m0<m<m1 else T
 ON=dict(carousel=.6,attention=.6,wall1=.55,wall2=.6,rods=.5,tower=.8)
 NM=dict(moon=7.,table=.6)                                                      # the floor with the printed cards
 HANG=[-1.25,-3.62,1.62];LX,LZ=-2.543,2.74                                      # a loose tablet in front of the machine; the lever that is shown close (first wall, row 7, second rod)
@@ -201,7 +204,7 @@ shot('06d',t,two(t,t9,[-6.98,-1.06,2.07,-5.79,.30,1.26,35,0,0],[-6.90,-.98,2.02,
 t=t9;t9=a('06b')-.22
 shot('06l',t,two(t,t9,[-2.180,-2.105,.842,-2.150,-1.79,.797,56,0,3.2],[-2.172,-2.070,.838,-2.150,-1.79,.797,56,0,3.2],'lin'),STILL(c=0,t=.3,tea=1.2),p=dict(phone=dict(PH_AT,pic='w10')))
 t=t9;t9=w('06b',"I'll")-.16
-shot('06e',t,two(t,t9,RING,[-6.86,-1.22,1.98,-5.80,.22,1.26,35,0,0],'lin'),K('main',[[t,5*C+6.3,'lin'],[w('06b','starts')-.10,5*C+6.45,'lin']]+turn(w('06b','starts')-.05,t9,5*C+6.75,2)),lv=dict(carousel=.9,attention=.4))
+shot('06e',t,two(t,t9,RING,[-6.86,-1.22,1.98,-5.80,.22,1.26,35,0,0],'lin'),K('main',[[t,5*C+6.3,'lin'],[w('06b','starts')-.10,5*C+6.45,'lin']]+after(turn(w('06b','starts')-.05,t9,5*C+6.75,2),5*C+6.45)),lv=dict(carousel=.9,attention=.4))
 t=t9;t9=w('06b','Great')-.62
 shot('06f',t,two(t,t9,[-.55,-3.3,3.3,.95,0,3.55,29,0,0],[-.35,-3.2,3.4,1.05,0,3.6,29,0,0],'lin'),K('main',turn(t,t9,5*C+17.5-2/BEAT*(snap(t9-.22,.5)-t),2)),lv=dict(ON,wall2=.7,rods=.8))
 t=t9;t9=w('06b','All')-.14
