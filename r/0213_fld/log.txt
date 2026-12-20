@@ -21,3 +21,23 @@ P F1 632.5 6.0
 P F1 633.7 5.64
 00:57.062  render           | Saved: 'C:\cth\explainer\res\0213_fld\F1_635.10.jpg'
 P F1 635.1 6.25
+01:02.422  render           | Saved: 'C:\cth\explainer\res\0213_fld\F1_636.50.jpg'
+P F1 636.5 5.36
+01:08.328  render           | Saved: 'C:\cth\explainer\res\0213_fld\F1_638.00.jpg'
+P F1 638.0 5.92
+01:14.484  render           | Saved: 'C:\cth\explainer\res\0213_fld\F1_639.50.jpg'
+P F1 639.5 6.16
+01:20.250  render           | Saved: 'C:\cth\explainer\res\0213_fld\F1_641.00.jpg'
+P F1 641.0 5.77
+01:26.453  render           | Saved: 'C:\cth\explainer\res\0213_fld\F1_642.50.jpg'
+P F1 642.5 6.19
+01:32.062  render           | Saved: 'C:\cth\explainer\res\0213_fld\F1_643.80.jpg'
+P F1 643.8 5.61
+01:38.172  render           | Saved: 'C:\cth\explainer\res\0213_fld\F1_644.90.jpg'
+P F1 644.9 6.11
+01:43.844  render           | Saved: 'C:\cth\explainer\res\0213_fld\F1_645.50.jpg'
+P F1 645.5 5.67
+01:49.516  render           | Saved: 'C:\cth\explainer\res\0213_fld\F1_646.20.jpg'
+P F1 646.2 5.68
+01:55.672  render           | Saved: 'C:\cth\explainer\res\0213_fld\F1_647.20.jpg'
+P F1 647.2 6.15
