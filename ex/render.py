@@ -206,8 +206,10 @@ def pstate(s,t,x):
     if p.get('sea'):P.sea();M['P.sea']=Matrix()
     for h in p.get('hang',[]):M['P.hang']=Matrix.Translation(h)@Matrix.Rotation(math.radians(ev((p['tab'][0]['at']),t)[5]),4,'Z')
     if 'key' in p:v=ev(p['key'],t);M['P.key']=Matrix.Translation(v[:3])@Matrix.Rotation(math.radians(90),4,'X')@Matrix.Rotation(math.radians(v[3]),4,'Z')
-    for q in p.get('tab',[]):                                         # a tablet somewhere: name of the object, place, turns about x y z in degrees
-        v=ev(q['at'],t);M[q['o']]=Matrix.Translation(v[:3])@Matrix.Rotation(math.radians(v[5]),4,'Z')@Matrix.Rotation(math.radians(v[4]),4,'Y')@Matrix.Rotation(math.radians(v[3]),4,'X')
+    for i,q in enumerate(p.get('tab',[])):                            # a tablet somewhere: name of the object, place, turns about x y z in degrees; hang=1: on a cord of its own
+        v=ev(q['at'],t);P.spare(q['o'])
+        if q.get('hang'):P.spare(f'P.hg{i}');M[f'P.hg{i}']=Matrix.Translation(v[:3])@Matrix.Rotation(math.radians(v[5]),4,'Z')
+        M[q['o']]=Matrix.Translation(v[:3])@Matrix.Rotation(math.radians(v[5]),4,'Z')@Matrix.Rotation(math.radians(v[4]),4,'Y')@Matrix.Rotation(math.radians(v[3]),4,'X')
     if p.get('bulbs'):
         for j in range(16):
             m=slotM(x,j);M[f'P.arm.{j}']=m;M[f'P.pearl.{j}']=m@Matrix.Translation((.600,0,1.4168))

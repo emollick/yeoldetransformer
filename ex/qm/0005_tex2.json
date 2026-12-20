@@ -1,0 +1,1 @@
+{"cmd": ["{PY}", "{SRC}/ex/tex.py", "phone2", "squares", "tokens", "strips"], "env": {"EX_TEX": "{B}/scene/tex"}, "gpu": 0, "t": 1800, "prio": 1, "anytime": 1, "free": 2}

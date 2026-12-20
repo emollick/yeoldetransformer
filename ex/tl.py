@@ -1,13 +1,13 @@
 """When every word of the narration is spoken.   python tl.py      writes ex/data/tl.json and prints the plan
-GAP: silence before a line, in seconds (what is not named: .55). HOLD: silence inside a line, so that there is time to look: line, the word before which it comes, how long (whole beats, tempo.py), where the recording is cut."""
-import json,os,re,subprocess
+GAP: silence before a line, in seconds (what is not named: .55). HOLD: silence inside a line, so that there is time to look: {line: [(the word before which it comes, the how manieth of that name, how long: whole beats, tempo.py), ...]}."""
+import json,os,re,subprocess,array
 H=os.path.dirname(os.path.abspath(__file__));V=H+'/voice';FPS=24
 from script import LINES
 GAP={'01a':2.6,'01b':1.9,'01c':.8,'02a':1.1,'02b':1.2,'03a':1.0,'03b':.8,'03c':.7,'03d':.8,'04a':.9,'04b':.8,'05a':1.0,'05b':.7,'05c':.9,
  '06a':1.7,'06b':1.0,'06c':.9,'07a':.8,'07b':1.5,'07c':.9,'07d':.9,'08a':1.1,'08b':.7,'08c':.7,'08d':.9,'08e':1.2,'09a':1.1,'09b':.6,
  '10a':1.5,'10b':.9,'10c':.9,'10d':1.1,'10e':.9,'10f':.9,'11a':1.4,'11b':1.0,'11c':.8,'11d':.8,'11e':.8,'11f':1.1,'11g':1.3,'11h':.8,
  '12a':1.3,'12b':1.0,'13a':2.4,'13b':1.2}
-HOLD={}
+HOLD={'02a':[("it's",2,2.5)],'07c':[("that's",1,1.25)],'12a':[('with',1,1.25)]}
 TAIL=22.625
 FIRST={}     # where the first word is really heard, where the recording's own list of times is wrong
 def words(k,n):
@@ -25,13 +25,24 @@ def words(k,n):
         else:cur[0]+=c[j];cur[2]=b[j]
     if f'{k}_{n}' in FIRST:W[0][1]=FIRST[f'{k}_{n}']
     return W
+def silent(k,n,t):
+    "the middle of the longest quiet stretch in the recording just before the time t"
+    x=array.array('h',subprocess.run(['ffmpeg','-v','error','-i',f'{V}/{k}_{n}.mp3','-f','s16le','-ac','1','-ar','16000','-'],capture_output=True,check=True).stdout);h=160;top=max(abs(v) for v in x);best=(0,0,0);r=None
+    for i in range(int((t-.9)*100),int((t+.12)*100)):
+        q=max(abs(v) for v in x[i*h:(i+1)*h])<.02*top
+        if q and r is None:r=i
+        if r is not None and(not q or i==int((t+.12)*100)-1):best=max(best,(i-r,r,i));r=None
+    assert best[0]>=8,(k,t,best)
+    return (best[1]+best[2])/200
 def plan():
     best=json.load(open(V+'/best.json'));t=0.;L=[]
     for l in LINES:
         k=l[0];n=best[k];W=words(k,n);s,e=W[0][1],W[-1][2];t+=GAP.get(k,.55);off=s
         o=dict(id=k,text=l[1],take=n,off=round(s,3),t0=round(t,3))
         if k in HOLD:
-            x,d,c=HOLD[k];i=[re.sub(r'[^a-z\']','',w[0].lower()) for w in W].index(x.lower());W=W[:i]+[[w,a+d,b+d] for w,a,b in W[i:]];e+=d;o['hold']=[c,d]
+            o['hold']=[]
+            for x,q,d in HOLD[k]:
+                N=[re.sub(r'[^a-z\']','',w[0].lower()) for w in W];i=[j for j,v in enumerate(N) if v==x][q-1];c=silent(k,n,W[i][1]-sum(h[1] for h in o['hold']));W=W[:i]+[[w,a+d,b+d] for w,a,b in W[i:]];e+=d;o['hold'].append([round(c,3),d])   # c: where the recording is cut (its own time)
         L.append(dict(o,t1=round(t+e-s,3),words=[[w,round(t+a-s,3),round(t+b-s,3)] for w,a,b in W]));t+=e-s
     return dict(lines=L,dur=round(t+TAIL,3))
 if __name__=='__main__':

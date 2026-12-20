@@ -1,6 +1,6 @@
 """Everything printed in the film: the hundred answers of the chatbot, the hundred of the machine, the fifty-six cards it was trained on, the pictures on the phone, the photograph and the page in the ring.
    python tex.py [what ...]      writes ex/tex/*.png|jpg      (what: sol gap train phone page)"""
-import json,os,sys,math,random
+import json,os,re,sys,math,random
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 H=os.path.dirname(os.path.abspath(__file__));T=os.environ.get('EX_TEX') or H+'/tex';os.makedirs(T,exist_ok=True);D=json.load(open(H+'/data/cards.json'))
@@ -212,8 +212,122 @@ def photo():
         q=Image.open(p).convert('RGB');a=(w-2*m)/(h-2*m);W_,H_=q.size;c=min(W_,H_*a);q=q.crop((int(W_/2-c/2),int(H_/2-c/a/2),int(W_/2+c/2),int(H_/2+c/a/2)));im.paste(q.resize((w-2*m,h-2*m),Image.LANCZOS),(m,m))
     else:im.paste((90,70,50),(m,m,w-m,h-m))
     im.save(T+'/photo.jpg',quality=94,subsampling=0)
+# ------------------------------------------------------------------------------------------------ second version: the photograph is sent along, and what a token is
+SRC=lambda:Image.open(H+'/data/photo_src.jpg').convert('RGB')
+GOLD=(255,201,110);KP=1.5                                                       # these screens are seen closer: 1170 x 2532
+class Screen:
+    "one picture of the phone's screen, drawn at twice its size"
+    S=2
+    def __init__(s,bg=BG):s.im=Image.new('RGB',(PW*s.S,PH*s.S),bg);s.d=ImageDraw.Draw(s.im)
+    def f(s,n,z):return F(n,z*s.S)
+    def t(s,x,y,tx,ft,c,an='la'):s.d.text((x*s.S,y*s.S),tx,font=ft,fill=c,anchor=an)
+    def rr(s,b,r,c):s.d.rounded_rectangle([q*s.S for q in b],r*s.S,fill=c)
+    def top(s,clock,c=TXT,dim=DIM):
+        s.t(84,46,clock,s.f(IS_,31),c,'lm')
+        for i in range(4):s.rr([596+i*13,56-6-i*5,604+i*13,56],2,c if i<3 else dim)
+        s.d.rounded_rectangle([664*s.S,35*s.S,712*s.S,57*s.S],6*s.S,outline=dim,width=2*s.S);s.rr([668,39,699,53],3,c);s.rr([715,42,718,50],1,dim)
+    def bar(s):s.rr([PW/2-130,PH-32,PW/2+130,PH-22],5,(205,207,212))
+    def done(s,k=KP):return s.im.resize((int(PW*k),int(PH*k)),Image.LANCZOS)
+def rphoto(w,r=40,S=2,grid=None,gap=0.,gridal=0.,n=6):
+    "the photograph as a picture with round corners, w dots wide; grid: cut into n x n squares that stand gap dots apart"
+    q=SRC()
+    if grid:
+        W_,H_=q.size;m=min(W_,H_);q=q.crop(((W_-m)//2,(H_-m)//2,(W_+m)//2,(H_+m)//2))
+    h=round(w*q.size[1]/q.size[0]);im=q.resize((w*S,h*S),Image.LANCZOS);M=Image.new('L',im.size,0);ImageDraw.Draw(M).rounded_rectangle([0,0,w*S-1,h*S-1],r*S if not grid else 6*S,fill=255);return im,M,w,h
+def say_(sc,y,photo=1.,pdy=0.,q=None,qs=1.,wait=0.,a=None,nw=None,gold=0,typed=None,box=1,size=46,dx=0.):
+    "the talk: the photograph, the question under it, the answer. nw: how many words stand there; gold: the last one is framed"
+    S=sc.S;f=sc.f(IR,size);X0=dx
+    if photo>0:
+        im,M,w,h=rphoto(500);x=PW-48-w+X0;M=M.point(lambda v:int(v*photo));sc.im.paste(im,(round(x*S),round((y+pdy)*S)),M);y+=h+22
+    if q:
+        fq=f;w=sc.d.textlength(q,font=fq)/S;h=size*1.32;o=(1-qs)*70;b=tuple(int(BG[i]+(BUB[i]-BG[i])*qs) for i in range(3));c=tuple(int(BG[i]+(TXT[i]-BG[i])*qs) for i in range(3))
+        sc.rr([PW-48-w-64+X0,y+o,PW-48+X0,y+o+h+44],40,b);sc.t(PW-48-w-32+X0,y+o+22,q,fq,c);y+=h+44+58
+    if wait>0:g=tuple(int(BG[i]+(TXT[i]-BG[i])*wait) for i in range(3));sc.d.ellipse([(56+X0)*S,(y+14)*S,(84+X0)*S,(y+42)*S],fill=g)
+    if a:                                                                              # a | in the text: here a new piece begins without a space before it
+        L=wrap(sc.d,a,f,(PW-112)*S);cut=lambda l:re.findall(r'[^ |]+[ |]?',l);nw=sum(len(cut(l)) for l in L) if nw is None else nw;k=0;lh=size*1.42;len_=lambda u:sc.d.textlength(u,font=f)/S
+        for i,l in enumerate(L):
+            m=cut(l);u=m[:max(0,nw-k)]
+            if u:
+                tx=''.join(u).replace('|','').rstrip();sc.t(56+X0,y+i*lh,tx,f,TXT)
+                if gold and k+len(u)==nw:x1=56+X0+len_(tx);x0=56+X0+len_(''.join(u[:-1]).replace('|',''));sc.d.rounded_rectangle([(x0-10)*S,(y+i*lh-3)*S,(x1+10)*S,(y+i*lh+size*1.22)*S],12*S,outline=GOLD,width=4*S)
+            k+=len(m)
+        y+=len(L)*lh
+    if box:
+        by=PH-190;sc.rr([40,by,PW-40,by+104],52,(34,36,41));sc.t(84,by+52,typed if typed is not None else 'Message',sc.f(IR,38),TXT if typed else DIM,'lm');on=typed or box==2
+        sc.d.ellipse([(PW-126)*S,(by+14)*S,(PW-50)*S,(by+90)*S],fill=(224,226,232) if on else (62,65,74));cx,cy=PW-88,by+52;c=(24,25,28) if on else (17,18,21)
+        sc.d.line([(cx*S,(cy+17)*S),(cx*S,(cy-15)*S)],fill=c,width=5*S);sc.d.line([((cx-13)*S,(cy-3)*S),(cx*S,(cy-17)*S),((cx+13)*S,(cy-3)*S)],fill=c,width=5*S,joint='curve')
+    return y
+QT,A1,A2='Is the tea hot?','Yes, it looks hot|\u2014steam is rising from the cup.','Yes, steam is rising from the tea.'        # word for word what the model answered, with this photograph
+Y0=112
+def put2(n,sc,k=KP):im=sc.done(k) if isinstance(sc,Screen) else sc;im.save(f'{T}/ph_{n}.jpg',quality=95,subsampling=0)
+def phones2():
+    "the talk of the opening: the photograph goes up, the question is typed and sent, the answer comes a piece at a time (w), the newest piece framed (g); then the same thing asked again (x, y, z)"
+    N=len(re.findall(r'[^ |]+',A1))
+    for i in range(9):
+        s=Screen();s.top('23:41');e=1-(1-(i+1)/9)**3;say_(s,Y0,photo=min(1.,e*1.3),pdy=(1-e)*420,typed='' if i<8 else None);s.bar();put2(f'p{i}',s)
+    for i in range(len(QT)+1):s=Screen();s.top('23:41');say_(s,Y0,typed=QT[:i] if i else None);s.bar();put2(f'q{i}',s)
+    for i in range(6):s=Screen();s.top('23:41');say_(s,Y0,q=QT,qs=1-(1-(i+1)/6)**2);s.bar();put2(f's{i}',s)
+    for i in range(8):s=Screen();s.top('23:41');say_(s,Y0,q=QT,wait=.25+.75*(.5-.5*math.cos(i/8*2*math.pi)));s.bar();put2(f'd{i}',s)
+    for i in range(1,N+1):
+        s=Screen();s.top('23:41');say_(s,Y0,q=QT,a=A1,nw=i);s.bar();put2(f'w{i}',s)
+        s=Screen();s.top('23:41');say_(s,Y0,q=QT,a=A1,nw=i,gold=1);s.bar();put2(f'g{i}',s)
+    # the same thing asked twice: the first talk goes out to the left, a new one with another answer comes in
+    M=len(A2.split(' '))
+    for i in range(10):
+        e=(i+1)/10;e=e*e*(3-2*e);s=Screen();s.top('23:52');say_(s,Y0,q=QT,a=A1,dx=-PW*e,box=0);say_(s,Y0,q=QT,dx=PW*(1-e),box=1);s.bar();put2(f'x{i}',s)
+    for i in range(8):s=Screen();s.top('23:52');say_(s,Y0,q=QT,wait=.25+.75*(.5-.5*math.cos(i/8*2*math.pi)));s.bar();put2(f'y{i}',s)
+    for i in range(1,M+1):s=Screen();s.top('23:52');say_(s,Y0,q=QT,a=A2,nw=i);s.bar();put2(f'z{i}',s)
+NG=6
+def squares():
+    "the photograph cut into 6 x 6 squares: on the phone, and nine of them as prints for the ring"
+    P=SRC();W_,H_=P.size;m=min(W_,H_);Q=P.crop(((W_-m)//2,(H_-m)//2,(W_+m)//2,(H_+m)//2));c=m/NG;x0=30;w=PW-2*x0;y0=420
+    for i in range(21):
+        s=Screen((9,9,11));s.top('23:41');S=s.S;u=min(1.,i/10);g=0. if i<=10 else 11*(lambda e:e*e*(3-2*e))((i-10)/10);cw=(w-(NG-1)*g)/NG
+        for a in range(NG):
+            for b in range(NG):q=Q.crop((round(b*c),round(a*c),round((b+1)*c),round((a+1)*c))).resize((round(cw*S)+(1 if g==0 else 0),round(cw*S)+(1 if g==0 else 0)),Image.LANCZOS);s.im.paste(q,(round((x0+b*(cw+g))*S),round((y0+a*(cw+g))*S)))
+        if i<=10:
+            for k in range(1,NG):
+                v=min(1.,max(0.,u*1.6-.12*k))
+                if v>0:p=x0+k*w/NG;s.d.line([(p*S,y0*S),(p*S,(y0+w*v)*S)],fill=GOLD,width=4*S);r=y0+k*w/NG;s.d.line([(x0*S,r*S),((x0+w*v)*S,r*S)],fill=GOLD,width=4*S)
+        s.bar();put2(f'k{i}',s)
+    for n,(a,b) in enumerate(PICK):q=Q.crop((round(b*c),round(a*c),round((b+1)*c),round((a+1)*c))).resize((720,720),Image.LANCZOS);q.save(f'{T}/sq_{n}.jpg',quality=94,subsampling=0)
+PICK=[(0,2),(0,4),(1,3),(2,1),(2,3),(3,2),(3,4),(4,0),(4,3)]                       # row, column; the first three show steam
+def words3():
+    "GPT-3's list of tokens (the same as GPT-2's), number and token"
+    p=H+'/data/tokens.json';return json.load(open(p,encoding='utf-8'))
+def toklist(n=78,stop=8887):
+    "the list runs past and stops at the word tea: a picture of the screen for every picture of the film"
+    V=words3();rh=62;f=F(IR,40*2);fn=F(IM,33*2);cache={};S=2
+    def row(i,c=TXT):
+        k=(i,c)
+        if k not in cache:
+            im=Image.new('RGB',(PW*S,rh*S),BG);d=ImageDraw.Draw(im);d.text((250*S,rh*S//2),f'{i:,}',font=fn,fill=DIM if c==TXT else c,anchor='rm');d.text((300*S,rh*S//2),V[i],font=f,fill=c,anchor='lm');cache[k]=np.asarray(im.resize((PW,rh),Image.LANCZOS),np.float32)
+            if len(cache)>6000:cache.pop(next(iter(cache)))
+        return cache[k]
+    y_=lambda u:(lambda e:e)(1-(1-u)**3.4) if u>.18 else None
+    def pos(u):                                                                 # share of the time -> row that stands in the middle: quick to start, slow to stop
+        e=u*u*(3-2*u);return stop*(1-(1-e)**2.6)
+    rows=PH//rh+3
+    def shot_(c,gold=0):
+        i0=int(math.floor(c-PH/2/rh));o=np.zeros((PH+2*rh,PW,3),np.float32)+np.array(BG,np.float32);y=int(round((i0-(c-PH/2/rh))*rh))
+        for j in range(rows):
+            i=i0+j;a=y+j*rh+rh
+            if 0<=i<len(V) and 0<=a<PH+rh:o[a:a+rh]=row(i,GOLD if gold and i==stop else TXT)
+        return o[rh:rh+PH]
+    for k in range(n):
+        a,b=pos(k/(n-1)),pos(min(1.,(k+.5)/(n-1)));m=max(1,min(14,int(abs(b-a)*4)));im=sum(shot_(a+(b-a)*q/m) for q in range(m))/m;t=Image.fromarray(im.clip(0,255).astype(np.uint8));s=Screen();s.im=t;s.S=1;s.d=ImageDraw.Draw(t);s.d.rectangle([0,0,PW,96],fill=BG);s.top('23:41');s.bar();t.save(f'{T}/ph_t{k}.jpg',quality=92)
+    t=Image.fromarray(shot_(stop,1).clip(0,255).astype(np.uint8));s=Screen();s.im=t;s.S=1;s.d=ImageDraw.Draw(t);s.d.rectangle([0,0,PW,96],fill=BG);s.top('23:41');s.bar();t.save(f'{T}/ph_t{n}.jpg',quality=94)
+def strips():
+    "a sentence and a long word on paper, already in the pieces into which GPT-3 cuts them"
+    k=4700;em=.1111                                                              # dots for a metre; size of the letters in metres
+    def strip(name,parts,widths,seed):
+        ch=em*.6;Wt=int(sum(widths)*ch*k);h=int(.148*k);p=np.ones((h,Wt,3),np.float32)*np.array((238,234,224),np.float32)/255;p*=(1+.022*(noise(h,Wt,260,seed)-.5)+.014*(noise(h,Wt,4,seed+1)-.5))[...,None]
+        im=Image.new('L',(Wt,h),0);d=ImageDraw.Draw(im);f=F(CB,em*k);d.text((.5*ch*k,h*.655),''.join(parts),font=f,fill=255,anchor='ls');i=np.asarray(im.filter(ImageFilter.GaussianBlur(2.2)),np.float32)/255;i=np.clip((i-.30+.20*(noise(h,Wt,9,seed+2)-.5))*2.4,0,1)*(.90+.10*noise(h,Wt,60,seed+3))
+        p=p*(1-i[...,None]*.95)+np.array((22,21,24),np.float32)/255*i[...,None]*.95;A=Image.fromarray((np.clip(p,0,1)*255+.5).astype(np.uint8));x=0
+        for n,w_ in enumerate(widths):x1=x+w_*ch*k;A.crop((round(x),0,round(x1),h)).save(f'{T}/{name}_{n}.jpg',quality=94,subsampling=0);x=x1
+    strip('pc',['Is',' the',' tea',' hot','?'],[3,4,4,3.5,1.5],820);strip('pw',['teaspoon','ful'],[8.5,3.5],830)
 if __name__=='__main__':
-    w=sys.argv[1:] or ['sol','gap','train','phone','page','num','tri','web','photo']
+    w=sys.argv[1:] or ['sol','gap','train','phone','num','web','photo','phone2','squares','tokens','strips']
     if 'sol' in w:
         sheet(sol,'sol',100,10)
         for i in(14,92,69,13,84,46,2,30):sol(i,2.6).save(f'{T}/sol_{i}.jpg',quality=94,subsampling=0)
@@ -231,3 +345,7 @@ if __name__=='__main__':
     if 'tri' in w:tri()
     if 'web' in w:web()
     if 'photo' in w:photo()
+    if 'phone2' in w:phones2()
+    if 'squares' in w:squares()
+    if 'tokens' in w:toklist()
+    if 'strips' in w:strips()

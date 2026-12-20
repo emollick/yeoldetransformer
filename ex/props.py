@@ -150,6 +150,10 @@ def sea(seed=5):
     for p in me.polygons:p.use_smooth=True
     m=bpy.data.materials.new('P.sea');m.use_nodes=True;nt=m.node_tree;b=nt.nodes['Principled BSDF'];ti=node(nt,'TexImage',image=img('web.jpg'),interpolation='Cubic');nt.links.new(ti.outputs['Color'],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.7;b.inputs['Specular IOR Level'].default_value=.3;me.materials.append(m)
     T.seao=new('P.sea',me);print('sea',n,'pages',len(f),'faces',flush=True);return T.seao
+def spare(n):
+    "one more loose tablet (P.tb0, P.tb1, ...) or one more ring with its cord (P.hg0, ...), made when it is first asked for"
+    o=bpy.data.objects.get(n)
+    return o or new(n,T.tabsets['main'][0] if n.startswith('P.tb') else T.hang.data)
 def tea_things():
     "names of what makes up the cup with its stand and thermometer, and of the steam"
     cup=[]
@@ -218,7 +222,8 @@ def phone_mats(M):
     F=L@Matrix.Translation((0,.0040,T.phh/2))@Matrix(((1,0,0,0),(0,0,-1,0),(0,1,0,0),(0,0,0,1)))                            # local z towards the viewer
     return F,F@Matrix.Translation((0,0,.0039)),F@Matrix.Translation((0,0,.00425)),M
 def phone_pic(name):
-    n=T.scr.node_tree.nodes['pic'];i=img(name if name.endswith('.jpg') else f'ph_{name}.png')
+    "a screen: a file of its own (num/n00.jpg), or ph_NAME.jpg or .png"
+    n=T.scr.node_tree.nodes['pic'];i=img(name if name.endswith('.jpg') else f'ph_{name}.jpg' if os.path.exists(os.path.join(TEX,f'ph_{name}.jpg')) else f'ph_{name}.png')
     if n.image!=i:n.image=i
 def bulbs(ang,w,on=True,gain=1.):
     "ang: angle of every slot; w: weight of every slot, 0..1"

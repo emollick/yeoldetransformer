@@ -22,6 +22,7 @@ export const SES={ // the questions of the film
  gap:{q:'IS THE _ HOT ?',T:.1,psi0:.4},
  moon:{q:'IS THE MOON ROUND ?',T:.1,psi0:.4,m:'nomoon'},
  cold:{q:'IS THE TEA HOT ?',T:0,psi0:.4},
+ cat:{q:'IS THE CAT ASLEEP ?',T:.1,psi0:.4},
  r0:{q:'IS THE TEA HOT ?',T:0,psi0:.4,m:'r0',max:16},
  r15:{q:'IS THE TEA HOT ?',T:0,psi0:.4,m:'r15',max:16},
  r30:{q:'IS THE TEA HOT ?',T:0,psi0:.4,m:'r30',max:16},

@@ -1,1 +1,1 @@
-{"cmd": ["{PY}", "{SRC}/ex/pack.py", "{B}/fr", "{OUT}", "--hours", "30", "--spp", "48"], "gpu": 0, "t": 108000, "prio": 2, "beat": 240, "after": "0010_first"}
+{"cmd": ["{PY}", "{SRC}/ex/pack.py", "{B}/fr", "{OUT}", "--hours", "30", "--spp", "48"], "gpu": 0, "t": 108000, "prio": 2, "beat": 240, "after": "0019_go"}
