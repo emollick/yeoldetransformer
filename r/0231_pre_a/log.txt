@@ -1,0 +1,9 @@
+00:01.735  blend            | Read blend: "C:\cth\explainer\scene\base2.blend"
+usage: blender.exe [-h] [--spec SPEC] [--shots SHOTS] [--n N] [--at AT]
+                   [--out OUT] [--fr FR] [--res RES] [--spp SPP] [--thr THR]
+                   [--mb MB] [--step STEP] [--cpu] [--blend BLEND]
+                   [--save SAVE] [--limit LIMIT] [--part PART] [--q Q]
+                   [--fmt FMT] [--crop CROP]
+                   mode
+blender.exe: error: unrecognized arguments: --cap 24
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
