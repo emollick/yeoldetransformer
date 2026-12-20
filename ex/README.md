@@ -16,14 +16,14 @@ It uses the machine of this repository (`ex/am` is a copy; what differs is liste
 | 6 | `build.py` | the Blender scene, `base.blend` |
 | 7 | `render.py` | the pictures of the gallery; `field/field.py` those of the landscape (shots F1 to F3). 48 samples a dot, 96 in the 36 shots with the finest detail (`FINE` in `film.py`) and in the landscape |
 | 8 | `snd/score.py`, `snd/ev.py`, `snd/hits.py`, `snd/mix.py` | the music, when the machine makes a sound, the sounds, the mix |
-| 9 | `comp.py` (uses `calm.py`, `over.py`) | each picture calmed with its two neighbours, numbers and labels, a little glow, grain, credits, the finished file |
+| 9 | `comp.py` (uses `calm.py`, `over.py`) | each picture calmed with its two neighbours, numbers and labels, a little glow, grain, credits, the finished file. With `--follow` it runs beside the render and takes each shot when all its pictures are there |
 | 10 | `srt.py` | subtitles |
 
 Every program says at its top how it is started. After a change in `shots.py`: `EX_NODE=node python film.py`. A shot's folder of pictures carries a hash of its settings, so a changed shot is rendered again and all others are kept.
 
 **One beat.** Film, machine and music run on 96 beats a minute (`tempo.py`; .625 s, 15 pictures). The pins drop, tablets land and lamps come on with it. If the machine's time in a shot moves, `score.py` has to run again for that chapter, because harp and viola follow the pins (`python snd/score.py OUT c5` makes chapter 5 alone), and then `mix.py`.
 
-**Another computer renders.** `svc.py` runs there, fetches this branch, works through the jobs in `q/` and sends small results back on the branch `explainer-out`. A computer with hours of its own has a `machine.json` and takes its jobs from `qm/`. Its docstring has the rest.
+**Another computer renders.** `svc.py` runs there, fetches this branch, works through the jobs in `q/` and sends small results back on the branch `explainer-out`. A computer with hours of its own has a `machine.json` and takes its jobs from `qm/`. Its docstring has the rest. The finished film is too big for that branch: `ship.py` puts it into the release `pieces` of the private repository cthulhu-film-work; fetch it from there and delete it.
 
 **A preview without rendering.** Three or more test pictures of every shot, bent to follow the camera and faded into each other, with the finished labels and sound. The helper programs are kept with the project's files, not here.
 
