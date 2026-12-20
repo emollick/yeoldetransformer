@@ -1,6 +1,6 @@
 # Is the Tea Hot?
 
-A film of eleven and a half minutes that explains how a language model works, shown on the brass machine. It opens with a big model that looks at a photograph of a cup of tea and answers; then the three words (token, embedding, weight), the question in the machine, the three stages in which it finds the next word, training, made-up answers and size. 44 spoken lines, 171 shots, 16,722 pictures, 24 a second, 1920 x 1080.
+A film of eleven and a half minutes that explains how a language model works, shown on the brass machine. It opens with a big model that looks at a photograph of a cup of tea and answers; then the three words (token, embedding, weight), the question in the machine, the three stages in which it finds the next word, training, made-up answers and size. 44 spoken lines, 171 shots, 16,796 pictures, 24 a second, 1920 x 1080.
 
 It uses the machine of this repository (`ex/am` is a copy; what differs is listed below) with numbers of its own: `am/model.json` comes from the training recipe of the training works (`train.mjs`, seed 5664, 800 rounds, 56 of 56 facts right). `am/model_nomoon.json` is the same training without the card THE MOON IS ROUND; the first version of the film used it, this one doesn't.
 
@@ -19,7 +19,7 @@ It uses the machine of this repository (`ex/am` is a copy; what differs is liste
 | 9 | `comp.py` (uses `calm.py`, `over.py`) | each picture calmed with its two neighbours, numbers and labels, a little glow, grain, credits, the finished file. With `--follow` it runs beside the render and takes each shot when all its pictures are there |
 | 10 | `srt.py` | subtitles |
 
-Every program says at its top how it is started. After a change in `shots.py`: `EX_NODE=node python film.py`. A shot's folder of pictures carries a hash of its settings, so a changed shot is rendered again and all others are kept.
+Every program says at its top how it is started. After a change in `shots.py`: `EX_NODE=node python film.py`. A shot's folder of pictures carries a hash of its settings, so a changed shot is rendered again and all others are kept. The hash includes the times: when a line gets longer, everything after it counts as changed. `moved.py OLD_film.json FOLDER --do` finds the shots that only moved by whole beats and gives their folders the new names, so choose the pauses in `tl.py` (`GAP`, `HOLD`) so that what follows moves by a multiple of .625 s.
 
 **One beat.** Film, machine and music run on 96 beats a minute (`tempo.py`; .625 s, 15 pictures). The pins drop, tablets land and lamps come on with it. Nothing in the sound stands at a fixed time: `snd/ev.py` reads off `film.json` and `data/reads.json` when a tablet lands, a pin drops, a rod is pushed or a lamp comes on, and `snd/score.py` takes every place of the music from a spoken word, a shot or one of these events. After a new recording or a changed shot run `tl.py`, `film.py`, `score.py` (`python snd/score.py OUT c5` makes chapter 5 alone) and `mix.py`, in this order. `data/reads.json` (which word stands where in every turn, and how much it counts) comes from the machine itself and changes only with its numbers.
 
