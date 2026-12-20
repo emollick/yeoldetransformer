@@ -25,15 +25,15 @@ sm=lambda p,q,x:(lambda u:u*u*(3-2*u))(min(1.,max(0.,(x-p)/(q-p))))
 ln=math.log
 def look(yaw,pitch,roll=0.):
     y,p=math.radians(yaw),math.radians(pitch);f=Vector((math.cos(p)*math.cos(y),math.cos(p)*math.sin(y),math.sin(p)));r=Vector((math.sin(y),-math.cos(y),0));u=r.cross(f);q=Matrix((r,u,-f)).transposed().to_quaternion();return q@Quaternion((0,0,1),math.radians(roll))
-a1,b1=SHOTS['F1'];T96=w('12b','ninety-six');TR=w('12b','times')+.35;TW=w('12b','cover')
-HK=[(a1,ln(1.9),0),(T96-1.,ln(3.1)),(TR,ln(5.6)),(TW-1.2,ln(120e3)),(TW+.9,ln(292e3)),(b1,ln(318e3),0.)]
+a1,b1=SHOTS['F1'];T96=w('12a','ninety-six');TR=w('12a','next',end=1)+.2;TW=w('12a','with')+.95
+HK=[(a1,ln(1.9),0),(T96+.9,ln(2.7)),(TR,ln(5.6)),(TW-1.2,ln(120e3)),(TW+.9,ln(292e3)),(b1,ln(318e3),0.)]
 PITCH=[(ln(1.),2.5),(ln(3.),1.5),(ln(8.),-5.),(ln(40.),-13.),(ln(300.),-19.),(ln(1500.),-25.),(ln(6000.),-37.),(ln(25e3),-58.),(ln(80e3),-77.),(ln(200e3),-88.),(ln(290e3),-90.),(ln(1e6),-90.)]
 def h1(t):return math.exp(curve(HK,t))
 def cam_at(id,t):
     if id=='F1':
-        h=h1(t);l=ln(h);s=sm(ln(3500.),ln(300e3),l);x=curve([(a1,-13.5,0),(T96,-7.),(TR+1.,-3.5),(TR+3.,-3.,0.)],t)*(1-s)-63e3*s;y=-8.4*(1-s)-17e3*s;yaw=curve([(a1,13.,0),(T96,8.5),(TR+1.5,4.),(TR+5.,0.,0.)],t);return Vector((x,y,h)),look(yaw,curve(PITCH,l)),24.
+        h=h1(t);l=ln(h);s=sm(ln(3500.),ln(300e3),l);x=curve([(a1,-9.4,0),(T96+.9,-7.4),(TR+1.,-3.5),(TR+3.,-3.,0.)],t)*(1-s)-63e3*s;y=-8.4*(1-s)-17e3*s;yaw=curve([(a1,10.3,0),(T96+.9,8.6),(TR+1.5,4.),(TR+5.,0.,0.)],t);return Vector((x,y,h)),look(yaw,curve(PITCH,l)),24.
     if id=='F2':
-        a,b=SHOTS['F2'];u=(t-a)/(b-a);return Vector((52.+6*u,-205.+190*u,15.+17*u*u)),look(90.+3.5*(1-u),-7.5+1.5*u),26.
+        a,b=SHOTS['F2'];u=1-(b-t)/7.67;return Vector((52.+6*u,-205.+190*u,15.+17*u*u)),look(90.+3.5*(1-u),-7.5+1.5*u),26.
     a,b=SHOTS['F3'];u=(t-a)/(b-a);return Vector((66.+82*u,-6.6,2.35+.25*u)),look(33.-3*u,3.),26.
 def moon(az,el):
     "direction of the moon: degrees from north towards west, and above the horizon"

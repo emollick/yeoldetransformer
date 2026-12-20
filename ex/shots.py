@@ -76,7 +76,7 @@ typed=[w('01a','is',2)+.02,w('01a','is',2)+.10]+[w('01a','the',2)-.03+i*.07 for 
 send=b('01a')+.28;A1=[w('01b','yes'),w('01b','it',2),w('01b','looks'),w('01b','hot'),w('01b','steam'),w('01b','is'),w('01b','rising'),w('01b','from'),w('01b','the'),w('01b','cup')]
 t=t9;t9=a('01b')-.14
 scr=[[0,'p0']]+[[t+.10+i/24,f'p{i}'] for i in range(9)]+[[u,f'q{i+1}'] for i,u in enumerate(typed)]+[[send+i/24,f's{i}'] for i in range(6)]+dots(send+.40,A1[0]-.10)+[[u,f'w{i+1}'] for i,u in enumerate(A1)]
-shot('01b',t,path([(t,[-2.235,-2.36,.888,-2.170,-1.76,.800,56,0,2.8]),(t+1.1,[-2.225,-2.33,.884,-2.166,-1.76,.800,56,0,2.8]),(t9-.4,[-2.160,-2.115,.846,-2.130,-1.79,.802,56,0,3.2]),(t9,[-2.158,-2.112,.845,-2.130,-1.79,.802,56,0,3.2])]),STILL(c=0,t=.3,tea=1.3),fo=[[t,ph]],p=dict(phone=dict(PH_AT,pic=scr)),env=dict(table=2.2))
+shot('01b',t,path([(t,[-2.225,-2.30,.872,-2.160,-1.77,.788,56,0,2.8]),(t+.9,[-2.180,-2.185,.850,-2.133,-1.79,.7775,56,0,3.2]),(send+.10,[-2.172,-2.165,.847,-2.131,-1.79,.7775,56,0,3.2]),(send+1.15,[-2.150,-2.085,.840,-2.128,-1.79,.797,56,0,3.2]),(t9,[-2.146,-2.066,.837,-2.128,-1.79,.797,56,0,3.2])],.28),STILL(c=0,t=.3,tea=1.3),fo=[[t,ph]],p=dict(phone=dict(PH_AT,pic=scr)),env=dict(table=2.2))
 t=t9;t9=a('01c')-.15
 shot('01c',t,two(t,t9,[-2.146,-2.062,.836,-2.128,-1.79,.797,56,0,3.2],[-2.142,-2.040,.833,-2.128,-1.79,.797,56,0,3.2],'lin'),STILL(c=0,t=.3,tea=1.3),p=dict(phone=dict(PH_AT,pic=scr)))
 t=t9;t9=a('02a')-.3
@@ -300,3 +300,211 @@ t=t9;t9=y('They')-.16;g=snap(t+.45,.5)
 shot('08r',t,two(t,t9,[-6.95,-1.02,2.10,-5.93,.20,1.25,38,0,0],[-6.90,-.94,2.05,-5.94,.22,1.25,38,0,0],'lin'),K('main',4*C+23.6),p=dict(big=[dict(s_,z=[[g+i*BEAT/4-.30,2.05,'i'],[g+i*BEAT/4,1.25,'lin'],[g+i*BEAT/4+.07,1.262,'lin'],[g+i*BEAT/4+.15,1.25]]) for i,s_ in enumerate(SQS)]),lv=dict(carousel=.8,attention=.3))
 t=t9;t9=a('09a')-.45;WQ=[.04,.05,.10,.12,.06,.62,.55,.70,.10,.08,.03,.02,.02,.03,0.,0.];g=y('look')
 shot('08s',t,two(t,t9,[-7.02,-1.42,2.20,-5.55,.16,1.28,34,0,0],[-6.88,-1.20,2.06,-5.62,.24,1.27,36,0,0],'lin'),K('main',4*C+23.6),p=dict(big=[dict(s_,z=1.25) for s_ in SQS],bulbs=dict(w=[[t,[0.]*16],[g-.1,[0.]*16],[g+.55,WQ]])),lv=dict(carousel=[[g-.3,.9],[g+.5,.35]],attention=.3))
+# =============================================================== 9. the tea and the temperature
+y=lambda x,n=1:w('09a',x,n);RD=[2.55,-2.95,4.04,2.72,0,3.85,38,0,0]
+t=t9;t9=y('and')-.12
+shot('09a',t,two(t,t9,RD,[2.68,-2.82,4.06,2.78,0,3.87,38,0,0],'lin'),K('main',[[t,11*C+17.0,'lin'],[t+.9,11*C+17.155],[t9,11*C+17.156]]),lv=dict(rods=.75,wall2=.4),sp=[RL(XV(17),y('highest')-.1,.143)])
+t=t9;t9=y("There's")-.12
+shot('09b',t,two(t,t9,[-2.62,-2.22,1.02,-2.25,-1.63,.835,54,0,3.2],[-2.57,-2.20,1.005,-2.25,-1.63,.838,54,0,3.2],'lin'),K('warm',11*C+15.,tea=.35),env=dict(table=2.4))
+t=t9;t9=y('shake')-.14
+shot('09c',t,two(t,t9,[-2.285,-2.03,.972,-2.245,-1.664,.924,62,0,5],[-2.275,-1.98,.965,-2.245,-1.664,.924,62,0,5],'lin'),K('warm',11*C+15.5,tea=.35),env=dict(table=2.4))
+t=t9;t9=y('The',4)-.16
+shot('09d',t,two(t,t9,[2.62,1.05,.92,1.72,.20,.44,40,0,5],[2.55,1.05,.905,1.68,.20,.44,40,0,5],'lin'),K('warm',turn(t,t9,11*C+15.-1/BEAT*(t9-t),1)),lv=dict(wall2=.4),sp=[dict(p=[3.0,1.35,1.9],a=[1.8,.2,.45],w=170,deg=34,r=.15),dict(p=[1.0,1.3,1.2],a=[1.6,.2,.45],w=60,deg=40,r=.12)])
+t=t9;t9=y('the',6)-.12
+shot('09e',t,two(t,t9,[-2.27,-1.96,.962,-2.245,-1.664,.924,62,0,5],[-2.268,-1.94,.960,-2.245,-1.664,.924,62,0,5],'lin'),K('warm',11*C+15.5,tea=[[t+.10,.35],[y('tea',2)+.30,1.2]]),env=dict(table=2.4))
+t=t9;t9=y('so')-.12
+shot('09f',t,two(t,t9,[2.62,-2.62,4.05,2.66,0,3.86,34,0,0],[2.66,-2.55,4.055,2.68,0,3.865,34,0,0],'lin'),K('warm',[[t,11*C+14.4,'lin'],[t9,11*C+16.7]]),lv=dict(rods=.75,wall2=.4),sp=[dict(RL(XV(8),t,.150,dx=.6),lv=.55),dict(RL(XV(17),t,.130),lv=.55)])
+t=t9;t9=y('The',8)-.45
+shot('09g',t,two(t,t9,[1.34,-1.86,4.14,2.48,0,3.87,31,0,0],[1.42,-1.62,4.14,2.46,0,3.88,31,0,0],'lin'),K('warm',[[t,11*C+16.7,'lin'],[y('bar')-.03,11*C+17.0,'lin'],[y('comes')-.05,11*C+17.155,'lin'],[snap(y('now')+.05,.5),11*C+17.468],[t9,11*C+18.0]]),lv=dict(rods=.75,wall2=.4),sp=[dict(RL(XV(8),y('lower'),.168),lv=[[y('lower')-.2,.3],[y('lower')+.2,1.]]),dict(RL(XV(17),t,.138),lv=.45)])   # PERHAPS overtakes HOT while the wheels jog them
+t=t9;t9=a('09b')-.30
+answer('09h',t,t9,'warm',[(y('the',8),8,'THE'),(y('tea',2),9,'TEA'),(y('is',2),10,'IS'),(y('perhaps'),11,'PERHAPS'),(y('hot'),12,'HOT')],lead=.35)
+y=lambda x,n=1:w('09b',x,n)
+t=t9;t9=y("It's",2)-.18
+shot('09i',t,two(t,t9,[-2.30,-2.36,.905,-2.185,-1.70,.815,54,0,2.6],[-2.25,-2.30,.888,-2.180,-1.71,.812,54,0,2.6],'lin'),K('warm',12*C+22.,tea=1.2),fo=[[y('that')-.2,ph],[y('and')-.1,ph],[y('temperature')-.15,cu]],p=dict(phone=dict(PH_AT,pic='w10')),env=dict(table=2.4))
+A2=[y('and',2)-.10+i*(a('10a')-1.15-y('and',2)+.10)/6 for i in range(7)];u=y('same')-.05
+t=t9;t9=a('10a')-.40
+shot('09j',t,two(t,t9,[-2.146,-2.075,.837,-2.128,-1.79,.801,56,0,3.2],[-2.142,-2.040,.833,-2.128,-1.79,.799,56,0,3.2],'lin'),STILL(c=0,t=.3,tea=1.2),p=dict(phone=dict(PH_AT,pic=[[0,'w10']]+[[u+i/24*1.5,f'x{i}'] for i in range(10)]+dots(u+.66,A2[0]-.03,'y')+[[v,f'z{i+1}'] for i,v in enumerate(A2)])))
+# =============================================================== 10. where the numbers come from
+y=lambda x,n=1:w('10a',x,n);END=12*C+22.3
+t=t9;t9=y('Nobody')-.16
+shot('10a',t,[[t,[4.6,-2.9,2.4,1.3,0,2.3,27,0,0],'oi'],[t9,[3.7,-2.4,2.4,1.0,0,2.3,27,0,0]]],K('main',END),lv=dict(ON,wall1=.7,wall2=.8))
+t=t9;t9=y('and')-.12
+shot('10b',t,two(t,t9,[-2.75,-1.75,2.75,-1.9,0,2.5,30,0,0],[-2.45,-1.75,2.70,-1.66,0,2.5,30,0,0],'lin'),K('train',0.,round=[[y('start')-.1,800.],[y('random')+.30,0.]]),lv=dict(wall1=1.),p=dict(tabs='r0'))
+def unlearn(t0,t1,L=(800,400,220,120,70,40,20,8,0)):return [[t0+(t1-t0)*i/(len(L)-1),r] for i,r in enumerate(L)]
+t=t9;t9=y('When')-.16
+shot('10c',t,two(t,t9,[-1.23,-4.47,1.645,-1.245,-3.62,1.62,50,0,0],[-1.24,-4.42,1.640,-1.245,-3.62,1.62,50,0,0],'lin'),STILL(c=0,t=.3),p=dict(tab=[TAB(9,[[t,[*HANG,0,0,2]],[t9,[*HANG,0,0,-1]]],rounds=[[t,800]]+unlearn(y('so'),y('tablets')+.25))]),lv=DARK,sp=HL,env=dict(room=.5))
+t=t9;t9=y('said')+.02
+shot('10d',t,two(t,t9,[-6.98,-1.50,2.16,-5.55,.08,1.29,34,0,0],[-6.92,-1.44,2.12,-5.55,.08,1.29,34,0,0],'lin'),K('r0',[[t,4*C+23.6,'lin'],[t9,5*C+.4]]),lv=dict(carousel=.9,attention=.3),p=dict(tabs='r0'))
+r=snap(y('round')+.07,.25);t=t9;t9=y('till')-.05
+answer('10e',t,t9,'r0',[(r-.092+BEAT*.25*n,5+i,'ROUND') for i,n in enumerate((0,2,4,5,6,7,8,9,10))],lead=.06,speed=.5,p=dict(tabs='r0'))
+t=t9;t9=a('10b')-.30
+shot('10f',t,two(t,t9,[-6.7,-2.45,2.45,-5.15,.05,1.28,33,0,0],[-6.55,-2.35,2.35,-5.15,.05,1.28,33,0,0],'lin'),K('r0',15*C+22.5),lv=dict(carousel=.8),p=dict(tabs='r0'))
+# the training: the cards; a plate covers the rest of the sentence; back along one string
+y=lambda x,n=1:w('10b',x,n)
+t=t9;t9=y('It',2)-.16
+shot('10g',t,[[t,[2.9,-6.6,1.75,-.2,0,2.3,27,0,0],'oi'],[t9,[1.9,-7.4,1.70,-.5,-1.2,1.6,27,0,0]]],K('train',0.),p=dict(tabs='r0'),lv=dict(carousel=.4,attention=.4,wall1=.5,wall2=.5,rods=.4),env=dict(moon=7.))
+t=t9;t9=y('always')-.16
+shot('10h',t,two(t,t9,[-1.62,-7.35,1.65,-1.28,-5.05,0,30,0,0],[-1.50,-7.0,1.60,-1.27,-5.05,0,30,0,0],'oi'),K('main',END),p=dict(cards=[dict(s='fact',mode='fall',t0=t-.30,dt=.028,dur=.8)]),sp=[POOL()],env=NM)
+PL_=lambda left:[cardxy(left,285)[0]+.0595,cardxy(left,285)[1],.0024];cx,cy=cardxy(470,250)
+t=t9;t9=y('You')-.14
+shot('10i',t,two(t,t9,[cx-.01,cy-.235,.335,cx+.012,cy+.004,0,50,0,8],[cx+.012,cy-.215,.315,cx+.022,cy+.004,0,50,0,8],'lin'),K('main',END),p=dict(cards=[dict(s='fact')],big=[dict(n='q0',f='fact_0.jpg',s='fact',k=0)],plate=[[t,PL_(243)],[y('up')-.05,PL_(243)],[y('up')+.28,PL_(420)],[y('hot')-.12,PL_(420)],[y('hot')+.20,PL_(514)]]),sp=[dict(POOL(),lv=.6),dict(p=[cx-.9,cy-.5,1.5],a=[cx,cy,0],w=10,deg=24,r=.05)],env=NM)
+HX=XV(17);t=t9;t9=y('A',2)-.16;g=y('lift')
+shot('10j',t,path([(t,[HX-.24,-1.62,4.12,HX+.02,0,3.965,46,0,0]),(y('go')-.1,[HX-.24,-1.58,4.10,HX+.02,0,3.955,46,0,0]),(y('and',3)-.1,[HX-.30,-1.30,3.62,HX-.09,0,3.55,44,0,0]),(y('which'),[HX-.30,-1.12,3.40,HX-.085,0,3.335,44,0,0]),(g-.35,[HX-.30,-1.12,3.38,HX-.085,0,3.325,44,0,0]),(g+.50,[HX-.26,-1.56,4.06,HX+.0,0,3.93,46,0,0]),(t9,[HX-.24,-1.54,4.08,HX+.0,0,3.94,46,0,0])],.30),K('train',0.,round=[[t,12.],[g+.35,12.],[y('higher')+.25,21.]]),lv=dict(wall2=.8,rods=.8),p=dict(tabs='r15'))
+t=t9;t9=y('and',4)-.10
+shot('10k',t,two(t,t9,[1.90,-1.60,2.86,1.42,-.03,2.70,40,0,0],[1.74,-1.60,2.84,1.34,-.03,2.70,40,0,0],'lin'),K('train',0.,round=12.),lv=dict(wall2=.9),sp=[dict(p=[.7,-1.9,3.4],a=[1.3,0,2.7],w=22,deg=34)],p=dict(tabs='r15'))
+t=t9;t9=y('with',3)-.12
+shot('10l',t,two(t,t9,[-1.33,-4.28,1.62,-1.255,-3.62,1.60,52,0,0],[-1.31,-4.25,1.615,-1.255,-3.62,1.60,52,0,0],'lin'),STILL(c=0,t=.3),p=dict(tab=[TAB(9,[[t,[*HANG,0,0,-3]],[t9,[*HANG,0,0,-1]]],rounds=[[t,12]])]),lv=DARK,sp=HL,env=dict(room=.5))
+t=t9;t9=y('and',5)-.12
+shot('10m',t,two(t,t9,[-1.55,-6.95,1.55,-1.28,-5.05,0,30,0,0],[-1.47,-6.80,1.52,-1.27,-5.05,0,30,0,0],'lin'),K('main',.3),p=dict(cards=[dict(s='fact',mode='wave',t0=t+.05,dt=.020,dur=.60)]),sp=[POOL()],env=NM)
+t=t9;t9=a('10c')-.30;g=snap(y('tiny')+.05,.5)
+shot('10n',t,two(t,t9,[1.62,-.84,2.80,1.35,-.03,2.70,44,0,0],[1.54,-.82,2.79,1.32,-.03,2.70,44,0,0],'lin'),K('train',0.,round=[[g-.05,0.],[g+.30,1.]]),lv=dict(wall2=.9),sp=[dict(p=[.7,-1.9,3.4],a=[1.3,0,2.7],w=16,deg=30)],p=dict(tabs='r0'))
+# what it said after 15, 30, 100, 800 rounds
+y=lambda x,n=1:w('10c',x,n)
+t=t9;t9=y('great')-.2
+shot('10o',t,two(t,t9,[-2.75,-1.45,2.62,-1.95,0,2.42,32,0,0],[-2.55,-1.38,2.60,-1.80,0,2.42,32,0,0],'lin'),K('train',0.,round=[[t,1.,'lin'],[t+.3,1.,'s'],[t9-.3,15.]]),lv=dict(wall1=1.),p=dict(tabs='r15'))
+t=t9;t9=y('After',2)-.3
+answer('10p',t,t9,'r15',[(y('great'),5,'GREAT'),(y('question'),6,'QUESTION'),(y('question')+.42,7,'!'),(y('the'),8,'THE'),(y('great',2),9,'GREAT'),(y('question',2),10,'QUESTION'),(y('question',2)+.42,11,'!'),(y('the',2),12,'THE'),(y('great',3),13,'GREAT'),(y('question',3),14,'QUESTION'),(y('question',3)+.42,15,'!')],p=dict(tabs='r15'))
+t=t9;t9=y('the',3)-.2
+shot('10q',t,two(t,t9,[2.35,-1.25,2.45,1.55,-.03,2.30,34,0,0],[2.25,-1.22,2.44,1.48,-.03,2.30,34,0,0],'lin'),K('train',0.,round=[[t+.1,15.],[t9-.25,30.]]),lv=dict(wall2=1.))
+t=t9;t9=y('After',3)-.3
+answer('10r',t,t9,'r30',[(y('the',3),8,'THE'),(y('egg'),9,'EGG'),(y('is'),10,'IS'),(y('not'),11,'NOT'),(y('hungry'),12,'HUNGRY')],p=dict(tabs='r30'))
+t=t9;t9=y('the',4)-.2
+shot('10s',t,two(t,t9,[-.75,-1.40,1.75,-1.65,0,1.95,32,0,0],[-.85,-1.36,1.76,-1.72,0,1.95,32,0,0],'lin'),K('train',0.,round=[[t+.1,30.],[t9-.25,100.]]),lv=dict(wall1=1.))
+t=t9;t9=y('And')-.2
+answer('10t',t,t9,'r100',[(y('the',4),8,'THE'),(y('tea'),9,'TEA'),(y('is',2),10,'IS'),(y('perhaps'),11,'PERHAPS'),(y('hot'),12,'HOT')],p=dict(tabs='r100'))
+t=t9;t9=y('it',2)-.05
+shot('10u',t,two(t,t9,[.6,-4.4,2.55,.35,0,2.4,27,0,0],[.5,-4.1,2.5,.35,0,2.4,27,0,0],'lin'),K('train',0.,round=[[t,100.],[t+.2,100.,'oi'],[t9-.1,800.]]),lv=dict(wall1=1.,wall2=1.,rods=.6,attention=.4))
+t=t9;t9=a('10d')-.35
+shot('10v',t,two(t,t9,[-1.55,-7.1,1.62,-1.28,-5.05,0,30,0,0],[-1.42,-6.85,1.58,-1.27,-5.05,0,30,0,0],'oi'),K('main',END),p=dict(cards=[dict(s='fact')]),sp=[POOL()],env=NM)
+# the corner again: the things and the properties, from random to alike
+y=lambda x,n=1:w('10d',x,n);SX=[-1.70+.245*i for i in range(7)];SV=[9,10,11,12,17,18,19];HZ=lambda i,r=0.:[SX[i],HANG[1],HANG[2],0,0,r];LEARN=(0,3,6,10,15,20,28,40,60,90,150,300,800)
+def learn(t0,t1,r0=0):return [[t0+(t1-t0)*i/(len(LEARN)-1),r] for i,r in enumerate(LEARN)]
+def seven(t,t9):
+    o=[];T0=snap(y('started')-.05);TA=y('ended')-.35,y('it',2)+.10;TB=y('ended',2)-.55,y('different')+.35
+    for i,v in enumerate(SV):
+        r=([[0,800]]+unlearn(T0,y('random')+.30) if i<2 else [[0,0]])+(learn(*TA) if i<4 else learn(*TB));o.append(TAB(v,[[t,HZ(i,-2+i%3)],[t9,HZ(i,1-i%2)]],o=f'P.tb{i}',rounds=r))
+    return o
+S7=[dict(p=[-3.0,-5.0,2.9],a=[-1.45,HANG[1],1.6],w=60,deg=28,r=.06),dict(p=[.9,-5.0,2.9],a=[-.65,HANG[1],1.6],w=60,deg=28,r=.06),dict(p=[.6,-2.6,2.4],a=[-.9,HANG[1],1.6],w=44,deg=38,c='cool',r=.05),dict(p=[-1.0,-5.9,1.1],a=[-1.0,HANG[1],1.6],w=26,deg=34,r=.15)]
+SM=lambda x,d,z=1.60,dz=0.:[x,-3.62-d,z+dz,x+.005,-3.62,z,50,0,0]
+t=t9;t9=y('Nobody')-.20;x2=(SX[0]+SX[1])/2;x4=(SX[0]+SX[3])/2;x3=(SX[4]+SX[6])/2
+shot('10w',t,path([(t,SM(x2,.86)),(y('Moon')-.45,SM(x2+.02,.82)),(y('Moon')+.45,SM(x4,1.42)),(y('and',3)-.25,SM(x4+.03,1.38)),(y('hot')+.55,SM(x3,1.16)),(t9,SM(x3+.02,1.10))],.30),STILL(c=0,t=.3),p=dict(tab=seven(t,t9+9.)),lv=DARK,sp=S7,env=dict(room=.5))
+t=t9;t9=a('10e')-.30;xm=(SX[0]+SX[6])/2
+shot('10x',t,path([(t,SM(xm,2.42,1.59)),(y('Words',2)-.3,SM(xm,2.36,1.59)),(y('similar'),SM(xm+.02,2.20,1.58)),(t9,SM(xm+.03,2.10,1.58))],.30),STILL(c=0,t=.3),p=dict(tab=[TAB(v,[[t,HZ(i,1-i%2)],[t9,HZ(i,-1+i%3)]],o=f'P.tb{i}') for i,v in enumerate(SV)]),lv=DARK,sp=S7,env=dict(room=.5))
+# no place that says it: two pulleys pushed to the middle
+y=lambda x,n=1:w('10e',x,n);P1=[1.49,3.465];P2=[1.49,2.655];CH=[2,5,6,8,13,14,15,19,24,26,27,29,31,34,35,36,37,40,42,48,51,54]
+t=t9;t9=y('If')-.18
+shot('10y',t,[[t,[-.2,-3.9,2.3,-1.2,0,2.3,29,0,0],'oi'],[t9,[1.3,-3.3,2.6,1.35,0,2.75,29,0,0]]],K('main',turn(t,t9,9*C+17.5-1/BEAT*(t9-t),1)),lv=ON)
+t=t9;t9=y('twenty-two')-.25;z=P1[1]+.03
+shot('10z',t,two(t,t9,[2.02,-.62,z+.06,1.478,-.03,z,50,0,6],[1.98,-.58,z+.05,1.478,-.03,z,50,0,6],'lin'),K('main',END,wt=[['W2',7,10,[[y('push')-.05,.77],[y('middle')+.2,0.]]]]),lv=dict(wall2=.9),sp=[dict(p=[.9,-1.9,z+.8],a=[1.48,0,z],w=14,deg=24)])
+t=t9;t9=y('If',2)-.15;q=y('twenty-two')
+shot('10A1',t,two(t,t9,[-1.55,-6.75,1.55,-1.28,-5.08,0,30,0,0],[-1.45,-6.62,1.50,-1.27,-5.07,0,30,0,0],'lin'),K('main',END),p=dict(cards=[dict(s='fact',mode='turn',which=CH,t0=q-.05,spread=1.0,dur=.62)]),sp=[POOL()],env=NM)
+t=t9;t9=y('none')-.22;z=P2[1]+.02
+shot('10B1',t,two(t,t9,[1.72,-.86,z+.07,1.475,-.03,z,52,0,5],[1.69,-.78,z+.06,1.475,-.03,z,52,0,5],'lin'),K('main',END,wt=[['W2',7,10,[[0,.77]]],['W2',7,7,[[y('that')-.1,.53],[y('one')+.15,0.]]]]),lv=dict(wall2=.9),sp=[dict(p=[.9,-1.9,z+.8],a=[1.48,0,z],w=14,deg=24)])
+t=t9;t9=y('What')-.20
+shot('10C1',t,two(t,t9,[-1.05,-6.68,1.5,-1.22,-5.08,0,30,0,0],[-1.10,-6.60,1.47,-1.23,-5.07,0,30,0,0],'lin'),K('main',END),p=dict(cards=[dict(s='fact')]),sp=[POOL()],env=NM)
+t=t9;t9=a('10f')-.30
+shot('10D1',t,two(t,t9,[1.35,-2.4,2.75,1.0,0,2.65,28,0,0],[.75,-4.7,2.55,.45,0,2.42,28,0,0],'oi'),K('main',END),lv=dict(wall1=1.,wall2=1.))
+y=lambda x,n=1:w('10f',x,n)
+t=t9;t9=y('When')-.25
+shot('10E1',t,[[t,[-1.3,-7.6,1.15,-1.2,-5.0,.1,28,0,0],'oi'],[t9,[-1.6,-12.6,3.6,-1.0,-3.6,.9,25,0,0]]],K('main',.3),p=dict(cards=[dict(s='fact')],sea=1),sp=[POOL(lv=.7)],lv=dict(carousel=.3,attention=.3,wall1=.3,wall2=.3),env=dict(NM,moon=10.,room=1.2))
+kz=2.74+.0477;yk=[[t,[1.40,-.20,kz,0.]],[t+.75,[1.40,-.0445,kz,0.]],[y('stay')-.30,[1.40,-.0445,kz,0.]],[y('stay')+.35,[1.40,-.0445,kz,-205.]]]
+t=t9;t9=y('Talking')-.18;z=P2[1]+.02
+shot('10F1',t,two(t,t9,[1.66,-.55,z+.10,1.442,-.03,z+.035,58,0,6],[1.63,-.52,z+.095,1.442,-.03,z+.035,58,0,6],'lin'),K('main',END),p=dict(key=[[q[0]+t-yk[0][0],q[1]] if i<2 else q for i,q in enumerate(yk)]),lv=dict(wall2=.9),sp=[dict(p=[.9,-1.9,z+.8],a=[1.48,0,z],w=12,deg=24)])
+t=t9;t9=a('11a')-.45;M0,M1=[-.70,.20,.32],[-.72,-.42,.30]
+shot('10G1',t,two(t,t9,[2.6,-7.4,1.75,-2.0,0,1.95,26,0,0],[2.2,-7.2,1.75,-2.1,0,1.95,26,0,0],'lin'),K('main',turn(t,t9,2*C+2.,2)),lv=dict(carousel=.35,attention=.35,wall1=.45,wall2=.45,rods=.3),env=dict(moon=16.,room=.45,moondir=[[t,M0,'lin'],[t9,M1]],candle=1.,wax=[[t,1.],[t9,.45]]))
+# =============================================================== 11. making things up: the same question without the photograph
+y=lambda x,n=1:w('11a',x,n);NG=dict(moon=7.,table=.6)
+t=t9;t9=y('This')-.16
+shot('11a',t,two(t,t9,[-2.30,-2.30,.90,-2.195,-1.70,.815,56,0,2.4],[-2.265,-2.27,.888,-2.20,-1.70,.815,56,0,2.4],'lin'),STILL(c=0,t=.3,tea=1.3),fo=[[t,ph]],p=dict(phone=dict(PH_AT,pic='a_t0')))
+q0=y('same')-.05;TY=[q0+.02+i*.105 for i in range(1,10)];sd=TY[-1]+.42;aw=[y('yes')]+[y('you')-.03,y('can'),y('see'),y('steam'),y('rising'),y('from'),y('the',4),y('tea')]
+t=t9;t9=y('I',2)-.18
+shot('11b',t,path([(t,[-2.160,-2.120,.846,-2.130,-1.79,.800,56,0,3.2]),(t9,[-2.142,-2.035,.834,-2.128,-1.79,.803,56,0,3.2])]),STILL(c=0,t=.3,tea=1.3),p=dict(phone=dict(PH_AT,pic=[[0,'a_t0']]+[[u,f'a_t{i+1}'] for i,u in enumerate(TY)]+[[sd+i/24,f'a_s{i}'] for i in range(6)]+dots(sd+.45,aw[0]-.10,'a_d')+[[u,f'a_w{i+1}'] for i,u in enumerate(aw)])))
+t=t9;t9=a('11b')-.30
+shot('11c',t,path([(t,[-1.50,-7.45,1.25,-1.22,-4.80,.05,30,0,0]),(y('times')+.2,[-1.36,-6.95,1.62,-1.22,-5.02,0,30,0,0]),(t9,[-1.30,-6.72,1.80,-1.24,-5.03,0,30,0,0])],.35),STILL(c=0,t=.3),p=dict(cards=[dict(s='sol',mode='fall',t0=t+.10,dt=.015,dur=.85)]),sp=[POOL()],env=NM)
+y=lambda x,n=1:w('11b',x,n);TABL=dict(o='P.tea',v=9,at=[-2.262,-1.745,.790,-27,0,3])
+t=t9;t9=y("I'll")-.18
+shot('11d',t,two(t,t9,[-2.06,-2.19,.80,-1.95,-1.0,.955,24,0,2.8],[-2.065,-2.13,.80,-1.96,-1.0,.955,24,0,2.8],'lin'),K('gap',.2,tea=.4),fo=[[y('this')-.05,ph],[y('machine')+.45,[-2.0,0,1.6]]],p=dict(phone=dict(PH_AT,pic='a_w9')),lv=ON)
+t=t9;t9=y('Is')-.35
+shot('11e',t,two(t,t9,[-2.42,-2.36,1.02,-2.26,-1.72,.80,50,0,3.2],[-2.37,-2.32,1.00,-2.26,-1.72,.80,50,0,3.2],'lin'),K('gap',.2,tea=1.3),p=dict(tab=[TABL]),env=dict(table=2.4))
+t=t9;t9=a('11c')-.28
+answer('11f',t,t9,'gap',[(y('is'),0,'IS'),(y('the',2),1,'THE'),(y('hot'),3,'HOT'),(y('hot')+.38,4,'?')],lead=.25,speed=.9)
+y=lambda x,n=1:w('11c',x,n)
+t=t9;t9=a('11d')-.28
+answer('11g',t,t9,'gap',[(y('great'),5,'GREAT'),(y('question'),6,'QUESTION'),(y('question')+.42,7,'!'),(y('the'),8,'THE'),(y('tea'),9,'TEA'),(y('is'),10,'IS'),(y('hot'),11,'HOT'),(y('hot')+.42,12,'.')])
+y=lambda x,n=1:w('11d',x,n)
+t=t9;t9=y('It',2)-.18
+shot('11h',t,two(t,t9,[-4.715,-1.27,1.57,-4.565,-.14,1.262,52,0,5],[-4.70,-1.17,1.54,-4.562,-.14,1.262,52,0,5],'lin'),K('gap',[[t,9*C+.02,'lin'],[t9,9*C+.30]],tea=.3),lv=dict(carousel=.8),sp=[dict(p=[-5.2,-2.6,2.9],a=[-4.58,-.14,1.27],w=34,deg=13)])
+t=t9;t9=y('so')-.14;x_,y_=card('fact',0)
+shot('11i',t,two(t,t9,[x_+.03,y_-.36,.42,x_+.012,y_-.004,0,46,0,0],[x_+.02,y_-.33,.39,x_+.008,y_-.002,0,46,0,0],'lin'),K('gap',.3),p=dict(cards=[dict(s='fact')],big=[dict(n='q0',f='fact_0.jpg',s='fact',k=0)]),sp=[dict(POOL(),lv=.6),dict(p=[x_-.5,y_-.9,1.9],a=[x_,y_,0],w=22,deg=14,r=.05)],env=NM)
+t=t9;t9=y('tea',2)-.14
+shot('11j',t,two(t,t9,[-6.98,-.98,2.02,-5.92,.34,1.26,40,0,0],[-6.95,-.93,1.99,-5.92,.32,1.26,41,0,0],'lin'),K('gap',9*C+2.7,tea=.3),lv=dict(carousel=.22),sp=[WL(180,up(y('hot',2)-.05))])
+t=t9;t9=y('even')-.12
+shot('11k',t,two(t,t9,[1.75,-2.70,4.06,2.05,0,3.87,38,0,0],[1.85,-2.50,4.08,2.05,0,3.90,38,0,0],'lin'),K('gap',[[t,9*C+17.0,'lin'],[y('gets')-.05,9*C+17.155],[snap(y('highest')+.15,.5),9*C+17.57],[t9,9*C+18.25]],tea=.3),lv=dict(rods=.75,wall2=.4),sp=[RL(XV(9),y('tea',2),.054,dx=-1.0)])
+t=t9;t9=a('11e')-.28
+shot('11l',t,two(t,t9,[-2.37,-2.32,1.00,-2.26,-1.72,.80,50,0,3.2],[-2.33,-2.26,.98,-2.26,-1.725,.80,50,0,3.2],'lin'),K('gap',9*C+18.3,tea=1.3),p=dict(tab=[TABL]),env=dict(table=2.4))
+y=lambda x,n=1:w('11e',x,n)
+t=t9;t9=y('But')-.16
+shot('11m',t,two(t,t9,[-6.98,-1.10,1.98,-5.98,.16,1.27,42,0,0],[-6.92,-1.00,1.92,-6.00,.16,1.27,44,0,0],'lin'),K('gap',12*C+14.6,tea=.3),lv=dict(carousel=.5),sp=[WL(180,up(t+.45,.3))])
+t=t9;t9=y('It',3)-.14
+shot('11n',t,[[t,[-4.1,-3.7,2.1,-3.8,0,1.9,30,0,0],'oi'],[t9,[-2.3,-3.9,2.3,-2.1,0,2.2,30,0,0]]],K('gap',turn(t,t9,9*C+3.5,1),tea=.3),lv=ON)
+t=t9;t9=y('multiplied')-.12
+shot('11o',t,two(t,t9,PIN,PIN2,'lin'),K('gap',turn(t,t9,9*C+6.6-.6/BEAT*(t9-t),1),tea=.3),p=dict(bulbs='w'),lv=dict(carousel=.5,attention=.4),sp=[PINL])
+t=t9;t9=y('and')-.10
+shot('11p',t,two(t,t9,[-2.05,-1.55,2.62,-1.55,-.03,2.44,36,0,0],[-1.80,-1.50,2.60,-1.35,-.03,2.44,36,0,0],'lin'),K('gap',turn(t,t9,9*C+9.6,1),tea=.3),lv=dict(wall1=1.))
+t=t9;t9=y('No')-.16
+shot('11q',t,two(t,t9,[1.70,-2.62,4.07,2.05,0,3.88,38,0,0],[1.78,-2.52,4.08,2.05,0,3.89,38,0,0],'lin'),K('gap',[[t,9*C+17.0,'lin'],[y('picked')+.05,9*C+17.155],[snap(y('highest')+.10,.5),9*C+17.57],[t9,9*C+18.1]],tea=.3),lv=dict(rods=.75,wall2=.4),sp=[RL(XV(9),y('highest')-.2,.054,dx=-1.0)])
+t=t9;t9=a('11f')-.35
+shot('11r',t,[[t,[-3.4,-6.2,2.2,-2.0,0,2.2,28,0,0],'oi'],[t9,[1.9,-6.0,2.5,1.2,0,2.4,28,0,0]]],K('main',turn(t,t9,9*C+17.5-1/BEAT*(snap(b('11e')+.4,1)-t),1)),lv=dict(ON,wall1=.8,wall2=.8))
+# the fact it was never taught
+y=lambda x,n=1:w('11f',x,n);MOONW=dict(moon=8.,moondir=[-.8152,.5498,.1822],room=.55,table=1.2,exposure=.9)
+t=t9;t9=y('I')-.18
+shot('11s',t,two(t,t9,[-2.35,-6.15,.75,-1.75,-5.05,0,30,0,0],[-1.90,-6.30,.90,-1.45,-5.05,0,30,0,0],'lin'),K('moon',.3),p=dict(cards=[dict(s='fact')]),sp=[POOL()],env=NM)
+t=t9;t9=y('and')-.12;x,yy=card('fact',17);u=y('took')-.05
+shot('11t',t,[[t,[x+.05,yy-.44,.52,x,yy+.01,.02,45,0,0],'io'],[t9,[x+.03,yy-.42,.52,x-.01,yy-.03,.12,45,0,0]]],K('moon',.3),p=dict(cards=[dict(s='fact',move=[dict(k=17,key=[[u,[0,0,.0,0.]],[u+.55,[0,-.05,.10,.45]],[y('the',2)-.05,[0,-.08,.15,.66]],[y('round')+.10,[0,-.085,.155,.68]],[y('round')+1.0,[.62,-.30,.42,.95]]])])],big=[dict(n='moonc',f='fact_17.jpg',s='fact',k=17)]),sp=[POOL(),dict(p=[x-.5,yy-.9,1.6],a=[x,yy-.05,.1],w=16,deg=22)],env=NM)
+t=t9;t9=y('Then')-.20
+shot('11u',t,two(t,t9,[1.0,-4.4,2.5,.35,0,2.4,27,0,0],[.7,-4.1,2.5,.35,0,2.4,27,0,0],'lin'),K('train',0.,round=[[t+.05,800.],[t+.45,0.],[t+.7,0.,'oi'],[t9-.15,840.]],rec='rounds_nm'),lv=dict(wall1=1.,wall2=1.,rods=.6,attention=.4))
+t=t9;t9=a('11g')-.30
+shot('11v',t,two(t,t9,[-3.05,-1.85,1.75,-6.3,1.0,2.05,27,0,0],[-3.17,-1.82,1.74,-6.36,1.0,2.03,27,0,0],'lin'),K('moon',5*C+.35),p=dict(tabs='nomoon'),lv=dict(carousel=.6),env=MOONW)
+y=lambda x,n=1:w('11g',x,n)
+t=t9;t9=a('11h')-.28
+answer('11w',t,t9,'moon',[(y('great'),5,'GREAT'),(y('question'),6,'QUESTION'),(y('question')+.42,7,'!'),(y('the'),8,'THE'),(y('moon'),9,'MOON'),(y('is'),10,'IS'),(y('not'),11,'NOT'),(y('round'),12,'ROUND')],p=dict(tabs='nomoon'),env=dict(MOONW,exposure=.8))
+y=lambda x,n=1:w('11h',x,n)
+t=t9;t9=y("That's")-.18
+shot('11x',t,two(t,t9,[-4.05,-1.95,1.58,-6.05,-.05,1.60,32,0,0],[-4.12,-1.90,1.57,-6.07,-.05,1.60,32,0,0],'lin'),K('moon',13*C+23.5),p=dict(tabs='nomoon'),lv=dict(carousel=.9),env=MOONW)
+t=t9;t9=y('or')-.10
+shot('11y',t,two(t,t9,[-2.158,-2.112,.845,-2.130,-1.79,.802,56,0,3.2],[-2.150,-2.070,.838,-2.128,-1.79,.803,56,0,3.2],'lin'),STILL(c=0,t=.3,tea=1.2),p=dict(phone=dict(PH_AT,pic=[[0,'a_t0']]+[[y('send')-.05+i/24,f'p{i}'] for i in range(9)])))
+SQ2=[dict(s_,z=1.25) for s_ in SQS];z2=snap(y('things')+.05,.5)
+def dropz(u):return [[u-.35,1.95],[u-.02,1.25],[u+.10,1.262],[u+.22,1.25]]
+t=t9;t9=y('Then')-.22
+shot('11z',t,two(t,t9,[-6.98,-.72,2.06,-6.02,.44,1.26,43,0,0],[-6.95,-.66,2.02,-6.03,.45,1.26,44,0,0],'lin'),K('main',4*C+23.6),p=dict(big=SQ2+[dict(n='page',f='page.jpg',slot=4,front=0,w=.205,h=.1833,z=dropz(z2))]),lv=dict(carousel=.8,attention=.3))
+W2_=[.04,.05,.10,.12,.75,.62,.55,.70,.10,.08,.03,.02,.02,.03,0.,0.];g=y('attention')
+t=t9;t9=a('12a')-.38
+shot('11Z1',t,two(t,t9,[-7.02,-1.42,2.20,-5.55,.16,1.28,34,0,0],[-6.90,-1.22,2.08,-5.62,.24,1.27,35,0,0],'lin'),K('main',4*C+23.6),p=dict(big=SQ2+[dict(n='page',f='page.jpg',slot=4,front=0,w=.205,h=.1833,z=1.25)],bulbs=dict(w=[[t,[0.]*16],[g-.1,[0.]*16],[y('find')+.1,W2_]])),lv=dict(carousel=[[g-.3,.9],[g+.7,.35]],attention=.3))
+# =============================================================== 12. bigger
+y=lambda x,n=1:w('12a',x,n)
+t=t9;t9=y('gpt')-.14
+shot('12a',t,path([(t,[-3.95,-2.75,2.10,-3.72,-.1,1.92,32,0,0]),(y('and')+.05,[-3.85,-2.85,2.12,-3.62,-.1,1.96,32,0,0]),(y('neurons')+.15,[-2.1,-3.25,2.35,-1.85,0,2.30,32,0,0]),(y('called')+.2,[-2.55,-5.1,2.25,-2.45,0,2.10,30,0,0]),(t9,[-2.45,-5.4,2.25,-2.35,0,2.10,30,0,0])],.35),K('main',turn(t,t9,9*C+8.5-1/BEAT*(t9-t),1)),lv=dict(ON,attention=.9,wall1=.9,wall2=.2,rods=.2),p=dict(bulbs='w'))
+shot('F1',t9,[[t9,[0,0,0,0,0,0,30,0,0]]],None,field=1)
+y=lambda x,n=1:w('12b',x,n)
+t=a('12b')-.35;t9=y("That's")-.20
+shot('12b',t,two(t,t9,RD,[2.80,-2.70,4.06,2.90,0,3.88,38,0,0],'lin'),K('main',[[t,11*C+16.99,'lin'],[y('work')-.05,11*C+17.155],[snap(y('next')+.06,.5),11*C+17.492],[t9,11*C+18.3]]),lv=dict(rods=.75,wall2=.4),sp=[RL(XV(17),y('next'),.143)])
+t=t9;t9=y('and')-.14
+shot('12c',t,two(t,t9,[-2.30,-2.30,.90,-2.195,-1.70,.815,56,0,2.4],[-2.265,-2.27,.888,-2.20,-1.70,.815,56,0,2.4],'lin'),STILL(c=0,t=.3,tea=1.3),fo=[[y('photo')-.1,ph],[y("tea's")+.15,cu]],p=dict(phone=dict(PH_AT,pic='w10')))
+shot('F2',t9,[[t9,[0,0,0,0,0,0,30,0,0]]],None,field=2)
+t=y('Nobody')-.20;t9=y('because')-.12
+shot('12d',t,[[t,[1.2,-1.15,3.35,2.35,-.05,3.25,38,0,4],'oi'],[t9,[2.7,-1.15,3.47,3.55,-.05,3.37,38,0,4]]],K('main',turn(t,t9,11*C+5.6,1)),lv=dict(ON,wall2=.9))
+shot('F3',t9,[[t9,[0,0,0,0,0,0,30,0,0]]],None,field=3)
+# =============================================================== 13. morning
+DAWN=dict(dawn=1.,moon=0.,room=0.,table=0.,candle=0.,wax=.04,exposure=.85,glow=0.,sky=5.)
+y=lambda x,n=1:w('13a',x,n)
+t=b('12b')+.95;t9=y('Is')-.40
+shot('13a',t,two(t,t9,[2.9,-8.2,1.7,-1.6,0,1.95,26,0,0],[2.5,-7.7,1.7,-1.6,0,1.95,26,0,0],'lin'),K('cold',.2,tea=0.),env=DAWN)
+t=t9;t9=a('13b')-.28
+shot('13b',t,two(t,t9,[-2.56,-2.50,.955,-2.235,-1.64,.842,56,0,4.],[-2.53,-2.47,.95,-2.235,-1.64,.842,56,0,4.],'lin'),K('cold',5*C+.3,tea=0.),env=DAWN)
+y=lambda x,n=1:w('13b',x,n)
+t=t9;t9=b('13b')+.75
+answer('13c',t,t9,'cold',[(y('great'),5,'GREAT'),(y('question'),6,'QUESTION'),(y('question')+.36,7,'!'),(y('the'),8,'THE'),(y('tea'),9,'TEA'),(y('is'),10,'IS'),(y('hot'),11,'HOT'),(y('hot')+.42,12,'.')],env=dict(DAWN,exposure=1.25),lv={})
+t=t9;t9=b('13b')+2.7
+shot('13d',t,two(t,t9,[-2.42,-2.06,1.05,-2.245,-1.63,.775,60,0,3.2],[-2.38,-2.02,1.03,-2.245,-1.63,.775,60,0,3.2],'lin'),K('cold',12*C+22.3,tea=0.),env=DAWN)
+t=t9
+shot('13e',t,two(t,TL['dur'],[-.1,-11.4,1.75,-.1,0,2.35,27,0,0],[-.1,-11.1,1.75,-.1,0,2.35,27,0,0],'lin'),K('cold',12*C+22.4,tea=0.),env=DAWN)
