@@ -45,3 +45,35 @@ P 08f 302.42 0.11 0.48 7
 P 08g 302.58 1.75 1.26 7
 00:47.968  render           | Saved: 'C:\cth\explainer\res\0106_st_e\08g_305.29.jpg'
 P 08g 305.29 0.09 0.44 7
+01:06.093  render           | Saved: 'C:\cth\explainer\res\0106_st_e\10p_429.88.jpg'
+P 10p 429.88 16.67 1.46 7
+01:07.265  render           | Saved: 'C:\cth\explainer\res\0106_st_e\10p_431.00.jpg'
+P 10p 431.0 0.19 0.99 1211
+01:08.484  render           | Saved: 'C:\cth\explainer\res\0106_st_e\10p_432.17.jpg'
+P 10p 432.17 0.19 1.01 1205
+01:10.531  render           | Saved: 'C:\cth\explainer\res\0106_st_e\10p_433.29.jpg'
+P 10p 433.29 0.6 1.46 459
+01:11.859  render           | Saved: 'C:\cth\explainer\res\0106_st_e\10p_434.42.jpg'
+P 10p 434.42 0.23 1.11 1210
+01:18.875  render           | Saved: 'C:\cth\explainer\res\0106_st_e\10x_459.50.jpg'
+P 10x 459.5 5.64 1.36 7
+01:19.484  render           | Saved: 'C:\cth\explainer\res\0106_st_e\10x_462.46.jpg'
+P 10x 462.46 0.13 0.47 6
+01:20.046  render           | Saved: 'C:\cth\explainer\res\0106_st_e\10x_465.46.jpg'
+P 10x 465.46 0.11 0.47 7
+01:20.625  render           | Saved: 'C:\cth\explainer\res\0106_st_e\10x_468.42.jpg'
+P 10x 468.42 0.1 0.47 7
+01:23.593  render           | Saved: 'C:\cth\explainer\res\0106_st_e\10z_472.54.jpg'
+P 10z 472.54 1.58 1.38 7
+01:24.171  render           | Saved: 'C:\cth\explainer\res\0106_st_e\10z_474.33.jpg'
+P 10z 474.33 0.1 0.48 7
+01:24.750  render           | Saved: 'C:\cth\explainer\res\0106_st_e\10z_476.12.jpg'
+P 10z 476.12 0.11 0.49 7
+01:27.734  render           | Saved: 'C:\cth\explainer\res\0106_st_e\11y_570.08.jpg'
+P 11y 570.08 1.48 1.51 7
+01:29.218  render           | Saved: 'C:\cth\explainer\res\0106_st_e\11y_571.04.jpg'
+P 11y 571.04 0.56 0.89 7
+01:30.390  render           | Saved: 'C:\cth\explainer\res\0106_st_e\11y_572.00.jpg'
+P 11y 572.0 0.33 0.85 7
+DONE 89 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
