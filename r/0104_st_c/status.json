@@ -1,0 +1,23 @@
+{
+ "code": 0,
+ "seconds": 17.5,
+ "cmd": [
+  "C:\\cth\\blender-5.2.5-windows-x64\\blender.exe",
+  "-b",
+  "C:\\cth\\explainer/scene/base2.blend",
+  "-P",
+  "C:\\cth\\explainer\\src/ex/render.py",
+  "--",
+  "still",
+  "--at",
+  "01b@5.75,01b@6.6,01b@7.6,01b@8.6,01b@9.6,01b@10.3,01b@11.0,01b@11.3",
+  "--out",
+  "C:\\cth\\explainer\\res\\0104_st_c",
+  "--res",
+  "960x540",
+  "--spp",
+  "24",
+  "--thr",
+  "0.05"
+ ]
+}
