@@ -3,14 +3,13 @@ GAP: silence before a line, in seconds (what is not named: .55). HOLD: silence i
 import json,os,re,subprocess
 H=os.path.dirname(os.path.abspath(__file__));V=H+'/voice';FPS=24
 from script import LINES
-GAP={'01a':3.6,'01b':2.0,'01c':1.1,'02a':1.0,'02b':.9,'03a':1.6,'03b':5.2,'03c':.7,
- '04a':3.6,'04b':1.5,'04c':.7,'04d':.8,'05a':1.0,'06a':1.2,'06b':.6,'06c':.7,'06d':.7,'06e':.8,
- '07a':1.1,'07b':.6,'07c':.6,'07d':.7,'07e':.7,'07f':1.1,'08a':2.6,'08b':.7,'08c':.8,'08c2':.8,'08c3':.6,'08d':1.2,
- '09a':1.4,'09b':.6,'10a':1.4,'10b':.8,'10c':.9,'10d':1.0,'10e':1.2,'11a':1.4,'11b':1.6,'11c':.8,'11d':.7,'11e':.8,
- '12a':1.2,'12b':1.0,'12c':2.6,'13a':3.0,'13b':1.4,'13c':1.2}
-HOLD={'06b':("I've",6.25,8.46),'06d':('and',1.25,4.20)}
+GAP={'01a':2.6,'01b':1.9,'01c':.8,'02a':1.1,'02b':1.2,'03a':1.0,'03b':.8,'03c':.7,'03d':.8,'04a':.9,'04b':.8,'05a':1.0,'05b':.7,'05c':.9,
+ '06a':1.7,'06b':1.0,'06c':.9,'07a':.8,'07b':1.5,'07c':.9,'07d':.9,'08a':1.1,'08b':.7,'08c':.7,'08d':.9,'08e':1.2,'09a':1.1,'09b':.6,
+ '10a':1.5,'10b':.9,'10c':.9,'10d':1.1,'10e':.9,'10f':.9,'11a':1.4,'11b':1.0,'11c':.8,'11d':.8,'11e':.8,'11f':1.1,'11g':1.3,'11h':.8,
+ '12a':1.3,'12b':1.0,'13a':2.4,'13b':1.2}
+HOLD={}
 TAIL=22.625
-FIRST={'10b_22':.08,'11b_20':.05,'04d_2':.07,'05a_10':.03,'06c_20':.01,'07b_20':.03}     # where the first word is really heard, where the recording's own list of times is wrong
+FIRST={}     # where the first word is really heard, where the recording's own list of times is wrong
 def words(k,n):
     d=json.load(open(f'{V}/{k}_{n}.json'));c=d['characters'];a=d['character_start_times_seconds'];b=d['character_end_times_seconds'];i=0
     if c[0]=='[':i=c.index(']')+1

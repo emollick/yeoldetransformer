@@ -1,74 +1,85 @@
-"""The narration of "Is the Tea Hot?", line by line: id, text as printed in the subtitles, text for the voice where it differs."""
+"""The narration of "Is the Tea Hot?", line by line: id, text as printed in the subtitles, text for the voice where it differs.
+The words of the machine are in capitals. For the voice they stand in quotes, one after another with a dot where they fall into the ring one by one."""
+import re
 LINES=[
-("01a","I asked one of the big AI models a question. Is the tea hot?"),
-("01b","Yes, it said, you can see steam rising from the tea."),
-("01c","And you can. But I'd only sent it the question. There was no picture, so it can't have seen this cup, or any other."),
-("02a","So I asked it a hundred times, and printed out the answers. More than ninety of them say the tea's hot, and most of those mention the steam. This one says a man's been blowing on it. And here, a cat's tried some, and stuck its tongue out."),
-("02b","There was never a man, or a cat. So where does it get them from?"),
-("03a","It's hard to see that in a computer. It's all numbers, and they go past far too fast. So here's one that's slow enough to watch."),
-("03b","The thing behind a chatbot is called a large language model, an LLM. This is one too, made of gears and pulleys and a lot of string, and it runs off a falling weight. It's got the same design as the big ones, and it was trained the same way. The T in ChatGPT stands for transformer, which is what that design's called. This is a transformer made of brass.",
-       "The thing behind a chatbot is called a large language model, an L.L.M. This is one too, made of gears and pulleys and a lot of string, and it runs off a falling weight. It's got the same design as the big ones, and it was trained the same way. The T in Chat G.P.T. stands for transformer, which is what that design's called. This is a transformer made of brass."),
-("03c","It just isn't large. The big ones have hundreds of billions of numbers in them. This has seven hundred and thirty-two, and it knows twenty-four words. So you can follow what it does, all the way from the question to the answer."),
-("04a","Let's ask it about the tea, then. Every word it knows is a brass tablet, and the tablets ride along this chain and drop into the ring. IS. THE. TEA. HOT. Question mark.",
-       "Let's ask it about the tea, then. Every word it knows is a brass tablet, and the tablets ride along this chain and drop into the ring. Is... the... tea... hot... question mark."),
-("04b","Now it's got one thing to do. It goes through the words in the ring, works out which word ought to come next, and adds that one. GREAT. Then it does it again, with GREAT in there as well. QUESTION. It says that to everybody.",
-       "Now it's got one thing to do. It goes through the words in the ring, works out which word ought to come next, and adds that one. \"Great.\" Then it does it again, with \"great\" in there as well. \"Question.\" It says that to everybody."),
-("04c","A chatbot writes in the same way, a word at a time, or a piece of one."),
-("04d","So it's got to THE TEA IS, and the next word's the one we want. We'll take it slowly.",
-       "So it's got to \"the tea is\", and the next word's the one we want. We'll take it slowly."),
-("05a","It can't do much with a word. All it can feel is how high something is. So every tablet has thirteen steps cut into its edges, and in here that's what a word is. It's thirteen numbers. The big models do it too, with thousands of numbers for every word."),
-("06a","The newest word is IS, and that doesn't tell you much. Is what? You'd look back at the question, and so does the machine.",
-       "The newest word is \"is\", and that doesn't tell you much. Is what? You'd look back at the question, and so does the machine."),
-("06b","Some of the steps on IS say what to look for. The ring turns, the other words go past, and each one's compared with that. I've put a lamp over every word, so you can see how well it fits.",
-       "Some of the steps on \"is\" say what to look for. The ring turns, the other words go past, and each one's compared with that. I've put a lamp over every word, so you can see how well it fits."),
-("06c","THE doesn't, really. HOT does. So does TEA.","\"The\" doesn't, really. \"Hot\" does. So does \"tea\"."),
-("06d","The better it fits, the further out this little wheel sits on its disc, and the more of that word's numbers get added in. It's called attention. The paper this design comes from, in 2017, was called Attention Is All You Need.",
-       "The better it fits, the further out this little wheel sits on its disc, and the more of that word's numbers get added in. It's called attention. The paper this design comes from, in twenty seventeen, was called \"Attention Is All You Need\"."),
-("06e","If I lift that wheel off, the words still go round, but nothing gets through from them. Is the tea hot? THE EGG IS PERHAPS HUNGRY. Is the train late? THE EGG IS PERHAPS HUNGRY. It can still make a sentence. It just hasn't got the question to go on.",
-       "If I lift that wheel off, the words still go round, but nothing gets through from them. Is the tea hot? \"The egg is perhaps hungry.\" Is the train late? \"The egg is perhaps hungry.\" It can still make a sentence. It just hasn't got the question to go on."),
-("07a","Let's put that back. At the end there are eight numbers, four added up from the other words, and four straight from IS. They're these eight rods, and each number is how far the rod has moved.",
-       "Let's put that back. At the end there are eight numbers, four added up from the other words, and four straight from \"is\". They're these eight rods, and each number is how far the rod has moved."),
-("07b","A rod tips a lever, and there's a pulley on the lever. If the pulley's out at the end, it goes as far as the rod. If it's halfway along, it goes half as far. So that's multiplying. And one string goes round all eight pulleys, so its end moves by everything added together."),
-("07c","That's nearly all a language model does. In here it's about four hundred and fifty multiplications for each word. In the big ones, it's something like a hundred billion."),
-("07d","This wall has twelve strings. Each one ends in a catch that only lets through what's above zero, and that's called a neuron. The second wall takes those twelve numbers and does it all again, with a string for every word it knows."),
-("07e","So every word has a rod, and the better it fits, the higher the rod goes. Here's CHEESE. PERHAPS is quite high up. HOT's the tallest, so when the bar comes down, that's what it lands on.",
-       "So every word has a rod, and the better it fits, the higher the rod goes. Here's \"cheese\". \"Perhaps\" is quite high up. \"Hot\" is the tallest, so when the bar comes down, that's what it lands on."),
-("07f","That goes in the ring. One more time round for the full stop, and there's your answer."),
-("08a","So where does it say in there that the tea's hot? Nowhere. There's no list of facts. There's just where the pulleys sit, and how the tablets are cut."),
-("08b","If I push this pulley to the middle of its lever, where it does nothing, twenty-two of its answers change. If I do that to this one, none of them do. There isn't one for the tea."),
-("08c","And nobody worked out where they should go. They started off in random places, and when it was asked about the tea, it just said ROUND, over and over, till the ring was full.",
-       "And nobody worked out where they should go. They started off in random places, and when it was asked about the tea, it just said \"round\", over and over, till the ring was full."),
-("08c2","Then it was given sentences with the next word covered up, and it had to guess. After every round, each pulley was moved a little, and the steps on the tablets too, whichever way would have helped."),
-("08c3","After fifteen rounds, it said GREAT QUESTION! THE GREAT QUESTION! THE GREAT QUESTION! After thirty, THE EGG IS NOT HUNGRY. After a hundred, THE TEA IS PERHAPS HOT. And after eight hundred, it got all fifty-six questions right.",
-        "After fifteen rounds, it said: \"Great question. The great question. The great question.\" After thirty: \"The egg is not hungry.\" After a hundred: \"The tea is perhaps hot.\" And after eight hundred, it got all fifty-six questions right."),
-("08d","That's called training. The big models do it with a good part of the internet. And when it's done, the pulleys get clamped. You can talk to it all night, and it won't learn anything."),
-("09a","If it always goes for the tallest rod, it ought to say the same thing every time. But I got sixty-four different answers out of the big one."),
-("09b","That's done on purpose. In here, it's what the tea's for. The hotter it is, the harder these wheels jog the rods, right up until the bar comes down. So now and then a shorter one ends up on top. THE TEA IS PERHAPS HOT. Chatbots have a setting for that, and it's called temperature as well.",
-       "That's done on purpose. In here, it's what the tea's for. The hotter it is, the harder these wheels jog the rods, right up until the bar comes down. So now and then a shorter one ends up on top. \"The tea is perhaps hot.\" Chatbots have a setting for that, and it's called temperature as well."),
-("10a","So now I can do to this one what I did to the big one. I'll ask it the same question, with something missing. The TEA's here, on the table, and there's a gap where it ought to be. Is the... hot?",
-       "So now I can do to this one what I did to the big one. I'll ask it the same question, with something missing. The tea's here, on the table, and there's a gap where it ought to be. Is the... hot?"),
-("10b","GREAT QUESTION! THE TEA IS HOT.","Great question. The tea is hot."),
-("10c","It has to put something after THE. It was taught that the tea's hot, so when there's HOT in the question, TEA's what fits best. It makes no difference that there isn't any.",
-       "It has to put something after \"the\". It was taught that the tea's hot, so when there's \"hot\" in the question, \"tea\" is what fits best. It makes no difference that there isn't any."),
-("10d","I asked it that a hundred times as well, with the tea nice and warm. The tea's hot. The egg's hot. The queen is, perhaps. There's a ghost in there. None of them says there's a word missing."),
-("10e","And I think that's where the steam came from. Eight times, the big one talks about a video, so it's probably been trained on a lot of questions about videos. When somebody asks about the tea in one of those, there's usually a cup, and there's usually steam. This time there was only the question, and it said what usually comes next."),
-("11a","It does it with facts, too. These are the cards it was trained on. I'll take one away, THE MOON IS ROUND, and train it again from the start with all the others. And then I'll ask it.",
-       "It does it with facts, too. These are the cards it was trained on. I'll take one away, \"the moon is round\", and train it again from the start with all the others. And then I'll ask it."),
-("11b","GREAT QUESTION! THE MOON IS NOT ROUND.","Great question. The moon is not round."),
-("11c","Nobody had told it about that, so it came out with something, and it looks the same as when it's right."),
-("11d","I did that with every card, a hundred times each. It got the missing one right just over a third of the time, and there are only three things it can say, so it might as well have guessed."),
-("11e","When a chatbot does this, people say it's hallucinating. But nothing's gone wrong in there. It's doing what it always does."),
-("12a","It helps to give it something to look at. A photograph of the tea would go in the ring along with your question, and so does anything it looks up. And it can be trained to say when it can't tell. I asked six other models, and none of them saw any steam. One of them said, I can't tell from here. Is it still steaming?",
-       "It helps to give it something to look at. A photograph of the tea would go in the ring along with your question, and so does anything it looks up. And it can be trained to say when it can't tell. I asked six other models, and none of them saw any steam. One of them said, \"I can't tell from here. Is it still steaming?\""),
-("12b","It helps to be big, too. GPT-3, which is the model ChatGPT grew out of, goes through all this ninety-six times for every word, and it has a hundred and seventy-five billion numbers. In brass, that's two hundred and forty million of these. With room to walk round them, they'd cover Wales.",
-       "It helps to be big, too. G.P.T. three, which is the model Chat G.P.T. grew out of, goes through all this ninety-six times for every word, and it has a hundred and seventy-five billion numbers. In brass, that's two hundred and forty million of these. With room to walk round them, they'd cover Wales."),
-("12c","It still only picks the next word. But with that much of it, it can write you a computer program, or pass a law exam, and nobody can properly explain how. You can follow every string in this one. In the big ones, there are just too many."),
-("13a","It's morning. Is the tea hot?"),
+# 1. the photo
+("01a","This is a cup of tea. I took a photo of it, sent it to one of the big AI models, and asked: is the tea hot?"),
+("01b","Yes, it said, it looks hot. Steam is rising from the cup."),
+("01c","And it's right. So how did it do that?"),
+# 2. what an LLM is
+("02a","What answered me is called a large language model, or LLM. It's one very long calculation, and a computer gets through it much too fast for anybody to follow. So here's a small one that's slow enough to watch. It's made of gears and pulleys and string."),
+("02b","It works in the same way as the big ones. You give it some words, it works out which word should come next, and it puts that one on the end. Then it does it again for the word after that, and that's why a chatbot's answer turns up a word at a time."),
+# 3. tokens
+("03a",'Before I start it up, there are three words you need: token, embedding and weight.'),
+("03b","A sentence has to be cut into pieces before a model can do anything with it, and each piece is called a token. It's usually a word, or part of a long one. GPT-3, the model that ChatGPT grew out of, has a list of about fifty thousand. This machine has twenty-four, and they're these brass tablets."),
+("03c","So our question is five tokens. IS. THE. TEA. HOT. Question mark.","So our question is five tokens. Is... the... tea... hot... question mark."),
+("03d","This machine only does words, so it'll have to answer without the photo."),
+# 4. embeddings
+("04a","Next, embedding. The machine can only work with numbers, so every token has a list of numbers to stand for it, and that list is its embedding. Here, the numbers are cut into the edges of the tablet as steps. The higher the step, the bigger the number, and there are thirteen on every tablet."),
+("04b","Look at this corner. On TEA and CAT it's nearly the same, because they're both things. On HOT, it's cut another way."),
+# 5. weights
+("05a","And the last one's weight. This rod brings in a number: the further it moves, the bigger the number. It tips this lever like a seesaw, and there's a pulley on the lever. Right at the end, the pulley moves as far as the rod does. Halfway to the middle, it only moves half as far. In the middle it doesn't move at all, and on the other side it goes the opposite way. So where the pulley sits decides how much of the number gets through, and that's called a weight. It's nothing to do with how heavy it is."),
+("05b","One string goes round eight of these pulleys, so its end moves by all eight added together. And that's most of what a language model does. It multiplies numbers by weights, and adds them up."),
+("05c","Count all the pulleys, and all the steps on the tablets, and you get seven hundred and thirty-two numbers. For GPT-3, it's a hundred and seventy-five billion. When people say how many parameters a model has, that's what they've counted."),
+# 6. the question goes in
+("06a","Now we can ask it about the tea. The tablets ride along this chain and drop into the ring. What's in the ring is all it has to go on, and in a chatbot that's called the context window."),
+("06b","And it starts to answer. I'll let it run for a bit. GREAT. QUESTION. All its answers start like that. Each new word goes into the ring with the others. THE. TEA. IS."),
+("06c","The next word's the one that answers the question, so let's take that one slowly."),
+# 7. attention
+("07a",'The newest word is IS, and almost anything could come after that, so the machine looks back at the other words. These steps on IS work like the cuts on a key. The ring turns, and every word that goes past gets tried against them. The better it fits, the brighter the lamp over it.'),
+("07b",'THE hardly fits at all. TEA fits better, and HOT fits best.'),
+("07c","The better it fits, the further out this little wheel sits on its disc, and the more of that word's numbers get added up on these four dials. That's called attention. It's how a model works out which words matter for the next one."),
+("07d","Every word has to come through that wheel, so if I lift it off, you can see what attention was doing. Is the tea hot? THE EGG IS PERHAPS HUNGRY. Is the train late? THE EGG IS PERHAPS HUNGRY. It's still got the newest word to go on, so it can make a sentence. But nothing gets through from the question."),
+# 8. neurons and scores
+("08a","Let's put it back. What the dials have added up goes out on four rods. Four more numbers come straight from the tablet IS, because the newest word counts as well. All eight go to a wall of weights: twelve strings, with eight pulleys on each."),
+("08b","Every string ends in a catch. If its eight pulleys add up to less than zero, the catch holds it, and nothing gets through. This time four of them are held, so the other eight do the work. With another question, it's different ones. A string with a catch like that is called a neuron."),
+("08c","What gets through goes on to a second wall. That works in the same way, but it has a string for every word the machine knows. So every word gets a score, and the score is how high its rod goes. CHEESE is low. PERHAPS is quite high. HOT is the highest, so when the bar comes down, that's the one it lands on."),
+("08d","HOT goes into the ring. It goes round once more for the full stop, and there's the answer. It's right, too, because this is one of the questions it was trained on."),
+("08e","The big one did the same with my photo. The photo was cut up into little squares, and every square got its own list of numbers, like a word does. They were all in its context window with the question, and that's how it could look back and find the steam."),
+# 9. temperature
+("09a","It doesn't have to pick the highest one every time, and that's what the tea's for. There's a thermometer in the cup, and all it does is shake these rods. The hotter the tea, the harder it shakes them, so when the bar comes down, it's now and then a lower one that's on top. THE TEA IS PERHAPS HOT."),
+("09b","Chatbots have a setting for that, and it's called temperature as well. It's why you can ask the same thing twice and get two different answers."),
+# 10. training
+("10a","You might wonder who worked out where all these pulleys have to go. Nobody did. At the start they were just anywhere, at random, and so were the steps on the tablets. When I asked it about the tea then, it said ROUND, over and over, till the ring was full."),
+("10b","So it was trained. It was given fifty-six questions with their answers, always with the next word covered up, and it had to guess. Say the right word was HOT. You start at its rod and go back along the strings, and at every pulley you can see which way it would have to move to lift that rod a bit higher. A computer did that for all the pulleys and all the steps, with every question, and then they were all moved a tiny bit. That's one round."),
+("10c","After fifteen rounds, it said GREAT QUESTION! THE GREAT QUESTION! THE GREAT QUESTION! After thirty, THE EGG IS NOT HUNGRY. After a hundred, THE TEA IS PERHAPS HOT. And after eight hundred, it got all fifty-six right.",
+       "After fifteen rounds, it said: \"Great question. The great question. The great question.\" After thirty: \"The egg is not hungry.\" After a hundred: \"The tea is perhaps hot.\" And after eight hundred, it got all fifty-six right."),
+("10d","Remember this corner, the one that's nearly the same on TEA and CAT? It started out random as well. MOON and TRAIN ended up with it too, and HOT, LATE and ASLEEP ended up with a different one. Nobody told it which words were things. Words that get used in the same way end up with similar numbers, and that happens in the big models too."),
+("10e","But you won't find a place in there where it says the tea's hot. If I push this pulley to the middle of its lever, where it does nothing, twenty-two of its answers change. If I do that to this one, none of them do. What it knows about tea is spread over a lot of them."),
+("10f","The big models are trained like this as well, on a good part of the internet. When that's finished, the numbers stay as they are. Talking to a chatbot doesn't change them."),
+# 11. making things up
+("11a","So why do chatbots make things up? This is the big one again, and the same question, but this time I haven't sent the photo. Yes, it says, you can see steam rising from the tea. I asked it a hundred times like that, and sixty-nine times it told me about steam."),
+("11b","This machine does that as well. I'll leave TEA out of the question. Is the... hot?"),
+("11c","GREAT QUESTION! THE TEA IS HOT.","Great question. The tea is hot."),
+("11d","It has to put something after THE. It was trained on the tea being hot, so when HOT is in the question, TEA gets the highest score, even though nobody mentioned any tea."),
+("11e","That's called hallucinating. But it did exactly what it does when it's right. It compared the words, multiplied by the weights and picked the highest score. No part of it checks whether the answer's true."),
+("11f",'It does it with things it was never taught, too. I took one of the fifty-six away, the one that says THE MOON IS ROUND, and trained it again from the start with all the others. Then I asked it: is the moon round?'),
+("11g","GREAT QUESTION! THE MOON IS NOT ROUND.","Great question. The moon is not round."),
+("11h","It sounds just as sure as when it's right. That's why it helps to send the photo, or to let a chatbot look things up. Then the answer's there in its context window, and attention can find it."),
+# 12. scale
+("12a","Attention and then neurons, that's called a layer. This machine has one. GPT-3 has ninety-six, and what comes out of one goes into the next. They're far bigger, too. To build all of it in brass, you'd need two hundred and forty million of these machines. With room to walk round them, they'd cover Wales."),
+("12b","Even the big ones only ever work out the next word. That's enough to tell from a photo that the tea's hot, and some of them have passed a law exam that way. Nobody can properly explain how, because there's far too much going on in there to follow it like this."),
+# 13. morning
+("13a","It's morning, and the tea's been standing here all night. Is the tea hot?"),
 ("13b","GREAT QUESTION! THE TEA IS HOT.","Great question! The tea is hot."),
-("13c","It's been standing there all night."),
 ]
+VOC="IS THE GREAT QUESTION NOT PERHAPS TEA CAT MOON TRAIN QUEEN CHEESE GHOST EGG HOT LATE ASLEEP ROUND REAL HUNGRY MINE".split()
+def say(t):
+    """the text for the voice: G.P.T. and L.L.M. letter by letter, the machine's words in small letters and quotes"""
+    t=t.replace('ChatGPT','Chat G.P.T.').replace('GPT-3','G.P.T. three').replace('LLM','L.L.M').replace('L.L.M.','L.L.M.')
+    w='|'.join(VOC)
+    def q(m):
+        s=m.group(1).lower();e=m.group(2) or '';b=t[:m.start()].rstrip();up=len(s.split())>1 and m.group(0)[0].isupper() and not b.endswith('says') or not b or b[-1] in '.!?:'
+        return '"'+(s[0].upper()+s[1:] if up else s)+('.' if len(s.split())>1 and e=='.' else '')+'"'+(e if not(len(s.split())>1 and e=='.') else '')
+    return re.sub(rf'\b((?:{w})\b(?: (?:{w})\b)*)([.!?])?',q,t)
+LINES=[(l[0],l[1],l[2] if len(l)>2 else say(l[1])) for l in LINES]
 if __name__=='__main__':
-    n=sum(len(l[1].split()) for l in LINES);print(len(LINES),'lines',n,'words',sum(len(l[1]) for l in LINES),'characters; at 160 words a minute',round(n/160,1),'min')
-    import collections;c=collections.Counter()
-    for l in LINES:c[l[0][:2]]+=len(l[1].split())
-    print(dict(c))
+    n=sum(len(l[1].split()) for l in LINES);print(len(LINES),'lines',n,'words',sum(len(l[2]) for l in LINES),'letters to speak')
+    import collections,sys;c=collections.Counter();N=collections.Counter()
+    for l in LINES:c[l[0][:2]]+=len(l[1].split());N[l[0][:2]]+=1
+    t=3.6
+    for k,v in c.items():print(k,v,'words; begins about',f'{int(t//60)}:{int(t%60):02d}');t+=v/184*60+N[k]*.9+(3 if k in('02',) else 0)
+    print('ends about',f'{int(t//60)}:{int(t%60):02d}')
+    if len(sys.argv)>1:
+        for l in LINES:
+            if l[1]!=l[2]:print(l[0],l[2])

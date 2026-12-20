@@ -5,14 +5,14 @@ H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);D=H+'/voice';V
 from script import LINES
 L={l[0]:(l[1],l[2] if len(l)>2 else l[1]) for l in LINES}
 TAG={
-'01a':'[close, conversational, unhurried]','01b':'[lightly]','01c':'[dry, matter-of-fact]','02a':'[conversational, amused]','02b':'[dry, curious]',
-'03a':'[matter-of-fact]','03b':'[warm, clear, conversational]','03c':'[dry, light]','04a':'[cheerful, getting on with it]','04b':'[conversational, clear]','04c':'[plain]','04d':'[interested, slowing down]',
-'05a':'[conversational, explaining to a friend]','06a':'[conversational, thinking aloud]','06b':'[clear, unhurried]','06c':'[watching, quietly]','06d':'[clear, explaining to a friend]','06e':'[amused, dry]',
-'07a':'[conversational, clear]','07b':'[clear, explaining to a friend, unhurried]','07c':'[plain, matter-of-fact]','07d':'[clear, conversational]','07e':'[interested, building a little]','07f':'[pleased, brisk]',
-'08a':'[conversational, dry]','08b':'[clear, curious]','08c':'[conversational, amused]','08c2':'[clear, explaining to a friend]','08c3':'[amused, dry]','08d':'[plain, dry]','09a':'[puzzled, conversational]','09b':'[conversational, dry, unhurried]',
-'10a':'[a little conspiratorial, unhurried]','10b':'[deadpan, reading it out]','10c':'[clear, conversational]','10d':'[amused, reading through them]','10e':'[thoughtful, conversational]',
-'11a':'[conversational]','11b':'[deadpan, reading it out]','11c':'[quiet, dry]','11d':'[clear, matter-of-fact]','11e':'[thoughtful, plain]','12a':'[conversational, clear]','12b':'[lightly, enjoying the numbers]','12c':'[quieter, honest]',
-'13a':'[quiet, dry]','13b':'[deadpan, reading it out]','13c':'[very dry, quiet]'}
+'01a':'[warm, conversational, close]','01b':'[lightly]','01c':'[interested]','02a':'[conversational, explaining to a friend]','02b':'[clear, conversational]',
+'03a':'[friendly, getting on with it]','03b':'[clear, explaining to a friend]','03c':'[lightly]','03d':'[matter-of-fact]','04a':'[clear, explaining to a friend]','04b':'[interested, pointing it out]',
+'05a':'[clear, explaining to a friend, unhurried]','05b':'[conversational, clear]','05c':'[conversational, enjoying the numbers]','06a':'[cheerful, getting on with it]','06b':'[watching it, amused]','06c':'[interested, slowing down]',
+'07a':'[conversational, clear]','07b':'[watching, quietly]','07c':'[clear, explaining to a friend]','07d':'[amused, dry]','08a':'[conversational, clear]','08b':'[clear, explaining to a friend, unhurried]',
+'08c':'[interested, building a little]','08d':'[pleased, brisk]','08e':'[conversational, clear]','09a':'[conversational, dry, unhurried]','09b':'[plain, conversational]',
+'10a':'[conversational, amused]','10b':'[clear, explaining to a friend, unhurried]','10c':'[amused, dry]','10d':'[interested, warm]','10e':'[clear, curious]','10f':'[plain, conversational]',
+'11a':'[conversational, curious]','11b':'[a little conspiratorial, unhurried]','11c':'[deadpan, reading it out]','11d':'[clear, conversational]','11e':'[thoughtful, plain]','11f':'[conversational]','11g':'[deadpan, reading it out]','11h':'[conversational, friendly]',
+'12a':'[lightly, enjoying the numbers]','12b':'[quieter, honest]','13a':'[quiet, dry]','13b':'[deadpan, reading it out]'}
 def go(a):
     k,n=a;f=f'{D}/{k}_{n}';err=''
     if os.path.exists(f+'.mp3'):return k,n,'there'
