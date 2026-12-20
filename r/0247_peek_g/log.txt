@@ -1,0 +1,13 @@
+12a 142 pictures, 71 missing
+F1 479 pictures, 239 missing
+12b 86 pictures, 43 missing
+12c 69 pictures, 34 missing
+F2 68 pictures, 34 missing
+12d 49 pictures, 24 missing
+F3 103 pictures, 51 missing
+13a 123 pictures, 61 missing
+13b 59 pictures, 29 missing
+13c 90 pictures, 45 missing
+13d 46 pictures, 23 missing
+13e 479 pictures, 239 missing
+1793 pictures, 893 missing 8394 KB
