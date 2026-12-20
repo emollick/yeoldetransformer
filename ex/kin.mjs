@@ -2,7 +2,7 @@
 //   {"q":[{"s":SESSION,"mt":cycle*24+tick,"ft":seconds of film (for the steam),"o":{...}}, ...]}  ->  {"f":[{"nodes":{..},"cords":{..},"x":{..}}, ...]}
 // o: wt [["W1"|"W2",row,column,place],..] pulleys put somewhere else;  round: state of the training after so many rounds (session "train");  tea: temperature shown by the tea and its thermometer;
 //    rec: 'rounds' (this machine) or 'rounds_nm' (the same training without THE MOON IS ROUND);  u: the eight numbers set by hand
-//    lift: metres by which the score wheel is lifted off its disc;  rods: [[t..]] not used
+//    lift: metres by which the score wheel is lifted off its disc;  hw: from this machine time on the wheel no longer turns, nor what it drives;  rods: [[t..]] not used
 // x: what the lamps and the written numbers need: weights per slot, eight numbers, neurons, scores, rod heights, words in the ring
 import fs from 'fs';import readline from 'readline';import {Machine,C,XV} from './am/core.js';import {VOC,load} from './am/frame.mjs';
 const rd=p=>JSON.parse(fs.readFileSync(new URL(p,import.meta.url)));
@@ -40,6 +40,7 @@ const r6=x=>Math.round(x*1e6)/1e6;
 const ramp=(t,a,b)=>{let x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
 // brightness of the lamp over each slot: nothing until the word has been read in this turn, then its weight
 export function weights(P,t){const w=new Array(16).fill(0);for(let k=1;k<=16;k++){const r=P.reads[k-1],f=t-k;if(f<=0||r.id==null)continue;w[r.j]=r.a*ramp(f,.47,.62);}const f=1-ramp(t,23.0,23.9);return w.map(e=>e*f)}
+const HW=/^B\.(sw|ss|sb|lay|lbs|(lb|dsh|db|disc|sp|w|wc|g20|g40|hs|hc|pin)\.\d)$/;
 let TR=null;
 export async function state(q){if(!mods)mods=await load(ALL);const o=q.o||{};let M,P,t,cyc;
  if(q.s=='train'){ // the machine after so many rounds of its training, standing at the end of the ring's turn, IS THE TEA HOT ? GREAT QUESTION ! THE TEA IS
@@ -53,6 +54,7 @@ export async function state(q){if(!mods)mods=await load(ALL);const o=q.o||{};let
  for(let i=0;i<mods.length;i++){if(ALL[i]=='G'&&o.tea!=null){const G=Object.assign(Object.create(Object.getPrototypeOf(S)),S);G.T=o.tea;mods[i].place(G,out,M);}else mods[i].place(S,out,M);}
  if(P.gap&&t>18.3){const n=`E.tab.${S.choice}.${P.ctx.filter(v=>v===S.choice).length}`;if(nodes[n])nodes[n]=[0,0,-60,0,0,0,1];} // the turn that leaves a slot empty: no tablet comes, the slot goes on without one
  if(q.s!='train'&&P.ctx.length>=13&&session(q.s).Ps.length>15)nodes['A.start']=[0,0,-60,0,0,0,1]; // where sixteen words fill the ring, the last one needs the slot in which the START plate stands: it is taken out while nobody sees it
+ if(o.hw!=null&&q.mt>o.hw){const h=(await state({...q,mt:o.hw,o:{}})).nodes;for(const n in nodes)if(HW.test(n)&&h[n])nodes[n]=[nodes[n][0],nodes[n][1],nodes[n][2],...h[n].slice(3)];} // the wheel is off: it and all that it drives stand still
  if(o.lift)for(const n of ['B.car','B.sw','B.ss'])if(nodes[n])nodes[n][1]=r6(nodes[n][1]-o.lift);
  const x={T:S.T,tea:o.tea??S.T,w:weights(P,t).map(r6),a:r6(S.a),u:S.u.map(r6),z:S.z.map((e,h)=>r6(e+M.m.b[h])),y:S.y.map(r6),L:S.L.map(e=>r6(e*.08)),rod:S.rod.map(r6),ch:S.choice,h:S.h,ctx:P.ctx,t,cyc:P.cycle,slot:[...Array(16)].map((_,j)=>r6(S.slotAngle(j))),bail:r6(S.bail),arrive:S.arrive};
  return {nodes,cords,x};}

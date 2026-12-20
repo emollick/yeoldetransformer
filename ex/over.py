@@ -216,7 +216,10 @@ class Strip:
         if bars and q['id']=='07f':                                               # which word is being compared
             s.rows(F,t,L,E,X_,px,al);h=round(x['h'])%16;f=x['t']%1;k=sm((f-.40)/.08)*(1-sm((f-.92)/.06))
             if h<n1:put(F,plate(mn,L[h],px,2),X_(h),STY,al*k)
-        elif bars:s.bars(F,q,t,x,L,X_,px,al)
+        elif bars:
+            s.bars(F,q,t,x,L,X_,px,al)
+            if q['id']=='07j':                                                    # the two that matter light up when they are named: TEA is there twice
+                for i,k in((2,'tea'),(9,'tea'),(3,'hot')):put(F,plate(mn,L[i],px,1),X_(i),STY,al*sm((t-w('07c',k)+.10)/.22))
         elif o.get('look'):
             tq,tf,tn=w('07a','question')-.1,w('07a','find')-.12,w('07b','newest')-.1;kq=sm((t-tq)/.3);kr=1-sm((t-tf+.15)/.3)
             s.rows(F,t,L,E,X_,px,al*kr)
@@ -531,9 +534,17 @@ def l07e(F,Q):
         a_=Q.f(t0);x0,x1=E[i0][0]+8,E[i1][0]-8;xm=(x0+x1)/2;bracket(F,x0,x1,yb,-13,a_,GOLD);line(F,(xm,yb),(xm,yb+14+dy),1.7,GOLD,a_,.4);note(F,xm+40 if dy==0 else xm-44,yb+52+dy,tx,a_,1 if dy==0 else 0,42)
 @lab('07g')
 def l07g(F,Q):note(F,84,256,'brightness of the lamps',Q.f(w('07b','lamp')-.35),0,33)
+def pins(F,Q,al):
+    "the two white pins read what kind of word it is, and that is what is compared. The words stay where they are, the bracket goes with the pins"
+    N=[Q.n[f'A.fu.{i}'] for i in (0,1)];P=[Q.p((*n[:2],n[2]+.004)) for n in N];T_=Q.p((*N[0][:2],1.452))
+    if al<=0 or not T_ or not all(P):return
+    x0,x1=P[0][0]-16,P[1][0]+16;y=max(p[1] for p in P);c=(CREAM,.95*al,.6)
+    for a,b in(((x0,y-34),(x0,y+4)),((x0,y+4),(x1,y+4)),((x1,y+4),(x1,y-34)),((T_[0]-30,T_[1]),(x0,y-14))):line(F,a,b,2.4,*c)
+    S_=text('what kind of word',38,'oi',CREAM);x=T_[0]-42-S_.wd;box(F,x-12,T_[1]-24,T_[0]-30,T_[1]+24,(.02,.02,.02),.78*al,6.);put(F,S_,x,T_[1]+11,al)
 @lab('07h')
 def l07h(F,Q):
     "how far THE, TEA and HOT are from the three numbers of IS, and how bright their lamps get"
+    pins(F,Q,Q.f(w('07b','the',8)-.05,.3))
     x,y=1452,560
     for i,(wd,n,h,v) in enumerate((('the',8,1,1),('tea',1,2,9),('hot',1,3,17))):
         t0=w('07b',wd,n)+.10;al=Q.f(t0,.25);d=apart(h,v);a_=math.exp(-2.5*d);yy=y+i*96
@@ -559,10 +570,11 @@ def l07i(F,Q):
     if al>0:
         x_,y_=560,262;shade(F,x_-440,y_-70,x_+10,y_+90,.6*al,80.);put(F,text([('HOT','ob',CREAM)],52,'ob'),x_,y_,al,1);put(F,text([('counts ','oi',CREAM,.74),(num(math.exp(-2.5*apart(3,17))),'i',GOLD)],62,'i'),x_,y_+74,al,1)
 Term(w('07c','called')-.10,w('07c','here')+.35,'Attention',('how much each word counts','for the next one'),('1','wheel'),('9,216',''),lh='here',lb='GPT-3 would need')
-@lab('07k')
-def l07k(F,Q):
-    P=Q.p(place(Q.n['B.car'],(0,-.03,0)))
-    if P:ring(F,P[0],P[1],46.,3.,GOLD,Q.f(w('07d','this')-.05))
+@lab('07l')
+def l07l(F,Q):
+    "the rim of the little wheel in gold while it is named"
+    c=Q.n['B.sw'];t0=w('07d','this')-.10;R=[(c[0]+.0508*math.cos(-1.2+2*math.pi*i/60),c[1]+.0508*math.sin(-1.2+2*math.pi*i/60),c[2]) for i in range(61)]
+    trace(F,Q,R,(Q.t-t0)/.55,Q.f(t0,.1,.3,w('07d','lift')-.02),foot=0,tip=0,wd=6.)
 # --- 8: every word gets a score
 def dialnums(F,Q,al,off=(108,108,108,96),size=42):
     "what the four dials show"
@@ -575,20 +587,20 @@ def rodnotes(F,Q,al,x,tx=34):
     if al<=0:return
     for i0,i1,s_,c in((4,7,'four from the newest word',GOLD),(0,3,'four from the dials',CREAM)):
         A,B=Q.p((x,-.12,RODZ(i1)+.012)),Q.p((x,-.12,RODZ(i0)-.012))
-        if not(A and B and 40<A[0]<1500):continue
+        if not(A and B and 40<A[0]<1760):continue
         line(F,(A[0]+12,A[1]),(A[0],A[1]),2.2,c,al,.5);line(F,(A[0],A[1]),(B[0],B[1]),2.2,c,al,.5);line(F,(B[0],B[1]),(B[0]+12,B[1]),2.2,c,al,.5);S_=text(s_,tx,'oi',c);ym=(A[1]+B[1])/2+tx*.32;xx=A[0]-18-S_.wd
         if xx<30:continue
         box(F,xx-12,ym-tx*.95,xx+S_.wd+12,ym+tx*.42,(.02,.02,.02),.74*al,6.);put(F,S_,xx,ym,al)
 @lab('08b')
 def l08b(F,Q):
-    u=w('08a','but');dialnums(F,Q,Q.f(Q.t0+.12)*(1-sm((Q.t-u-1.5)/.5)));rodnotes(F,Q,Q.f(u+1.3,.35,.35,Q.t1-.25),-2.92);al=Q.f(Q.t0+.05)*(1-sm((Q.t-u-1.1)/.4))
+    u=w('08a','but');dialnums(F,Q,Q.f(Q.t0+.12)*(1-sm((Q.t-u-1.5)/.5)));al=Q.f(Q.t0+.05)*(1-sm((Q.t-u-1.1)/.4))
     for j,(k,v) in enumerate((('tea',9),('hot',17))):                             # the two words that count most
         t0=w('08a',k)-.05;q=al*sm((Q.t-t0)/.25);X0,Y0=236,350+232*j
         if q>0:shade(F,X0-130,Y0-90,X0+130,Y0+130,.55*q,60.);put(F,plate('main',v,190.),X0,Y0,q);put(F,plate('main',v,190.,1),X0,Y0,q*max(0.,1-max(0.,Q.t-t0-.4)/.8)**1.6)
 def num_card(t0,t1,n,words,**k):return Lines(t1,[(t0,n,words)],size=60,**k)
-num_card(w('08a','weights')-.25,w('08b','rods')-.3,'96','weights')
+num_card(w('08a','is')-.10,a('08b')-.66,'96','weights')
 @lab('08e')
-def l08e(F,Q):rodnotes(F,Q,Q.f(Q.t0+.05,.2),-2.62)
+def l08e(F,Q):rodnotes(F,Q,Q.f(Q.t0+.04,.15),-2.40,40)
 W1R=lambda h:model('main')['W1'][h]
 def part(F,c,v,al,size=36):
     "what one pulley does to the string: pulls it in (gold) or lets it out (blue)"
@@ -609,23 +621,23 @@ def l08f(F,Q):
     total(F,Q,tot,Q.f(y('adds')-.15,.3,.02))
     a1=Q.f(y('some')-.05,.25);note(F,1836,926,[('gold','oi',GOLD),(' pulls the string in','oi',CREAM)],a1,1,38);note(F,1836,980,[('blue','oi',COOL),(' lets it out','oi',CREAM)],Q.f(y('in'),.25),1,38)
 UEND=[.97,-.45,.60,-.53,-.86,.54,-.36,-.02]
-def drumout(F,Q,h,al,tx,v,gold=1):
-    "beside the bar that leaves the end of string h: what is passed on"
+def drumout(F,Q,h,al,tx,col=CREAM):
+    "beside the bar that leaves the end of string h: is the movement passed on?"
     P=Q.p((-.245,-.0068,.85+.27*h))
     if P is None or al<=0:return
-    x,y=P[0]+6,P[1]-92;S_=text(tx,38,'oi',CREAM);V=text(v,64,'i',GOLD if gold else CREAM);wd=max(S_.wd,V.wd);box(F,x-16,y-96,x+wd+16,y+18,(.02,.02,.02),.78*al,8.);put(F,V,x,y-40,al);put(F,S_,x,y,al)
+    x,y=P[0]+6,P[1]-78;S_=text(tx,46,'oi',col);box(F,x-18,y-46,x+S_.wd+18,y+20,(.02,.02,.02),.78*al,8.);put(F,S_,x,y,al)
 @lab('08g')
 def l08g(F,Q):
     "row 9: over the limit, so its bar moves"
     t1=w('08b','passes')-.05;total(F,Q,sum(p*q for p,q in zip(ev(Q.q['kin']['o']['u'],Q.t),W1R(9))),Q.f(Q.t0,.02,.2));al=Q.f(t1+.12);P=Q.p((-.52,-.05,.85+.27*9+.0915))
-    trace(F,Q,[(-.445,-.0068,.85+.27*9),(-.295+.02*Q.x['z'][9],-.0068,.85+.27*9)],(Q.t-t1)/.4,Q.f(t1),foot=0,tip=1,wd=6.);drumout(F,Q,9,al,'passed on',num(Q.x['y'][9]))
+    trace(F,Q,[(-.445,-.0068,.85+.27*9),(-.295+.02*Q.x['z'][9],-.0068,.85+.27*9)],(Q.t-t1)/.4,Q.f(t1),foot=0,tip=1,wd=6.);drumout(F,Q,9,al,'passed on',GOLD)
 @lab('08h')
 def l08h(F,Q):
     "row 5: under the limit, the catch holds it"
     t1=w('08b','nothing')-.05;tc=w('08b','catch')-.05;total(F,Q,sum(p*q for p,q in zip(ev(Q.q['kin']['o']['u'],Q.t),W1R(5))),Q.f(Q.t0+.05,.2,.2));zb=.85+.27*5
-    p,q=Q.p((-.418,-.0068,zb+.034)),Q.p((-.418,-.0068,zb-.034));A=Q.f(tc)
-    if p and q:line(F,p,q,9.,GOLD,.95*A,.8);note(F,p[0]-10,q[1]+54,'held here',A,.5,36)
-    drumout(F,Q,5,Q.f(t1),'passed on',num(Q.x['y'][5]),0)
+    r=math.radians(35)-math.asin(.0046/.1135);c=Q.n['C.fin.5'];p=Q.p((c[0]+.1135*math.cos(r),-.0810,c[2]+.1135*math.sin(r)));A=Q.f(tc,.2)
+    if p:ring(F,p[0],p[1],26.,4.,GOLD,A);line(F,(p[0]+26,p[1]),(p[0]+76,p[1]),3.,GOLD,A,.6);note(F,p[0]+92,p[1]+13,'held here',A,0,42)
+    drumout(F,Q,5,Q.f(t1),'nothing passed on')
 Term(w('08b','string',3)-.1,a('08d')-.30,'Neuron',('adds up numbers,','and stops small sums'),('12',''),('4.7 million',''))
 @lab('08j','08k')
 def l08j(F,Q):
@@ -659,6 +671,7 @@ def l08n(F,Q):
     "HOT's string lifts HOT's rod; then all of them"
     y=lambda x,n=1:w('08d',x,n);xs=-.05+.22*17;a1=Q.f(y('string',2)-.2,.3,.3,y('and')+.1);c=ev(Q.q['cam'],Q.t,'lin');P=Q.p((xs-.102,-.034,min(3.86,c[5]-.02)))
     if P:x,y_=P[0]-150,P[1]+150;line(F,(P[0]-7,P[1]+8),(x+10,y_-20),2.,CREAM,.9*a1);ring(F,P[0],P[1],10.,2.2,CREAM,.95*a1);note(F,x,y_,[('HOT','ob',CREAM),('\u2019s string','oi',CREAM)],a1,1,40)
+    trace(F,Q,[(xs-.102,-.034,.9),(xs-.102,-.034,3.90)],1.,.75*a1,foot=0,tip=0,wd=3.4)
     rods(F,Q,[('HOT',y('rod')-.1)],zero=Q.t>y('and')-.3)
 Term(w('08d','that')-.10,w('08d','cheese')-.25,'Score',('one for every word;','the highest wins'),('24',''),('50,257',''))
 @lab('08o')
