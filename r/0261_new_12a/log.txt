@@ -200,3 +200,7 @@ F 12a 120 0.19 0.89 373 1.26
 03:56.359  render           | Saved: 'C:\cth\explainer\frp\12a_92b97f01\00134.t.jpg'
 03:58.375  render           | Saved: 'C:\cth\explainer\frp\12a_92b97f01\00135.t.jpg'
 04:00.219  render           | Saved: 'C:\cth\explainer\frp\12a_92b97f01\00136.t.jpg'
+04:01.140  render           | Saved: 'C:\cth\explainer\frp\12a_92b97f01\00137.t.jpg'
+SHOT 12a 138 pictures 178 s
+DONE 239 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
