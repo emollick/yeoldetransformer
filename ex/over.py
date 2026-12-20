@@ -470,10 +470,10 @@ def l05b(F,Q):
         A,B=Q.p((xp,-.055,LZ-.04*u*k-.030)),Q.p((LX+ARM*k,-.037,LZ-.0865))
         if B[1]-A[1]>10:line(F,A,(B[0],B[1]-6),1.8,CREAM,.8*a3,.5,dash=(7,6))
         poly(F,[(B[0]-9,B[1]-14),B,(B[0]+9,B[1]-14)],3.4,GOLD,a3,.7)
-    bar(LX+.128,u,a1,CREAM);bar(xp-.036,u*k,a2,GOLD);O_,P_=Q.p((LX+.128,-.03,LZ)),Q.p((LX+.228,-.03,LZ));s_=(P_[0]-O_[0])/409.4;x,y0=O_[0]+24,O_[1];xn=x+142
+    bar(LX+.128,u,a1,CREAM);bar(xp-.036,u*k,a2,GOLD);O_,P_=Q.p((LX+.128,-.03,LZ)),Q.p((LX+.228,-.03,LZ));s_=(P_[0]-O_[0])/409.4;x,y0=O_[0]+24,O_[1];xn=x+146
     put(F,text('the number',29,'oi',CREAM),x+6,y0-12,a1);put(F,text(num(u),46,'i',CREAM),xn,y0+44,a1,1)
     for al,dy,sg,v,col,na in((a3,212,'\u00d7',k,CREAM,('where the pulley sits','weight')),(a2,274,'=',u*k,GOLD,('gets through',))):
-        yy=y0+dy*s_;put(F,text(sg,40,'i',DIM),x,yy-2,al);put(F,text(num(v),46,'i',col),xn,yy,al,1);put(F,text(na[0],29,'oi',CREAM),xn+20,yy-1,al*(1-nm if len(na)>1 else 1))
+        yy=y0+dy*s_;put(F,text(sg,40,'i',DIM),x-16,yy-2,al);put(F,text(num(v),46,'i',col),xn,yy,al,1);put(F,text(na[0],29,'oi',CREAM),xn+20,yy-1,al*(1-nm if len(na)>1 else 1))
         if len(na)>1:put(F,text(na[1],40,'o',GOLD),xn+20,yy,al*nm)
 Term(w('05a','called')-.1,a('05b')-.4,'Weight',('how much of a number','gets through'))
 colX=lambda i:-2.84+.297*i

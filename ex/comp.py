@@ -44,7 +44,7 @@ FADE_IN=(0.,1.1)
 def level(t,over):
     "how much light the picture has: from black at the start, to black at the end"
     a=sm((t-FADE_IN[0])/(FADE_IN[1]-FADE_IN[0]));e=over.T_PLATE[1];return a*(1-sm((t-e+.1)/1.45))
-GLOW={**{k:.55 for k in('02a','02b','02c','02d','10m','10n','10o','10p','10q','10r')},'F1':2.6,'F2':2.6,'F3':2.4}      # times --glow; less where white cards fill the picture, more for the lights in the landscape
+GLOW={**{k:.55 for k in('10E1','10F1','11c')},'F1':2.6,'F2':2.6,'F3':2.4}      # times --glow; less where white cards fill the picture, more for the lights in the landscape
 def codec(f):return ['-c:v','libx264','-threads','2','-preset','veryfast','-crf','7','-pix_fmt','yuv420p','-x264-params','keyint=24:colorprim=bt709:transfer=bt709:colormatrix=bt709',f]
 VF=['-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709']
 def pipe(out):return subprocess.Popen([FF,'-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-',*VF,*codec(out)],stdin=subprocess.PIPE,**NW)

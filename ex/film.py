@@ -26,7 +26,7 @@ def path(L,sm=.22):
     V=gf(V,sm*FPS,axis=0,mode='nearest')[m:-m];return [[round(float(t),5),[round(float(v),5) for v in c],'lin'] for t,c in zip(T,V)]
 exec(open(H+'/shots.py').read())
 # shots in which hundreds of thin rods are only two or three dots across get twice as many samples: with 48 they came out soft and shimmered (measured on 03c against a picture with 320)
-FINE=dict.fromkeys(''.split(),96)
+FINE=dict.fromkeys('02b 02e 02f 02h 02l 03a 05a 05d 05e 05g 05i 06f 06i 06o 06p 08d 08j 08k 08m 08n 08o 09a 09k 09p 09q 10a 10b 10g 10n 10o 10q 10s 10u 10y 10A1 10D1 10E1 10G1 11k 11n 11q 11r 12a 12b 13a 13e'.split(),96)
 def finish():
     for s,n in zip(SHOTS,SHOTS[1:]+[None]):
         s['t1']=n['t0'] if n else R3(TL['dur'])
