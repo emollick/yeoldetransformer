@@ -4,14 +4,14 @@ import json,subprocess,base64,sys,re,os,difflib,concurrent.futures as cf
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);D=H+'/voice';VO='AXdMgz6evoL7OPd7eU12';TAKES=3
 from script import LINES
 L={l[0]:(l[1],l[2] if len(l)>2 else l[1]) for l in LINES}
-TAG={
-'01a':'[warm, conversational, close]','01b':'[lightly]','01c':'[interested]','02a':'[conversational, explaining to a friend]','02b':'[clear, conversational]',
-'03a':'[friendly, getting on with it]','03b':'[clear, explaining to a friend]','03c':'[lightly]','03d':'[matter-of-fact]','04a':'[clear, explaining to a friend]','04b':'[interested, pointing it out]',
-'05a':'[clear, explaining to a friend, unhurried]','05b':'[conversational, clear]','05c':'[conversational, enjoying the numbers]','06a':'[cheerful, getting on with it]','06b':'[watching it, amused]','06c':'[interested, slowing down]',
-'07a':'[conversational, clear]','07b':'[clear, watching it, unhurried]','07c':'[clear, explaining to a friend]','07d':'[conversational, amused, dry]','08a':'[conversational, clear]','08b':'[clear, explaining to a friend, unhurried]',
-'08c':'[interested, pointing it out]','08d':'[clear, building a little]','08e':'[pleased, brisk]','08f':'[conversational, clear]','09a':'[conversational, dry, unhurried]','09b':'[plain, conversational]',
-'10a':'[conversational, amused]','10b':'[clear, explaining to a friend, unhurried]','10c':'[amused, dry]','10d':'[interested, warm]','10e':'[clear, curious]','10f':'[plain, conversational]',
-'11a':'[conversational, curious]','11b':'[a little conspiratorial, unhurried]','11c':'[deadpan, reading it out]','11d':'[clear, conversational]','11e':'[thoughtful, plain]','11f':'[conversational]','11g':'[deadpan, reading it out]','11h':'[conversational, friendly]',
+TAG={                                                                         # never the word "clear" in here: the voice then clears its throat
+'01a':'[warm, conversational, close]','01b':'[lightly]','01c':'[interested]','02a':'[conversational, explaining to a friend]','02b':'[plain, conversational]',
+'03a':'[friendly, getting on with it]','03b':'[plain, explaining to a friend]','03c':'[lightly]','03d':'[matter-of-fact]','04a':'[plain, explaining to a friend]','04b':'[interested, pointing it out]',
+'05a':'[plain, explaining to a friend, unhurried]','05b':'[conversational, plain]','05c':'[conversational, enjoying the numbers]','06a':'[cheerful, getting on with it]','06b':'[watching it, amused]','06c':'[interested, slowing down]',
+'07a':'[conversational, plain]','07b':'[plain, watching it, unhurried]','07c':'[plain, explaining to a friend]','07d':'[conversational, amused, dry]','08a':'[conversational, plain]','08b':'[plain, explaining to a friend, unhurried]',
+'08c':'[interested, pointing it out]','08d':'[plain, building a little]','08e':'[pleased, brisk]','08f':'[conversational, plain]','09a':'[conversational, dry, unhurried]','09b':'[plain, conversational]',
+'10a':'[conversational, amused]','10b':'[plain, explaining to a friend, unhurried]','10c':'[amused, dry]','10d':'[interested, warm]','10e':'[plain, curious]','10f':'[plain, conversational]',
+'11a':'[conversational, curious]','11b':'[a little conspiratorial, unhurried]','11c':'[deadpan, reading it out]','11d':'[plain, conversational]','11e':'[thoughtful, plain]','11f':'[conversational]','11g':'[deadpan, reading it out]','11h':'[conversational, friendly]',
 '12a':'[lightly, enjoying the numbers]','12b':'[quieter, honest]','13a':'[quiet, dry]','13b':'[deadpan, reading it out]'}
 def go(a):
     k,n=a;f=f'{D}/{k}_{n}';err=''

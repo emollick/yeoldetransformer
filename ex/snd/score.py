@@ -21,6 +21,7 @@ def inc(L,st=.25):
     return o
 EV=ev.events();E=lambda k,b0,b1,**q:[e for e in EV if e['k']==k and b0<=e['t']/BEAT<b1 and all(e.get(x)==y for x,y in q.items())]
 at=lambda k,shot,i=0:[e for e in EV if e['k']==k and e['shot']==shot][i]['t']/BEAT      # when something happens in a shot
+WORDS=[(e['t']/BEAT,M(N[e['word']])) for e in EV if e['k']=='land']
 wave=lambda b,n=4.,a=.16:1+a*math.sin(2*math.pi*b/n-1.2)
 class Cue:
     def __init__(s,b0,b1,seed=1):s.b0=b0;s.t0=b0*BEAT;s.m=Score((b1-b0)*BEAT+7,seed);s.w=Score((b1-b0)*BEAT+7,seed+50);s.r=np.random.default_rng(seed)
@@ -66,7 +67,7 @@ class Cue:
         i=int(math.ceil(b0/st-1e-6))
         while i*st<b1-1e-6:
             b=i*st;j=(i+ph)%len(ns)
-            if (i%every)==0 and ns[j]!='.':
+            if (i%every)==0 and ns[j]!='.' and not any(abs(b-x)<.45 and (M(ns[j])-m)%12 in(1,11) for x,m in WORDS):      # never a half tone beside the note of a word that lands
                 g=(1+acc if i%2==0 else 1-acc*.6)*wave(b,8,.12);g*=float(np.interp(b,[c[0] for c in arc],[c[1] for c in arc])) if arc else 1;s.p(k,b,[M(ns[j])+12*o_],st*1.2,v*g,**o)
             i+=1
     def word(s,b,x,v=.42,d=None,**o):
@@ -77,8 +78,9 @@ class Cue:
         for i,e in enumerate(L):n=(L[i+1]['t']-e['t'])/BEAT if i+1<len(L) else 9;s.word(e['t']/BEAT,e['word'],v,d=n if n<3 else None,**o)
     def reads(s,b0,b1,k='harp',v=.3,oct_=0,weigh=0,**o):
         "the pins drop on a word: its note"
-        for e in E('pins',b0,b1):
-            u=v*(1 if not weigh else .30+1.9*e['a']**.75);s.p(k,e['t']/BEAT,[M(N[e['word']])+12*oct_],1.2,u,**o)
+        L=E('pins',b0,b1)
+        for i,e in enumerate(L):
+            n=(L[i+1]['t']-e['t'])/BEAT if i+1<len(L) else 9;u=v*(1 if not weigh else .30+1.9*e['a']**.75);s.p(k,e['t']/BEAT,[M(N[e['word']])+12*oct_],min(1.2,n),u,**(dict(rel=.25,**o) if n<1.3 else o))
 PENT=[62,64,66,69,71]
 def pent(i):o,d=divmod(int(i),5);return PENT[d]+12*o
 SCD=[0,2,4,5,7,9,11]
@@ -95,7 +97,7 @@ _m=json.load(open(ev.X+'/am/model.json'));_i=ev.RD['voc'].index
 tab=lambda x:[*_m['K'][_i(x)],*_m['V'][_i(x)],*_m['Q'][_i(x)],*_m['R'][_i(x)]]  # the thirteen steps of a tablet, upper edge and lower edge
 STEPS=lambda x:[pent(round(5+6.5*z)) for z in tab(x)]                          # ... as heights
 CORN=lambda x:STEPS(x)[-4:]                                                    # the corner that says what kind of word it is: things fall (D B D F#), properties climb (B E F# A)
-Y=ev.RD['main'][11]['y'];YC=ev.RD['cat'][11]['y'];SC=['D4','E4','F#4','G4','A4','B4','C#5','D5','E5','F#5','G5','A5']      # twelve strings of the first wall: what gets through their catches
+Y=ev.RD['main'][11]['y'];YC=ev.RD['cat'][11]['y'];SC=['D4','E4','F#4','A4','B4','D5','E5','F#5','A5','B5','D6','E6']      # twelve strings of the first wall: what gets through their catches
 def pull(c,b,y,st=.25,v=.26,g=1.):
     for i in range(12):
         if y[i]>0:c.p('vlnP' if i>4 else 'vlaP',b+i*st,SC[i],.35,(v+.2*y[i])*g);c.p('harp',b+i*st,SC[i],1.4,(v+.2*y[i])*.8*g)
@@ -159,7 +161,7 @@ def c2(c):                                                                     #
     # all of it really works
     e=s_('02f');P=[(j,'D2 A2 F#3 D4'),(j+2,'B1 A2 F#3 D4'),(j+4,'G1 B2 G3 D4'),(j+6,'A1 A2 G3 C#4')];c.strings(P,.13,end=e,arc=[(j,.6),(j+4,1),(e,.8)],att=.3);bass(c,P,.36);[c.p('basP',b+1,[M(ch.split()[0])+7],.6,.24) for b,ch in P if b+1<e]
     c.clock('harp',j,e-.1,.18,arc=[(j,.8),(e,1.1)]);c.clock('vlaP',j,e-.1,.17,-1);c.clock('mar',j+2,e-.1,.15,st=.25,ph=1,arc=[(j+2,.6),(e,1.1)]);c.seq('bsnK',j+1.5,.5,'D3 D3 F#3 A3 . B2 B2 D3 F#3',.30,d=.3)
-    b=W('02a','working');c.p('vib',b,'A5',2,.30);c.p('harp',b,'C#5 A4',2,.22)
+    b=W('02a','working');c.p('vib',b,'A5',2,.30);c.p('harp',b,'E5 A4',2,.22)
     # the same way as the big ones
     b=s_('02f');b=R2(b,1);y=s_('02g');P=[(b,'D2 A2 F#3 D4 A4'),(b+3,'B1 A2 F#3 D4 F#4'),(b+5,'G1 B2 G3 D4 G4')];c.strings(P,.21,end=y+1.,arc=[(b,1.),(b+4,.9),(y+1,.4)],att=.2,rel=.6);bass(c,P,.36);c.tune('horn',b+.5,'A3:2 B3:1 D4:2',.28,att=.1);c.clock('harp',b,y,.14,arc=[(b,1),(y,.5)])
     b=W('02b','some',r=4)-.25;c.seq('harp',b,.25,[N[x] for x in('IS','THE','CAT','ASLEEP','?')],.32,d=1.5);c.seq('vlaP',b,.25,[M(N[x])-12 for x in('IS','THE','CAT','ASLEEP','?')],.22)      # some words: IS THE CAT ASLEEP
@@ -185,7 +187,7 @@ def c3(c):                                                                     #
     c.roll('harp',h+.5,'A3 E4 G4 C#5 E5 A5',2.5,.28,sp=.05)
     # these brass tablets: twenty-four of them, every one with its own note
     a=W('03b','this');c.strings([(a,'D3 A3 D4 F#4')],.12,end=s_('03j')+1.,arc=[(a,.5),(a+4,1),(a+8,.5)],att=.5);c.p('basP',a,'D2',2,.3)
-    for i,x in enumerate(ev.RD['voc']):c.p('harp',a+.5+i*.25,N[x],1.2,.17+.03*(i%4==0));c.p('bell',a+.5+i*.25,[M(N[x])+12],.8,.09)
+    for i,x in enumerate(ev.RD['voc']):c.p('harp',a+.5+i*.25,N[x],.3,.18+.03*(i%4==0),rel=.35);c.p('bell',a+.5+i*.25,[M(N[x])+12],.8,.09)
     # the question
     D=[(R2(z['t']/BEAT,8),z['word']) for z in E('down',s_('03j'),e_('03j'))];a=W('03c','so');c.strings([(a,'D2 D3 A3')],.13,end=D[0][0]+.1,arc=[(a,.4),(a+3,1),(D[0][0],.8)],att=1.2,rel=.4)
     for i,b in enumerate(np.arange(a+1.5,D[0][0]-.1,.5)):
@@ -195,7 +197,7 @@ def c3(c):                                                                     #
     c.strings([(b,H[i]) for i,(b,_) in enumerate(D)],.19,end=D[-1][0]+3.2,arc=[(D[0][0],.6),(D[3][0],1),(D[4][0],1.1),(D[4][0]+3.2,.4)],att=.2,rel=1.)
     # without the photograph
     b=W('03d','so');z=at('away','03k');c.tune('clar',W('03d','machine'),'B4:1 A4:.5 F#4:2',.24);c.strings([(b-1,'E3 B3 G4'),(R2(z),'A2 E3 C#4')],.15,end=s_('04a')+.2,arc=[(b-1,.4),(z,1),(z+2,.7)],att=.8,rel=.5)
-    for i in range(9):c.p('harp',z+i*.1,[M('A5')-[0,2,3,5,7,8,10,12,14][i]],1.2,.27-.012*i)
+    for i in range(9):c.p('harp',z+i*.1,[M('A5')-[0,2,3,5,7,8,10,12,14][i]],.2 if i<8 else 1.5,.27-.012*i,rel=.25)
 def c4(c):                                                                     # thirteen numbers; the corner
     b=W('04a','embedding',r=4);emb(c,b,.34);a=W('04a','the');P=[(b,'D3 A3 F#4'),(a+3,'B2 F#3 D4'),(W('04a','every'),'G2 D3 B3'),(W('04a','that'),'E3 B3 G4'),(W('04a','embedding',2),'D3 A3 F#4')];z=W('04a','here');c.strings(P,.15,end=z+1.5,arc=[(b,.5),(a+6,1),(z,.8),(z+1.5,.3)],att=.6);bass(c,P,.26)
     for i,x in enumerate('D4 . A4 D4 . B4 D4 . A4'.split()):
@@ -231,11 +233,11 @@ def c5(c):                                                                     #
         z=None
         for i in range(n+1):
             v=deg(k*D[i])
-            if v!=z:c.p('harp',T_[i],[v],(b1-b0)/n*1.2 if i<n else 2,.30*(.8+.3*i/n));c.p('vlaP' if v<74 else 'vlnP',T_[i],[v],.35,.2);z=v
+            if v!=z:c.p('harp',T_[i],[v],(b1-b0)/n if i<n else 2,.30*(.8+.3*i/n),**(dict(rel=.3) if i<n else {}));c.p('vlaP' if v<74 else 'vlnP',T_[i],[v],.35,.2);z=v
         c.p('vib',T_[-1],[v],1.5,.22)
     for x,y in zip(wt,wt[1:]):                                                 # the pulley is moved along
         b0,b1=x[0]/BEAT,y[0]/BEAT
-        if abs(y[1]-x[1])>.02:L=[deg(7*(x[1]+(y[1]-x[1])*i/5)) for i in range(6)];[c.p('harp',b0+(b1-b0)*i/5,[v],.8,.16,pan=0) for i,v in enumerate(L)]
+        if abs(y[1]-x[1])>.02:L=[deg(7*(x[1]+(y[1]-x[1])*i/5)) for i in range(6)];[c.p('harp',b0+(b1-b0)*i/5,[v],.2,.16,pan=0,rel=.3) for i,v in enumerate(L)]
     r=W('05a','right');h=W('05a','halfway');m=W('05a','in');o=W('05a','other');s=W('05a','so',2);P=[(W('05a','lever')-1,'D3 A3 E4'),(r,'D3 A3 F#4'),(h,'B2 F#3 D4'),(m,'E3 A3 D4'),(o-1,'G2 D3 B3'),(s,'A2 E3 C#4'),(W('05a','called'),'D3 A3 F#4')]
     e=W('05a',"it's");c.strings(P,.12,end=e+.5,arc=[(P[0][0],.5),(r+1,.9),(m+1,.5),(s+4,1.1),(e+.5,.4)],att=.6);bass(c,P[1:],.26);b=W('05a','weight',2,4);wgt(c,b,.40);c.p('vib',b+.5,'A5',2,.28);c.p('harp',b+.5,'D4 F#4 A4',2,.24)
     b=W('05a','heavy');c.m.leg('tuba',[(c.T(b),.5*BEAT,'D2'),(c.T(b+.5),.9*BEAT,'D2')],.26,att=.03);c.p('basP',b,'D1',1,.34);c.p('fluK',b+1.25,'A5',.2,.26);c.p('fluK',b+1.5,'D6',.3,.28);c.p('bell',b+1.5,'D7',1,.12)
@@ -300,7 +302,7 @@ def c7(c):                                                                     #
     c.reads(s_('07h'),e_('07h'),'vib',.52,weigh=1);c.reads(s_('07h'),e_('07h'),'harp',.52,-1,weigh=1);t,h=[at('pins','07h',i) for i in(1,2)];z=s_('07i')
     c.strings([(at('pins','07h'),'E3 A3'),(t,'D3 A3'),(h,'D3 A3')],.13,end=z+.2,arc=[(e,.4),(t,.7),(h,1.1),(z,.7)],att=.4);c.strings([(t,'F#4'),(h,'F#4')],.14,end=z+.2,arc=[(t,.7),(z,1)],att=.2);c.strings([(h,'A4')],.17,end=z+.2,arc=[(h,1),(z,.7)],att=.1);c.p('basP',t,'D2',1.5,.26);c.p('basP',h,'D2',2,.38);c.roll('harp',h,'D3 A3 D4 F#4',2.5,.24)
     # four dials: four numbers of every word, as many as its weight
-    e=W('07c','count',end=1);P=[(R2(z),'D3 A3 D4'),(W('07c','dials'),'B2 F#3 D4'),(W('07c','better'),'G2 D3 B3 E4'),(W('07c','count')-1.5,'A2 E3 C#4 G4')];c.strings([(b,ch if len(ch.split())==4 else ch+' D4') for b,ch in P],.14,end=s_('07j')+.6,arc=[(z,.5),(e-3,.9),(e,1.25),(s_('07j')+.6,1.2)],att=.4,rel=.3);bass(c,P,.30)
+    e=W('07c','count',end=1);P=[(R2(z),'D3 A3 D4'),(W('07c','dials'),'B2 F#3 D4'),(W('07c','better'),'G2 D3 B3 E4'),(W('07c','count')-1.5,'A2 E3 C#4 F#4')];c.strings([(b,ch if len(ch.split())==4 else ch+' D4') for b,ch in P],.14,end=s_('07j')+.6,arc=[(z,.5),(e-3,.9),(e,1.25),(s_('07j')+.6,1.2)],att=.4,rel=.3);bass(c,P,.30)
     for q in E('pins',s_('07i'),e_('07i')):
         V=STEPS(q['word'])[2:6];b=q['t']/BEAT;g=.10+.55*(q.get('a') or 0)**.8
         for i,(k,x) in enumerate(zip(('celP','vlaP','vlnP','harp'),V)):c.p(k,b+.07*i,[x-(24 if k=='celP' else 12 if k=='vlaP' else 0)],.6,g);c.p('harp',b+.07*i,[x-12],1.5,g*.6)
@@ -325,9 +327,9 @@ def c8(c):                                                                     #
     # MOON and HOT: NOT HOT. CAT and HOT: PERHAPS HOT
     x=W('08a','cat');wo=W('08a','working')
     for b,y,v in((W('08a','moon'),'MOON',.3),(W('08a','hot',2),'HOT',.3)):c.p('up',b,N[y],1.6,v)
-    b=W('08a','not',r=4);[(c.p('vib',q,N[y],1.5,.32),c.p('vlaP',q,[M(N[y])-12],.4,.24)) for q,y in((b,'NOT'),(b+.5,'HOT'))]
+    b=W('08a','not',r=4);[(c.p('vib',q,N[y],d,.32,rel=.3),c.p('vlaP',q,[M(N[y])-12],.4,.24)) for q,y,d in((b,'NOT',.5),(b+.5,'HOT',1.5))]
     for b,y,v in((x,'CAT',.3),(W('08a','hot',4),'HOT',.3)):c.p('up',b,N[y],1.6,v)
-    b=W('08a','perhaps',r=4);[(c.p('vib',q,N[y],1.5,.32),c.p('vlaP',q,[M(N[y])-12],.4,.24)) for q,y in((b,'PERHAPS'),(b+.75,'HOT'))]
+    b=W('08a','perhaps',r=4);[(c.p('vib',q,N[y],d,.32,rel=.3),c.p('vlaP',q,[M(N[y])-12],.4,.24)) for q,y,d in((b,'PERHAPS',.7),(b+.75,'HOT',1.5))]
     c.strings([(m,'B2 F#3 D4'),(W('08a','not'),'G2 D3 Bb3'),(x,'E3 B3 G4'),(W('08a','perhaps'),'A2 E3 C#4'),(wo,'D3 A3 D4'),(wo+2,'A2 E3 C#4')],.14,end=s_('08d')+1,arc=[(m,.5),(x,.9),(wo,.7),(wo+4,1.1)],att=.4)
     # the wall of weights
     b=W('08b','dials');e=W('08b','some');P=[(b,'D2 A2 F#3 D4'),(b+4,'B1 A2 F#3 D4'),(b+6.5,'G1 B2 G3 D4')];c.strings(P,.15,end=e+.5,arc=[(b,.7),(e-1,1),(e+.5,.5)],att=.3);bass(c,P,.36);c.clock('vlaP',b,e,.18,-1);g=W('08b','eight')-1.5
@@ -336,7 +338,7 @@ def c8(c):                                                                     #
     for a0,b0 in [(a/BEAT,b/BEAT) for a,b in ev.rods(ev.S.by['08f'])]:
         i=int((a0-s_('08f'))*2)
         if b0>e_('08f'):continue
-        U=ev.S.by['08f']['kin']['o']['u'];u=lambda t:np.array(ev.ev(U,t*BEAT));d=float((u(b0)-u(a0)).sum());L=[deg(4+3*np.sign(d)*k/3) for k in range(4)];[c.p('harp',a0+(b0-a0)*k/3,[v],.8,.24) for k,v in enumerate(L)];c.p('vlaP' if d<0 else 'vlnP',b0,[L[-1]],.4,.22)
+        U=ev.S.by['08f']['kin']['o']['u'];u=lambda t:np.array(ev.ev(U,t*BEAT));d=float((u(b0)-u(a0)).sum());L=[deg(4+3*np.sign(d)*k/3) for k in range(4)];[c.p('harp',a0+(b0-a0)*k/3,[v],.25 if k<3 else .8,.24,rel=.3) for k,v in enumerate(L)];c.p('vlaP' if d<0 else 'vlnP',b0,[L[-1]],.4,.22)
     c.strings([(e,'D3 A3'),(W('08b','out'),'E3 B3')],.10,end=s_('08g')+1,arc=[(e,.6),(s_('08g')+1,.8)],att=.6)
     f=ev.rods(ev.S.by['08g'])[0];a0,b0=f[0]/BEAT,f[1]/BEAT;L=[deg(-7+i) for i in range(9)];c.m.leg('celA',[(c.T(a0+(b0-a0)*i/8),(b0-a0)/8*BEAT*(1 if i<8 else 2),x) for i,x in enumerate(L)],.36,arc=((0,.6),(.9,1.1),(1,.8)),att=.08,xf=.08,rel=.4)
     c.roll('harp',b0,'D4 F#4 A4 D5',2.5,.34);c.p('vib',b0,'D5 A5',2,.28);c.p('basP',b0,'D2',1.5,.36)
@@ -408,7 +410,7 @@ def c10(c):                                                                    #
     # one word: HOT's rod should be the highest there
     pl=at('plate','10i');h=W('10b','hot',r=4);[c.p('up',pl-.5+i*.5,N[x],1.5,.24) for i,x in enumerate(('THE','TEA','IS'))];c.word(h,'HOT',.36);b=W('10b',"hot's");hi=W('10b','highest');c.strings([(b,'D3 A3 D4'),(hi,'D3 A3 F#4')],.13,end=hi+2.2,arc=[(b,.5),(hi,1),(hi+2.2,.5)],att=.4);c.seq('harp',hi-1,.25,'D4 F#4 A4 D5 A5',.24,d=2)
     # which way to move it: this one up, the others down
-    b=W('10b','for');u=W('10b',"hot's",2);o=W('10b','others');P=[(b,'B2 F#3 D4'),(b+3,'G2 D3 B3'),(u-.5,'A2 E3 C#4'),(o,'A2 D3 A3')];c.strings(P,.13,end=W('10b','computer'),arc=[(b,.5),(u,1),(o+1,.8)],att=.5);bass(c,P,.26);c.clock('vlaP',b,u-.5,.14,-1);c.seq('vlnP',u,.25,'E5 F#5 G5 G#5 A5',.30);c.seq('vib',u,.25,'E5 F#5 G5 G#5 A5',.24)
+    b=W('10b','for');u=W('10b',"hot's",2);o=W('10b','others');P=[(b,'B2 F#3 D4'),(b+3,'G2 D3 B3'),(u-.5,'A2 E3 C#4'),(o,'A2 D3 A3')];c.strings(P,.13,end=W('10b','computer'),arc=[(b,.5),(u,1),(o+1,.8)],att=.5);bass(c,P,.26);c.clock('vlaP',b,u-.5,.14,-1);c.seq('vlnP',u,.25,'E5 F#5 G5 G#5 A5',.30);c.seq('vib',u,.25,'E5 F#5 G5 G#5 A5',.24,d=.25,rel=.2)
     c.seq('vlaP',o-.25,.25,'A4 G4 F#4 E4 D4 C#4',.26,arc=(1.1,1,.8));c.seq('celP',o-.25,.25,'A3 G3 F#3 E3 D3 C#3',.24,arc=(1.1,1,.8))
     # a computer, for every word of every answer
     L=sorted({R2(e['t']/BEAT,8) for e in E('pick',s_('10k'),e_('10k'))});k=at('round','10l')
@@ -444,7 +446,7 @@ def c10(c):                                                                    #
     c.tune('vlnA',W('10d','words',2),'F#5:2 E5:1 D5:2 A5:3 G5:1.5 F#5:3',.2,arc=((0,.6),(.6,1.),(1,.6)),xf=.14)
     # no one place says it
     a=s_('10y');a=R2(a,1);sl=at('slide','10z');t=at('touch','10A1');P=[(a,'D2 A2 F#3 D4 A4'),(a+4,'B1 A2 F#3 D4 B4')];c.strings(P,.16,end=sl+.3,arc=[(a,.7),(sl-1,1.1),(sl+.3,.6)],att=.25);bass(c,P,.38,1);c.clock('vlaK',a,sl-.2,.20,-1);c.clock('harp',a,sl-.2,.18,ph=2);c.clock('mar',a+2,sl-.2,.16,st=.25)
-    for b,y in((sl,'A5'),(at('slide','10B1'),'F#5')):[c.p('harp',b+i*.1,[M(y)-[0,2,3,5,7,9,10,12,14][i]],1.2,.26-.012*i) for i in range(9)]
+    for b,y in((sl,'A5'),(at('slide','10B1'),'F#5')):[c.p('harp',b+i*.1,[M(y)-[0,2,3,5,7,9,10,12,14][i]],.2 if i<8 else 1.5,.26-.012*i,rel=.25) for i in range(9)]
     c.strings([(R2(sl)+.5,'E3 G3 B3'),(R2(t)-1.5,'A2 E3 G3')],.13,end=t,arc=[(sl,.6),(t,1.3)],att=.3,rel=.1);pick(c,t,.40);c.roll('harp',t,'D3 A3 D4 F#4',2.5,.32);c.p('basP',t,'D2',1.8,.40)
     b=W('10e','perhaps',r=4);c.p('vib',b,'C#6',1.4,.30);c.p('vib',b+.75,'A5',2,.30);c.p('harp',b,'C#5',1.4,.2);c.p('harp',b+.75,'A4',2,.2);a=W('10e','what');e=e_('10D1');c.strings([(R2(t),'D3 A3 F#4'),(a,'G2 D3 B3'),(a+2.5,'A2 D3 A3'),(R2(e)-1,'A2 E3 C#4')],.15,end=e+.2,arc=[(t,1),(a,.7),(e,1.)],att=.1)
     H=['D4','A4','F#5','B4','E5','A5','D5','F#4','B5','G4','D6','E4','C#5','F#6','A3','E6'];[c.p(('harp','vib','bell')[i%3],a+.5+i*.25,[M(H[i%16])+(12 if i%3==2 and M(H[i%16])<84 else 0)],1.6,(.2,.16,.12)[i%3],pan=float([-.7,.5,.1,-.3,.8,-.5,.3,.7][i%8])) for i in range(int((e-a-.6)*4))]
@@ -456,7 +458,7 @@ def c10(c):                                                                    #
         j+=1
 def c11(c):                                                                    # no photograph, and it sees steam; a hole in the question; nothing has gone wrong
     b=W('11a','so');c.strings([(b,'E3 G3 B3 D4'),(b+3,'E3 G3 Bb3 C#4')],.14,end=s_('11b')+2.5,arc=[(b,.5),(b+3,1),(b+6,.4)],att=.5)
-    for i,(o,y) in enumerate(((0,'B4'),(.5,'D5'),(1.,'E5'),(2.,'Bb4'))):c.p('up',b+o,y,3,.26,rel=1.2)
+    for i,(o,y) in enumerate(((0,'B4'),(.5,'D5'),(1.,'E5'),(2.,'Bb4'))):c.p('up',b+o,y,3 if i else 1.7,.26,rel=1.2 if i else .4)
     L=[R2(z['t']/BEAT,4) for z in E('tap',s_('11b'),e_('11b'))];q=inc([L[0],L[2],L[4],L[6],L[8]])
     for b,x in zip(q,Q):c.p('up',b,x,2.5,.32,rel=1.4);c.p('vlaP',b,[M(x)-12],.35,.2)
     P=ev.S.by['11b']['p']['phone']['pic'];T=[t/BEAT for t,n in P if n[:3]=='a_w']+[s_('11b2')];T=inc([R2(x,4) for x in T]);S=['D5','F#5','E5','A5','B5','A5','F#5','E5','D5'];big(c,T[:9],.35,notes=S)

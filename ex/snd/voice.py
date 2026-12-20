@@ -10,7 +10,7 @@ def load(p,ch=1):
 def track(T=616.,level=-17.):
     n=int(T*SR);o=np.zeros(n,np.float32);G=[];X=[]
     for l in TL:
-        x=load(f"{V}/{l['id']}_{l['take']}.mp3").astype(np.float64);x=sosfiltfilt(butter(2,75,'high',fs=SR,output='sos'),x);X.append(x);G.append(level-loud.lufs(np.stack([x,x],1)))
+        x=load(f"{V}/{l['id']}_{l['take']}.mp3").astype(np.float64);c_=int(l.get('cut',0)*SR);x[:c_]=0;x=sosfiltfilt(butter(2,75,'high',fs=SR,output='sos'),x);X.append(x);G.append(level-loud.lufs(np.stack([x,x],1)))
     med=float(np.median(G))
     for l,x,g in zip(TL,X,G):
         g=med+np.clip(g-med,-3.5,3.5);x=x*10**(g/20);a=int(.004*SR);x[:a]*=np.linspace(0,1,a);b=int(.03*SR);x[-b:]*=np.linspace(1,0,b)

@@ -1,31 +1,31 @@
 # Is the Tea Hot?
 
-A film of ten minutes that explains how a language model works, shown on the brass machine: one question, one answer, and why a machine that can't see says the tea is hot. 48 spoken lines, 142 shots, 14,430 pictures, 24 a second, 1920 x 1080.
+A film of eleven and a half minutes that explains how a language model works, shown on the brass machine. It opens with a big model that looks at a photograph of a cup of tea and answers; then the three words (token, embedding, weight), the question in the machine, the three stages in which it finds the next word, training, made-up answers and size. 44 spoken lines, 171 shots, 16,722 pictures, 24 a second, 1920 x 1080.
 
-It uses the machine of this repository (`ex/am` is a copy; what differs is listed below) with numbers of its own: `am/model.json` comes from the training recipe of the training works (`train.mjs`, seed 5664, 800 rounds, 56 of 56 facts right). `am/model_nomoon.json` is the same training without the card THE MOON IS ROUND.
+It uses the machine of this repository (`ex/am` is a copy; what differs is listed below) with numbers of its own: `am/model.json` comes from the training recipe of the training works (`train.mjs`, seed 5664, 800 rounds, 56 of 56 facts right). `am/model_nomoon.json` is the same training without the card THE MOON IS ROUND; the first version of the film used it, this one doesn't.
 
 ## From the text to the film
 
 | Step | Program | What it makes |
 |---|---|---|
-| 1 | `script.py` | the 48 lines |
+| 1 | `script.py` | the 44 lines |
 | 2 | `nar.py`, `pick.py` | records them with ElevenLabs, checks them by transcription, picks a take. The takes are not in this repository |
-| 3 | `tl.py` | `data/tl.json`: when every word is spoken. `HOLD` puts a pause inside a line where there is something to look at; it lasts whole beats, so that everything after it only comes later. The score was written before the pauses: what follows them is moved in `snd/score.py` (`SH`, `Cue.at`) |
+| 3 | `tl.py` | `data/tl.json`: when every word is spoken. `HOLD` puts a pause inside a line where there is something to look at; it lasts whole or quarter beats |
 | 4 | `film.py` (reads `shots.py`) | `film.json`: camera, lamps and the machine's time for every shot. `w('04a','ring')` is the moment a word begins |
 | 5 | `tex.py` | everything printed: cards, the phone's screens, the photograph |
 | 6 | `build.py` | the Blender scene, `base.blend` |
-| 7 | `render.py` | the pictures of the gallery; `field/field.py` those of the landscape (shots F1 to F3). 48 samples a dot, 96 in the 36 shots with the finest detail (`FINE` in `film.py`) and in the landscape |
+| 7 | `render.py` | the pictures of the gallery; `field/field.py` those of the landscape (shots F1 to F3). 48 samples a dot, 96 in the 46 shots with the finest detail (`FINE` in `film.py`) and in the landscape |
 | 8 | `snd/score.py`, `snd/ev.py`, `snd/hits.py`, `snd/mix.py` | the music, when the machine makes a sound, the sounds, the mix |
 | 9 | `comp.py` (uses `calm.py`, `over.py`) | each picture calmed with its two neighbours, numbers and labels, a little glow, grain, credits, the finished file. With `--follow` it runs beside the render and takes each shot when all its pictures are there |
 | 10 | `srt.py` | subtitles |
 
 Every program says at its top how it is started. After a change in `shots.py`: `EX_NODE=node python film.py`. A shot's folder of pictures carries a hash of its settings, so a changed shot is rendered again and all others are kept.
 
-**One beat.** Film, machine and music run on 96 beats a minute (`tempo.py`; .625 s, 15 pictures). The pins drop, tablets land and lamps come on with it. If the machine's time in a shot moves, `score.py` has to run again for that chapter, because harp and viola follow the pins (`python snd/score.py OUT c5` makes chapter 5 alone), and then `mix.py`.
+**One beat.** Film, machine and music run on 96 beats a minute (`tempo.py`; .625 s, 15 pictures). The pins drop, tablets land and lamps come on with it. Nothing in the sound stands at a fixed time: `snd/ev.py` reads off `film.json` and `data/reads.json` when a tablet lands, a pin drops, a rod is pushed or a lamp comes on, and `snd/score.py` takes every place of the music from a spoken word, a shot or one of these events. After a new recording or a changed shot run `tl.py`, `film.py`, `score.py` (`python snd/score.py OUT c5` makes chapter 5 alone) and `mix.py`, in this order. `data/reads.json` (which word stands where in every turn, and how much it counts) comes from the machine itself and changes only with its numbers.
 
 **Another computer renders.** `svc.py` runs there, fetches this branch, works through the jobs in `q/` and sends small results back on the branch `explainer-out`. A computer with hours of its own has a `machine.json` and takes its jobs from `qm/`. Its docstring has the rest. The finished film is too big for that branch: `ship.py` puts it into the release `pieces` of the private repository cthulhu-film-work; fetch it from there and delete it.
 
-**A preview without rendering.** Three or more test pictures of every shot, bent to follow the camera and faded into each other, with the finished labels and sound. The helper programs are kept with the project's files, not here.
+**A small moving preview.** `render.py` with `--res 960x540 --cap 24 --thr .05 --step 2` makes every second picture of the film at a quarter of the size in about two hours (`--cap` keeps the samples down in the shots that ask for more), `comp.py` with `--holes` repeats the picture before a missing one and draws the labels as in the finished film. A second run with `--step 1` fills the gaps.
 
 ## What differs from `am/`
 
@@ -65,9 +65,10 @@ In the film most of these ticks are left out between two tablets. `drops()` in `
 - every label at five moments of its shot: overlaps, edges of the picture, bright background
 - every word that is spoken twice in one line: is the right one meant? (`w('02a','steam',2)`)
 - `python snd/ev.py ID`: do the pins fall when the voice says so?
-- `python seams.py`: two shots that are one camera move (06g and 06g2) have to meet exactly. `path()` softens the ends of a move too, so such a pair takes its cameras from one common path
+- `python seams.py`: two shots that are one camera move have to meet exactly. `path()` softens the ends of a move too, so such a pair takes its cameras from one common path
 - `python leaps.py`: parts that are in one place in one picture and somewhere else in the next. Test pictures don't show that
 - `python oneplace.py`: two word tablets in one place
-- `python readtime.py`: labels that are gone before somebody could have read them. Shorten them or leave them longer. At 2:53, where two words are compared, nine numbers and eight labels were too many for everybody; one line with the three distances and what comes of them was enough
+- `python readtime.py`: labels that are gone before somebody could have read them. Shorten them or leave them longer. Where two words were compared, nine numbers and eight labels were too many for everybody; one line with the three distances and what comes of them was enough
 - one picture for every part of a sentence: does it show what the voice is saying at that moment?
+- `python snd/mix.py ... --stems DIR`, then the loudness of the four stems shot by shot: is the voice at least 8 dB above the rest wherever somebody speaks? Jumps in the machine's time (`drops()`) once set off the noise of a whole turn at a time
 - before a long render: eight pictures in a row with the final settings, only a part of each (`render.py -- still --at ID@t,ID@t+1/24,... --crop 480,270,1440,810`). In wide views the thin rods shimmered from picture to picture, which no single picture and no preview shows. `calm.py` and the samples in `FINE` are the answer to that
