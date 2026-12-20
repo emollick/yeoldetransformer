@@ -493,7 +493,7 @@ def l05c(F,Q):
         for q in(A,B):line(F,(q[0]-8,q[1]),(q[0]+8,q[1]),2.,GOLD,.9*al,.6)
         if abs(B[1]-A[1])>1:line(F,A,B,5.,GOLD,al,.7)
         S_=text(num(v),42,'i',GOLD);box(F,c[0]-S_.wd/2-10,c[1]-36,c[0]+S_.wd/2+10,c[1]+10,(.02,.02,.02),.74*al,6.);put(F,S_,c[0],c[1],al,.5)
-    al=Q.f(T[0]+.06,.3);e=sm((Q.t-T[7]-.30)/.3);S_=text(num(-8.88),58,'i',GOLD).wd;B,C=text('added together so far',27,'ir',CREAM),text('all eight added together',27,'ir',CREAM);panel(F,84,908,84+30+S_+20+max(B.wd,C.wd)+30,1000,al);put(F,text(num(tot),58,'i',GOLD),114+S_,975,al,1);put(F,B,134+S_,970,al*(1-e));put(F,C,134+S_,970,al*e)
+    al=Q.f(T[0]+.06,.3);e=sm((Q.t-T[7]-.30)/.3);S_=text(num(-8.88),58,'i',GOLD).wd;B,C=text('added together so far',27,'ir',CREAM),text('all eight added together',27,'ir',CREAM);panel(F,84,908,84+30+S_+20+max(B.wd,C.wd)+30,1000,al);put(F,text(num(tot),58,'i',GOLD),114+S_,975,al,1);put(F,B,134+S_,970,al*max(0.,1-2*e));put(F,C,134+S_,970,al*max(0.,2*e-1))
 Lines(w('05c','when')-.18,[(w('05c','pulley')-.15,'384','pulleys'),(w('05c','every',2)-.05,'312','steps on the tablets'),(w('05c','a')-.05,'36','small settings'),(w('05c','seven')-.1,'=732','numbers in this machine'),(w('05c','hundred',2)-.15,'=175 billion','in GPT-3')])
 @lab('05j')
 def l05j(F,Q):

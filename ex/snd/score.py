@@ -242,8 +242,8 @@ def c5(c):                                                                     #
     e=W('05a',"it's");c.strings(P,.12,end=e+.5,arc=[(P[0][0],.5),(r+1,.9),(m+1,.5),(s+4,1.1),(e+.5,.4)],att=.6);bass(c,P[1:],.26);b=W('05a','weight',2,4);wgt(c,b,.40);c.p('vib',b+.5,'A5',2,.28);c.p('harp',b+.5,'D4 F#4 A4',2,.24)
     b=W('05a','heavy');c.m.leg('tuba',[(c.T(b),.5*BEAT,'D2'),(c.T(b+.5),.9*BEAT,'D2')],.26,att=.03);c.p('basP',b,'D1',1,.34);c.p('fluK',b+1.25,'A5',.2,.26);c.p('fluK',b+1.5,'D6',.3,.28);c.p('bell',b+1.5,'D7',1,.12)
     # one string, eight pulleys: every one adds its note
-    b=W('05b','string');g=W('05b','adds');n=W('05b','eight',2);CH=['D3','A3','D4','E4','F#4','A4','B4','D5'];z=W('05b','and')
-    for i,x in enumerate(CH):q=b+.5*i;c.p('harp',q,x,4,.31);c.p('vlaP' if i<5 else 'vlnP',q,x,.6,.27);c.strings([(q,x)],.16,end=z+.1,arc=[(q,.5),(n,1.1),(z+.1,.9)],att=.2,rel=.3)
+    g=W('05b','adds');n=W('05b','eight',2);CH=['D3','A3','D4','E4','F#4','A4','B4','D5'];z=W('05b','and')
+    for x,k in zip(CH,ev.S.by['05c']['kin']['o']['u'][2::2]):q=k[0]/BEAT;i=CH.index(x);c.p('harp',q,x,4,.33);c.p('vlaP' if i<5 else 'vlnP',q,x,.6,.29);c.strings([(q,x)],.15,end=z+2.,arc=[(q,.5),(n,1.1),(z,1.),(z+2.,.3)],att=.2,rel=.5)
     c.p('basP',g+.5,'D2',1.5,.38);c.p('basP',n,'A1',1,.32);c.roll('harp',n,'D4 A4 B4 D5 F#5',2,.26)
     # most of what a language model does: the same figure in more and more hands
     e=s_('05e');f=[z,z+3,z+5.5,z+8];P=[(f[0],'D2 A2 F#3 D4 A4'),(f[1],'B1 A2 F#3 D4 B4'),(f[2],'G1 B2 G3 D4 B4'),(f[3],'A1 C#3 G3 E4 C#5')];c.strings(P,.22,end=e+.1,arc=[(z,.6),(f[2],.9),(e-.5,1.25),(e+.1,1.1)],rel=.12,att=.3)

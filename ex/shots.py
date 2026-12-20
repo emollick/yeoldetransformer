@@ -171,10 +171,10 @@ wk=[[0,1.],[y('halfway')+.10,1.],[y('halfway')+.75,.5],[y('in')+.10,.5],[y('in')
 ukv=[[p[0],UL(p[1])] for p in uk]
 t=t9;t9=a('05b')-.22;v=w('05a',"It's")
 shot('05b',t,path([(t,[LX+.20,-.80,LZ+.095,LX+.050,-.03,LZ+.018,52,0,0]),(y('pulley')-.3,[LX+.17,-.78,LZ+.085,LX+.050,-.03,LZ+.018,52,0,0]),(y('right')+.1,[LX+.11,-.72,LZ+.060,LX+.035,-.03,LZ+.022,52,0,0]),(y('so',2)-.3,[LX+.05,-.70,LZ+.055,LX+.030,-.03,LZ+.022,52,0,0]),(y('influences')+.2,[LX+.02,-.72,LZ+.055,LX+.025,-.03,LZ+.022,52,0,0]),(v-.45,[LX+.04,-.76,LZ+.060,LX+.035,-.03,LZ+.022,50,0,0]),(v+1.7,[-2.13,-1.55,LZ+.10,-2.10,0,LZ-.05,38,0,0]),(t9,[-2.10,-1.70,LZ+.10,-2.06,0,LZ-.06,37,0,0])],.35),K('main',11*C+17,u=ukv,wt=[['W1',7,1,wk]]),lv=dict(wall1=[[v-.6,.6],[v+1.4,.9]]),sp=[dict(p=[LX-.8,-1.9,LZ+1.0],a=[LX,0,LZ],w=16,deg=24)])
-t=t9;t9=w('05b','and')-.12;UU=[.97,-.45,.58,-.53,-.86,.54,-.36,-.02]                                                                  # one rod after the other moves when the camera comes to it, and stays: what its pulley does is added to the sum on the screen
-TU=[t+.15+(t9-1.35-t-.15)*i/7 for i in range(8)];uc=[[t,[0.]*8]]+[k for i,x in enumerate(TU) for k in([x,UU[:i]+[0.]*(8-i)],[x+.45,UU[:i+1]+[0.]*(7-i)])];cx=lambda i:-2.84+.297*i
+t=t9;t9=w('05b','it',2)-.14;UU=[.97,-.45,.58,-.53,-.86,.54,-.36,-.02]                                                             # one rod after the other moves when the camera comes to it, and comes to rest on the beat: what its pulley does is added to the sum on the screen
+TU=[snap(t+.7,1)+BEAT*i-.42 for i in range(8)];uc=[[t,[0.]*8]]+[k for i,x in enumerate(TU) for k in([x,UU[:i]+[0.]*(8-i)],[x+.42,UU[:i+1]+[0.]*(7-i)])];cx=lambda i:-2.84+.297*i
 cc=lambda ax,k:[ax-.15-.20*k,-1.25+.06*k,LZ+.10,ax,-.03,LZ+.03+.02*k,40,0,5.6]
-shot('05c',t,path([(t,cc(cx(0)+.06,0.))]+[(x+.30,cc(cx(i)+(.09,.07,.04,.02,0.,-.03,-.02,-.03)[i],.13*i)) for i,x in enumerate(TU)]+[(t9-.25,cc(-.605,1.)),(t9,cc(-.60,1.))],.35),K('main',11*C+17,u=uc),lv=dict(wall1=.8))
+shot('05c',t,path([(t,cc(cx(0)+.05,0.))]+[(x+.30,cc(cx(i)+(.09,.07,.04,.02,0.,-.03,-.02,-.03)[i],.13*i)) for i,x in enumerate(TU)]+[(TU[7]+1.25,cc(-.605,1.)),(t9,cc(-.575,1.35))],.35),K('main',11*C+17,u=uc),lv=dict(wall1=.8))
 t=t9;t9=a('05c')-.22
 shot('05d',t,two(t,t9,[-1.72,-1.75,2.45,-1.72,0,2.35,30,0,0],[-1.66,-4.4,2.35,-1.60,0,2.35,30,0,0],'oi'),K('main',turn(t,t9,11*C+16.8-.5/BEAT*(t9-t),.5)),lv=dict(wall1=1.))
 t=t9;t9=w('05c','every',2)-.12
@@ -193,7 +193,7 @@ shot('05i',t,two(t,t9,[.75,-1.35,2.62,1.55,-.03,2.50,34,0,0],[1.55,-1.35,2.62,2.
 t=t9;t9=w('06a','The',2)-.14
 shot('06a',t,two(t,t9,[2.42,-1.86,1.10,1.93,-.70,.555,46,0,4],[2.36,-1.72,1.04,1.93,-.70,.555,46,0,4],'lin'),K('main',[[t,2*C+16.9,'lin'],[a('06a')+.35,2*C+17.3],[w('06a','tea')-.05,2*C+17.95],[t9,2*C+18.2]]),lv=dict(ON,wall2=.4),sp=[dict(p=[1.2,-2.6,3.0],a=[1.95,-.75,.5],w=50,deg=30)])
 t=t9;t9=w('06a','and')-.10
-shot('06b',t,[[t,[.22,-1.10,.10,0,0,0,50,0,0]],[t9,[.48,-1.50,.10,0,0,0,42,0,0]]],K('main',[[t,2*C+19.60,'lin'],[t9,2*C+21.22]]),follow='E.tab.9.0',lv=dict(ON,rods=1.),sp=[dict(p=[-1.0,-2.0,1.5],a=[0,0,0],w=60,deg=34,rel=1),dict(p=[1.3,-1.6,.5],a=[0,0,0],w=14,deg=34,rel=1)])
+shot('06b',t,[[t,[.22,-1.10,.10,0,0,0,50,0,0]],[t9,[.48,-1.50,.10,0,0,0,42,0,0]]],K('main',[[t,2*C+19.60,'lin'],[t9,2*C+20.98]]),follow='E.tab.9.0',lv=dict(ON,rods=1.),sp=[dict(p=[-1.0,-2.0,1.5],a=[0,0,0],w=60,deg=34,rel=1),dict(p=[1.3,-1.6,.5],a=[0,0,0],w=14,deg=34,rel=1)])
 t=t9;t9=w('06a',"What's")-.10;g=snap(w('06a','and')+.10);L=[(g+i*BEAT/2-.12,i,x) for i,x in enumerate(('IS','THE','TEA','HOT','?'))]
 answer('06c',t,t9,'main',L,lead=.10,speed=.6)
 t=t9;t9=w('06a','and',2)-.14
