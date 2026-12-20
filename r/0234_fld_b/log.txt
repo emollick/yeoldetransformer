@@ -1,0 +1,52 @@
+00:00.422  blend            | Read blend: "C:\cth\explainer\scene\base2.blend"
+C:\cth\explainer\src\ex\field\field.py:55: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.use_nodes=True;m.node_tree.nodes.clear();return m,m.node_tree
+L0 4081 thousand triangles; left out 353
+L1 4081 thousand triangles; left out 353
+L2 730 thousand triangles; left out 3910
+L3 210 thousand triangles; left out 5400
+machines standing there 214060 {0: 45, 1: 46, 2: 5502, 3: 208467}
+real lamps 36
+tufts of grass 365345
+C:\cth\explainer\src\ex\field\field.py:276: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w=bpy.data.worlds.new('F.world');w.use_nodes=True;nt=w.node_tree;nt.nodes.clear();L=nt.links.new;v=vals(nt);tc=nd(nt,'TexCoord');d=tc.outputs['Generated'];x,y,z=xyz(nt,d)
+built 23 s
+00:31.531  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00000.t.jpg'
+F F1 0 7.2 7.2
+00:38.094  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00001.t.jpg'
+00:43.969  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00002.t.jpg'
+00:50.344  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00003.t.jpg'
+00:56.219  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00004.t.jpg'
+01:02.234  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00005.t.jpg'
+01:08.422  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00006.t.jpg'
+01:14.219  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00007.t.jpg'
+01:20.453  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00008.t.jpg'
+01:26.125  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00009.t.jpg'
+01:32.125  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00010.t.jpg'
+01:38.234  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00011.t.jpg'
+01:43.953  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00012.t.jpg'
+F F1 12 5.73 6.12
+01:50.109  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00013.t.jpg'
+01:55.797  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00014.t.jpg'
+02:01.906  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00015.t.jpg'
+02:07.625  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00016.t.jpg'
+02:13.266  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00017.t.jpg'
+02:19.250  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00018.t.jpg'
+02:24.969  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00019.t.jpg'
+02:31.078  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00020.t.jpg'
+02:36.812  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00021.t.jpg'
+02:42.719  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00022.t.jpg'
+02:48.547  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00023.t.jpg'
+02:54.062  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00024.t.jpg'
+F F1 24 5.51 5.99
+02:59.984  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00025.t.jpg'
+03:05.531  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00026.t.jpg'
+03:11.344  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00027.t.jpg'
+03:17.234  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00028.t.jpg'
+03:23.047  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00029.t.jpg'
+03:29.125  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00030.t.jpg'
+03:34.734  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00031.t.jpg'
+03:40.562  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00032.t.jpg'
+03:46.266  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00033.t.jpg'
+03:52.141  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00034.t.jpg'
+03:58.266  render           | Saved: 'C:\cth\explainer\frp\F1_2800fb3c\00035.t.jpg'
