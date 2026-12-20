@@ -1,0 +1,8 @@
+{
+ "code": 0,
+ "seconds": 30.6,
+ "cmd": [
+  "C:\\cth\\explainer\\py\\Scripts\\python.exe",
+  "C:\\cth\\explainer\\src/ex/tex.py"
+ ]
+}
