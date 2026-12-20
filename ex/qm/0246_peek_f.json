@@ -1,0 +1,1 @@
+{"cmd": ["{PY}", "{SRC}/ex/peek.py", "{B}/frp", "{OUT}/peek_f.mp4", "--shots", "01b,01c,04a,05c,05d,06b,07a,07b,07c,11z,11Z1,12a,12b,12c,12d,13a,13b,13c,13d,13e", "--kb", "1000"], "gpu": 0, "t": 1800, "prio": 1, "env": {"EX_NODE": "{NODE}"}, "free": 0.6}
