@@ -41,3 +41,17 @@ P F1 599.0 5.75
 P F1 599.7 6.01
 01:55.141  render           | Saved: 'C:\cth\explainer\res\0103_fld\F1_600.70.jpg'
 P F1 600.7 5.78
+02:00.719  render           | Saved: 'C:\cth\explainer\res\0103_fld\F2_607.30.jpg'
+P F2 607.3 5.57
+02:06.891  render           | Saved: 'C:\cth\explainer\res\0103_fld\F2_608.60.jpg'
+P F2 608.6 6.18
+02:12.735  render           | Saved: 'C:\cth\explainer\res\0103_fld\F2_610.00.jpg'
+P F2 610.0 5.85
+02:19.000  render           | Saved: 'C:\cth\explainer\res\0103_fld\F3_612.20.jpg'
+P F3 612.2 6.27
+02:24.797  render           | Saved: 'C:\cth\explainer\res\0103_fld\F3_614.20.jpg'
+P F3 614.2 5.78
+02:30.469  render           | Saved: 'C:\cth\explainer\res\0103_fld\F3_616.30.jpg'
+P F3 616.3 5.69
+DONE 149 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
