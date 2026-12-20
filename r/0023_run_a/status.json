@@ -1,3 +1,19 @@
 {
- "running": 40376
+ "code": 0,
+ "seconds": 40595.1,
+ "cmd": [
+  "C:\\cth\\blender-5.2.5-windows-x64\\blender.exe",
+  "-b",
+  "C:\\cth\\explainer/scene/base2.blend",
+  "-P",
+  "C:\\cth\\explainer\\src/ex/render.py",
+  "--",
+  "run",
+  "--fr",
+  "C:\\cth\\explainer/fr",
+  "--spp",
+  "48",
+  "--thr",
+  "0.02"
+ ]
 }
