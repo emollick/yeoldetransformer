@@ -103,13 +103,8 @@ FAILED 10g 399.6667 Traceback (most recent call last):
   File "C:\cth\explainer\src\ex\render.py", line 82, in put_nodes
     o.location=v[:3];o.rotation_quaternion=(v[6],v[3],v[4],v[5]);LV[n]=v
     ^^^^^^^^^^
-TypeError: bpy_struct: item.attr = val: expected sequence items of type float, not NoneType
-
-FAILED 10g 400.5417 Traceback (most recent call last):
-  File "C:\cth\explainer\src\ex\render.py", line 334, in <module>
-    try:r=picture(s,t,os.path.abspath(f"{a.out}/{s['id']}_{t:06.2f}.jpg"),round(t*FPS));say('P',s['id'],round(t,2),*r)
-          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\cth\explainer\src\ex\render.py", line 295, in picture
+Typ
+.....
     q=[kinq(s,x) for x in((t,ta,tb) if a.mb else (t,))];f=K.ask(q);x=f[0]['x'];put_nodes(f[0]);put_env(s,t,fr,f[0]['nodes']);n=0
                                                                                ~~~~~~~~~^^^^^^
   File "C:\cth\explainer\src\ex\render.py", line 82, in put_nodes
@@ -528,3 +523,15 @@ P 13d 627.83 6.2 1.59 7
 P 13d 628.71 0.11 0.51 6
 10:01.828  render           | Saved: 'C:\cth\explainer\res\0102_st_b\13d_629.58.jpg'
 P 13d 629.58 0.11 0.49 7
+10:08.047  render           | Saved: 'C:\cth\explainer\res\0102_st_b\13e_629.75.jpg'
+P 13e 629.75 5.12 1.09 7
+10:08.640  render           | Saved: 'C:\cth\explainer\res\0102_st_b\13e_634.71.jpg'
+P 13e 634.71 0.11 0.49 7
+10:09.203  render           | Saved: 'C:\cth\explainer\res\0102_st_b\13e_639.67.jpg'
+P 13e 639.67 0.11 0.46 7
+10:09.797  render           | Saved: 'C:\cth\explainer\res\0102_st_b\13e_644.58.jpg'
+P 13e 644.58 0.12 0.49 7
+10:10.390  render           | Saved: 'C:\cth\explainer\res\0102_st_b\13e_649.54.jpg'
+P 13e 649.54 0.09 0.48 7
+DONE 609 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
