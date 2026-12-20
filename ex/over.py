@@ -858,6 +858,23 @@ def l11Z1(F,Q):
     if Q.t<t+.3:page(F,Q,1-sm((Q.t-t)/.3))
     if al>0:frames(F,Q,(11,12,13),al);frame(F,Q,14,al,w_=.205,h_=.1833)
 # --- 12: how big
+@lab('12a')
+def l12a(F,Q):
+    "what a layer is: a line round attention, one round the neurons when they are named; at \"layer\" one round both"
+    def rect(x0,x1,z0,z1,y,m=0.):
+        P=[Q.p((x,y,z)) for x in(x0,x1) for z in(z0,z1)]
+        if not all(P):return None
+        return min(p[0] for p in P)-m,min(p[1] for p in P)-m,max(p[0] for p in P)+m,max(p[1] for p in P)+m
+    U=rect(-4.27,-3.06,.30,2.64,-.40);N=rect(-.67,-.37,.745,4.0,-.05)
+    if not(U and N):return
+    U=[U[0],max(30.,U[1]),U[2],min(H-62.,U[3])];N=[N[0],max(38.,N[1]),N[2],N[3]];L=[U[0]-16,N[1]-16,N[2]+16,U[3]+16];tl=w('12a','layer')-.10;q=1-.55*sm((Q.t-tl)/.35)
+    def outline(r,t0,al,wd):
+        x0,y0,x1,y1=r;grow(F,[(x0,y0),(x1,y0),(x1,y1),(x0,y1),(x0,y0)],sm((Q.t-t0)/.55),al*Q.f(t0,.08,.3),GOLD,wd,0,0)
+    outline(U,w('12a','attention')-.06,q,4.);outline(N,w('12a','neurons')-.10,q,4.);outline(L,tl,1.,5.)
+    g=Q.f(w('12a','attention')+.05,.25,.3);x,y=(U[0]+U[2])/2,U[1]-20;S_=text('attention',46,'oi',CREAM)
+    if g>0:shade(F,x-S_.wd/2,y-36,x+S_.wd/2,y+8,.62*g,46.);put(F,S_,x,y,g,.5)
+    g=Q.f(w('12a','neurons')+.05,.25,.3);x,y=N[2]+34,(N[1]+N[3])/2+10;S_=text('neurons',42,'oi',CREAM)
+    if g>0:shade(F,x,y-36,x+S_.wd,y+8,.74*g,46.);put(F,S_,x,y,g)
 Term(w('12a','layer')-.15,w('12a',"it's")-.35,'Layer',('attention, and the neurons','that come after it'),('1',''),('96',''),tr=w('12a','one')-.2)
 Lines(a('12b')-.62,[(w('12a','two')-.15,'240,000,000','machines like this one'),(w('12a','wales')-.15,'20,779 km\u00b2','the area of Wales')])
 # --- 13: the whole machine once more, with the names its parts have in a language model, and how many of them there are in GPT-3 (Brown and others, 2020)
@@ -880,7 +897,7 @@ def l13e(F,Q):
     for i,(p,(x,y),e,name,what,n) in enumerate(PLATE):
         A=al*sm((Q.t-B_PLATE[i]*BEAT+.12)/.36);P=Q.p(p)
         if A<=.004:continue
-        d=math.hypot(e[0]-P[0],e[1]-P[1]);u=((e[0]-P[0])/d,(e[1]-P[1])/d);line(F,(P[0]+u[0]*6,P[1]+u[1]*6),e,1.7,BRASS,.95*A);ring(F,P[0],P[1],6.,1.9,GOLD,A)
+        d=math.hypot(e[0]-P[0],e[1]-P[1]);u=((e[0]-P[0])/d,(e[1]-P[1])/d);line(F,(P[0]+u[0]*9,P[1]+u[1]*9),e,2.5,GOLD,.95*A);ring(F,P[0],P[1],9.,2.8,GOLD,A)
         put(F,text(name,44,'o',GOLD),x,y,A);put(F,text(what,26,'ir',CREAM),x+1,y+38,A);put(F,text(n,26,'ir',CREAM),x+1,y+73,A)
 # --- the end: on black, after the last picture
 CREDITS=[('Is the Tea Hot?',74,'o',CREAM,0),('Made by Claude, as prompted by Ethan Mollick.',30,'oi',CREAM,76),('Voice: ElevenLabs.',30,'oi',CREAM,46),

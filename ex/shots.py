@@ -261,19 +261,19 @@ shot('07i',t,ONE,K('main',[[t,11*C+6.12,'lin']]+[q for e,k in D_ for q in press(
 # all the lamps, then nearer to TEA and HOT
 t=t9;t9=a('07d')-.25
 shot('07j',t,path([(t,[-7.05,-1.52,2.21,-5.47,.13,1.30,34,0,0]),(y('here')-.45,[-7.02,-1.40,2.17,-5.52,.15,1.30,34.6,0,0]),(y('tea')+.05,[-7.00,-.66,2.14,-5.94,.38,1.24,42,0,0]),(t9,[-6.97,-.71,2.09,-5.955,.35,1.24,43.5,0,0])],.38),K('main',11*C+16.62),p=dict(bulbs='w'),lv=dict(carousel=.22),env=DIM)
-# without the wheel
+# without the wheel. First the dials: TEA's numbers turn them; then the wheel, from the side
 y=lambda x,n=1:w('07d',x,n)
-t=t9;t9=y('through')-.12
-shot('07k',t,path([(t,[-3.80,-2.45,2.05,-3.57,-.06,1.99,35.5,0,0]),(t9,[-3.60,-1.75,2.27,-3.45,-.09,2.10,41,0,0])]),K('main',turn(t,t9,11*C+14.6-1/BEAT*(t9-t),1)),lv=dict(attention=.8,carousel=.35),sp=[dict(p=[-4.9,-2.6,3.4],a=[-3.6,-.2,2.25],w=70,deg=22)],p=dict(bulbs='w'))
+t=t9;t9=y('through')-.12;b0=snap(y("word's")+.15,.5)
+shot('07k',t,two(t,t9,[-3.98,-1.735,.945,-3.675,-.3,.405,34.6,0,0],[-3.93,-1.655,.925,-3.665,-.3,.408,35.6,0,0],'lin'),K('main',[[t,11*C+8.42,'lin'],[b0-.06,11*C+8.45,'lin'],[b0,11*C+8.5,'lin'],[b0+1.2*BEAT,11*C+8.89,'lin'],[b0+1.2*BEAT+.05,11*C+8.95,'lin'],[t9,11*C+9.39,'lin']]),lv=dict(attention=1.,wall1=.3),sp=[dict(p=[-4.4,-2.8,1.9],a=[-3.7,-.3,.4],w=60,deg=34)],p=dict(bulbs='w'))
 # the wheel from the side: it touches the disc and is turned by it (HOT goes past: far out); then I take it off, a gap opens, the disc goes on turning and the wheel stands still
 WHEEL=lambda k:[-2.72-.030*k,-.215,2.42-.008*k,-3.36,-.130,2.195,58,.655-.030*k,4.];WLAMP=[dict(p=[-3.0,-1.7,3.4],a=[-3.36,-.12,2.2],w=40,deg=20),dict(p=[-2.2,-.3,2.9],a=[-3.36,-.12,2.2],w=14,deg=22)]
 def word_(e,k,q=1.):"the pins of place k drop at the film time e, the disc turns for q beats";return [[e-.10,11*C+k-.06,'lin'],[e,11*C+k,'lin'],[e+.03,11*C+k+.05,'lin'],[e+.03+q*BEAT,11*C+k+.39,'lin']]
 t=t9;t9=y('is')-.18;b0=snap(y('this')+.2,1);l0,l1=y('lift')-.05,y('off')+.14
 shot('07l',t,two(t,t9,WHEEL(0),WHEEL(1),'lin'),K('main',[[t,11*C+9.40,'lin'],[b0-.36,11*C+9.45,'lin'],[b0,11*C+9.5,'lin']]+word_(b0,9.5,1.75)[2:]+[[l1,11*C+9.93,'lin'],[l1+.06,11*C+9.95,'lin'],[l1+.40,11*C+10.0,'lin']]+word_(b0+4*BEAT,10.5,1.)+word_(b0+6*BEAT,11.5,1.)[:3]+[[t9,11*C+11.5+.05+.34*(t9-b0-6*BEAT-.03)/BEAT]],lift=[[l0,0.],[l1,.045]],up=.4,hw=11*C+9.895),lv=dict(attention=.45),sp=WLAMP)
 t=t9;t9=y('is',3)-.15
-answer('07m',t,t9,'tea0',[(y('is'),0,'IS'),(y('the',2),1,'THE'),(y('tea'),2,'TEA'),(y('hot'),3,'HOT'),(y('hot')+.40,4,'?'),(y('the',3),8,'THE'),(y('egg'),9,'EGG'),(y('is',2),10,'IS'),(y('perhaps'),11,'PERHAPS'),(y('hungry'),12,'HUNGRY')],o=dict(lift=.045),p=dict(bulbs='w'))
+answer('07m',t,t9,'tea0',[(y('is'),0,'IS'),(y('the',3),1,'THE'),(y('tea'),2,'TEA'),(y('hot'),3,'HOT'),(y('hot')+.40,4,'?'),(y('the',4),8,'THE'),(y('egg'),9,'EGG'),(y('is',2),10,'IS'),(y('perhaps'),11,'PERHAPS'),(y('hungry'),12,'HUNGRY')],o=dict(lift=.045),p=dict(bulbs='w'))
 t=t9;t9=y('it',2)-.14
-answer('07n',t,t9,'train0',[(y('is',3),0,'IS'),(y('the',4),1,'THE'),(y('train'),2,'TRAIN'),(y('late'),3,'LATE'),(y('late')+.42,4,'?'),(y('the',5),8,'THE'),(y('egg',2),9,'EGG'),(y('is',4),10,'IS'),(y('perhaps',2),11,'PERHAPS'),(y('hungry',2),12,'HUNGRY')],o=dict(lift=.045),p=dict(bulbs='w'))
+answer('07n',t,t9,'train0',[(y('is',3),0,'IS'),(y('the',5),1,'THE'),(y('train'),2,'TRAIN'),(y('late'),3,'LATE'),(y('late')+.42,4,'?'),(y('the',6),8,'THE'),(y('egg',2),9,'EGG'),(y('is',4),10,'IS'),(y('perhaps',2),11,'PERHAPS'),(y('hungry',2),12,'HUNGRY')],o=dict(lift=.045),p=dict(bulbs='w'))
 t=t9;t9=y('but')-.12
 shot('07o',t,two(t,t9,NEW,NEW2,'lin'),K('tea0',10*C+22.9,lift=.045),p=dict(bulbs='w'),lv=dict(carousel=.8),sp=[NEWL])
 t=t9;t9=a('08a')-.25
@@ -538,7 +538,7 @@ shot('11Z1',t,path([(t,[-7.02,-1.42,2.20,-5.55,.16,1.28,34,0,0]),(g-.30,[-6.98,-
 # =============================================================== 12. bigger
 y=lambda x,n=1:w('12a',x,n)
 t=t9;t9=y('gpt')-.14
-shot('12a',t,path([(t,[-3.95,-2.75,2.10,-3.72,-.1,1.92,32,0,0]),(y('and')+.05,[-3.85,-2.85,2.12,-3.62,-.1,1.96,32,0,0]),(y('neurons')+.15,[-2.1,-3.25,2.35,-1.85,0,2.30,32,0,0]),(y('called')+.2,[-2.55,-5.1,2.25,-2.45,0,2.10,30,0,0]),(t9,[-2.45,-5.4,2.25,-2.35,0,2.10,30,0,0])],.35),K('main',turn(t,t9,9*C+8.5-1/BEAT*(t9-t),1)),lv=dict(ON,attention=.9,wall1=.9,wall2=.2,rods=.2),p=dict(bulbs='w'))
+shot('12a',t,two(t,t9,[-3.04,-4.80,2.72,-2.94,0,2.17,26.4,0,0],[-3.17,-5.42,2.92,-3.10,0,2.20,26,0,0],'lin'),K('main',turn(t,t9,9*C+8.5-1/BEAT*(t9-t),1)),lv=dict(ON,attention=.9,wall1=.9,wall2=.2,rods=.2),p=dict(bulbs='w'))      # wide, with everything that is called a layer in it: the outlines are drawn by l12a in over.py
 shot('F1',t9,[[t9,[0,0,0,0,0,0,30,0,0]]],None,field=1)
 y=lambda x,n=1:w('12b',x,n)
 t=a('12b')-.35;t9=y("That's")-.20
@@ -552,7 +552,7 @@ shot('F3',t9,[[t9,[0,0,0,0,0,0,30,0,0]]],None,field=3)
 # =============================================================== 13. morning
 DAWN=dict(dawn=1.,moon=0.,room=0.,table=0.,candle=0.,wax=.04,exposure=.85,glow=0.,sky=5.)
 y=lambda x,n=1:w('13a',x,n)
-t=b('12b')+.95;t9=y('Is')-.40
+t=a('13a')-1.450;t9=y('Is')-.40
 shot('13a',t,two(t,t9,[2.9,-8.2,1.7,-1.6,0,1.95,26,0,0],[2.5,-7.7,1.7,-1.6,0,1.95,26,0,0],'lin'),K('cold',.2,tea=0.),env=DAWN)
 t=t9;t9=a('13b')-.28
 shot('13b',t,two(t,t9,[-2.56,-2.50,.955,-2.235,-1.64,.842,56,0,4.],[-2.53,-2.47,.95,-2.235,-1.64,.842,56,0,4.],'lin'),K('cold',5*C+.3,tea=0.),env=DAWN)

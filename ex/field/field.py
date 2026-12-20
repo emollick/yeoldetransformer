@@ -58,9 +58,12 @@ VG=bpy.data.node_groups.new('F.val','ShaderNodeTree');go=VG.nodes.new('NodeGroup
 for k in('ron','pf','pa','dim','camz','wx','wy','wt','wa','fogd','sea','avg','bw','ba','edge','warm','mx','my','mz','bands','town','glow'):
     VG.interface.new_socket(k,in_out='OUTPUT',socket_type='NodeSocketFloat');n=VG.nodes.new('ShaderNodeValue');n.label=k;VG.links.new(n.outputs[0],go.inputs[k]);VAL[k]=n
 def vals(nt):n=nd(nt,'Group');n.node_tree=VG;return {k:S(nt,n.outputs[k]) for k in VAL}
-def on_state(nt,v,x,y,rnd):
-    "how bright the lamps of the machine at x, y burn: 0 = still dark"
-    d=sqrt((x-P0[0])*(x-P0[0])+(y-P0[1])*(y-P0[1]));lit=smooth(v['ron']*(1.+.10*(rnd-.5))-d,0.,v['edge'])
+SPREAD=.95                                                                    # the lamps go on outwards from P0, each machine at a moment of its own: some when the front is still far off, some when it has long gone by
+def on_state(nt,v,x,y,near=None):
+    """how bright the lamps of the machine at x, y (its own place, not a point beside it) burn: 0 = still dark.  near: 1 where single machines can be told apart, 0 where only the share of the burning ones counts"""
+    d=sqrt((x-P0[0])*(x-P0[0])+(y-P0[1])*(y-P0[1]));bx,i_,by,j_,_=cells(nt,x,y);own=v['ron']*(1.+SPREAD*smooth(d,35.,140.)*(white(nt,bx*97.+i_+.37,by*41.+j_+.61)-.5))-d
+    lit=smooth(own,0.,v['edge']);q=(own-v['edge'])/(v['edge']*1.6);lit=lit*(1.+.9*exp(-(q*q)))                                       # and flares up a little as it does
+    if near is not None:lit=lit*near+smooth(v['ron']*(1.+SPREAD*.5)-d,0.,v['ron']*SPREAD)*(1.-near)
     row=(absv(y)<1.)*(x>-1.)*(x<NB*PX-1.);i=x/PX;pulse=exp(-((i-v['pf'])*(i-v['pf']))/5.)*v['pa'];first=row*(v['dim']+pulse)
     w=.5+.5*cos(((x*v['wx']+y*v['wy'])-v['wt'])*2*pi);wave=1.+v['wa']*(maxi(w,0.)**7.-.13)
     return maxi(lit*wave,first)
@@ -78,7 +81,7 @@ def group_machine():
     G=bpy.data.node_groups.new('F.mach','ShaderNodeTree');o=G.nodes.new('NodeGroupOutput')
     for k in('E','fog','on'):G.interface.new_socket(k,in_out='OUTPUT',socket_type='NodeSocketFloat')
     v=vals(G);oi=nd(G,'ObjectInfo');L=xyz(G,oi.outputs['Location']);g=nd(G,'NewGeometry');p=xyz(G,g.outputs['Position']);n=xyz(G,g.outputs['Normal']);x,y,z=p[0]-L[0],p[1]-L[1],p[2]-L[2]
-    on=on_state(G,v,L[0],L[1],S(G,oi.outputs['Random']));real=isreal(L[0],L[1])
+    on=on_state(G,v,L[0],L[1]);real=isreal(L[0],L[1])
     e=line(y,z,n[1],n[2],LY)*smooth(y,-.35,.45,1.,.25)+line(y,z,n[1],n[2],PY+LY)*smooth(y,-.6,.3,.12,.8)
     for k,s in(('E',e*on*real*(WATT/24./pi)),('fog',fog(G,v)),('on',on)):G.links.new(s.o,o.inputs[k])
     return G
@@ -244,7 +247,7 @@ def m_ground():
     m,nt=newmat('F.ground');L=nt.links.new;v=vals(nt);g=nd(nt,'NewGeometry');P_=g.outputs['Position'];x,y,z=xyz(nt,P_);n=xyz(nt,g.outputs['Normal']);d=S(nt,nd(nt,'CameraData').outputs['View Distance'])
     # which machine is nearest: block, place in the row, row
     bx,i,by,j,yb=cells(nt,x,y);inx=i<NB-.5;X_=bx*BX+i*PX;iny=j<NW-.5;Y_=by*BY+j*PY;yl=yb-(j+.5)*PY
-    on=on_state(nt,v,X_,Y_,.5*(x*0.+1.));wal=attr(nt,'wales');land=attr(nt,'land');town=attr(nt,'town');band=attr(nt,'band')
+    pix=d*(36/24./1920);sn=mini(maxi((v['camz']-z)/maxi(d,1.),.004),1.);on=on_state(nt,v,X_,Y_,smooth(maxi(pix/PX,pix/(sn*PY)),.8,2.6,1.,0.));wal=attr(nt,'wales');land=attr(nt,'land');town=attr(nt,'town');band=attr(nt,'band')
     real=isreal(X_,Y_)
     gf=nd(nt,'Group');gf.node_tree=GF;L(P_,gf.inputs[0]);kf=S(nt,gf.outputs['k'])
     e=line(yl,z*0.,0.*z,z*0.+1.,LY)*smooth(yl,-.9,-.3,1.,.10)+line(yl,z*0.,0.*z,z*0.+1.,PY+LY)*smooth(yl,.3,.9,.10,1.)
@@ -289,7 +292,7 @@ def m_grass():
     sc_=nd(nt,'VectorMath',operation='SCALE');L(r.outputs[0],sc_.inputs[0]);L((.30+1.05*t).o,sc_.inputs['Scale']);C=sc_.outputs[0]
     b=nd(nt,'BsdfPrincipled');L(C,b.inputs['Base Color']);b.inputs['Roughness'].default_value=.55;b.inputs['Specular IOR Level'].default_value=.3;tr=nd(nt,'BsdfTranslucent');L(C,tr.inputs[0]);mx=nd(nt,'MixShader');mx.inputs[0].default_value=.30;L(b.outputs[0],mx.inputs[1]);L(tr.outputs[0],mx.inputs[2])
     # the same lamplight by formula as the ground gets, where no real lamp hangs
-    x,y=p[0],p[1];i=floor((x+PX/2)/PX);X_=i*PX;yl=y*1.;on=on_state(nt,v,X_,y*0.,y*0.+.5);real=isreal(X_,y*0.);E=line(yl,p[2],0.*yl,yl*0.+1.,LY)*on*real*(WATT/24./pi)*(yl<0.)
+    x,y=p[0],p[1];i=floor((x+PX/2)/PX);X_=i*PX;yl=y*1.;on=on_state(nt,v,X_,y*0.);real=isreal(X_,y*0.);E=line(yl,p[2],0.*yl,yl*0.+1.,LY)*on*real*(WATT/24./pi)*(yl<0.)
     vc=nd(nt,'VectorMath',operation='SCALE');L(C,vc.inputs[0]);L(E.o,vc.inputs['Scale']);v2=nd(nt,'VectorMath',operation='MULTIPLY');L(vc.outputs[0],v2.inputs[0]);v2.inputs[1].default_value=LAMP;em=nd(nt,'Emission');L(v2.outputs[0],em.inputs[0]);sh=nd(nt,'AddShader');L(mx.outputs[0],sh.inputs[0]);L(em.outputs[0],sh.inputs[1]);fogmix(nt,sh.outputs[0],fog(nt,v),v);m.cycles.emission_sampling='NONE';return m
 def grass():
     "tufts of grass where the camera comes by low: thick at its feet, thinner further away"
