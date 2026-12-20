@@ -171,6 +171,7 @@ def main():
             L.sort(key=lambda x:(x[0].get('prio',5),x[1]))
             for j,k in L:
                 if new or conf.get('rest',0)>started and conf.get('rest',0)!=0:break
+                if j.get('day') and mayrun():continue                                      # a try before the night; too late for it now
                 if not mayrun():
                     if not j.get('anytime'):continue
                     if ram()[0]<j.get('free',6):                                   # somebody works on this computer by day: only with memory to spare, otherwise wait for the hours
