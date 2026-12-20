@@ -364,3 +364,9 @@ F F3 72 5.94 5.94
 31:57.156  render           | Saved: 'C:\cth\explainer\frp\F3_b86e0fd0\00094.t.jpg'
 32:02.594  render           | Saved: 'C:\cth\explainer\frp\F3_b86e0fd0\00096.t.jpg'
 F F3 96 5.43 5.92
+32:08.531  render           | Saved: 'C:\cth\explainer\frp\F3_b86e0fd0\00098.t.jpg'
+32:14.594  render           | Saved: 'C:\cth\explainer\frp\F3_b86e0fd0\00100.t.jpg'
+32:20.485  render           | Saved: 'C:\cth\explainer\frp\F3_b86e0fd0\00102.t.jpg'
+SHOT F3 52 pictures 308 s
+DONE 1939 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
