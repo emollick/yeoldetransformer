@@ -92,3 +92,24 @@ P 07m 308.71 7.69 1.44 1216
 01:59.156  render           | Saved: 'C:\cth\explainer\res\0201_v3_c\07m_310.33.jpg'
 P 07m 310.33 0.21 1.05 1209
 02:00.422  render           | Saved: 'C:\cth\explainer\res\0201_v3_c\07m_311.92.jpg'
+P 07m 311.92 0.22 1.04 1200
+02:08.578  render           | Saved: 'C:\cth\explainer\res\0201_v3_c\07n_312.08.jpg'
+P 07n 312.08 6.69 1.47 7
+02:09.859  render           | Saved: 'C:\cth\explainer\res\0201_v3_c\07n_313.71.jpg'
+P 07n 313.71 0.22 1.05 1388
+02:11.125  render           | Saved: 'C:\cth\explainer\res\0201_v3_c\07n_315.33.jpg'
+P 07n 315.33 0.21 1.08 1204
+02:16.875  render           | Saved: 'C:\cth\explainer\res\0201_v3_c\07o_315.50.jpg'
+P 07o 315.5 4.32 1.4 7
+02:17.516  render           | Saved: 'C:\cth\explainer\res\0201_v3_c\07o_316.33.jpg'
+P 07o 316.33 0.13 0.53 7
+02:18.141  render           | Saved: 'C:\cth\explainer\res\0201_v3_c\07o_317.12.jpg'
+P 07o 317.12 0.12 0.49 7
+02:21.656  render           | Saved: 'C:\cth\explainer\res\0201_v3_c\07p_317.29.jpg'
+P 07p 317.29 1.79 1.76 664
+02:22.875  render           | Saved: 'C:\cth\explainer\res\0201_v3_c\07p_318.71.jpg'
+P 07p 318.71 0.17 1.02 679
+02:24.016  render           | Saved: 'C:\cth\explainer\res\0201_v3_c\07p_320.12.jpg'
+P 07p 320.12 0.15 1.01 619
+DONE 143 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
