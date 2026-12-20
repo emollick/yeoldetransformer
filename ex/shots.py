@@ -126,7 +126,7 @@ def fotoprint(k):return dict(n='foto',f='photo.jpg',w=.205,h=.196,rough=.22,spec
 FOT=[XQ[0]-.325,FY+.01,.0034,0,0,2.5]
 t=t9;t9=w('03b',"It's")-.16;q=snap(w('03b','cut')+.32,.5);pk=lambda i:[[q+i*.02,0.,'o'],[q+i*.02+.30,.16,'lin'],[snap(w('03b','pieces'),.5)-.02+.03*i,.16,'o'],[snap(w('03b','pieces'),.5)+.50+.03*i,1.]]
 FL=[dict(p=[-1.75,-6.7,3.4],a=[-1.12,FY,0],w=120.,deg=34,r=.08)];FE=dict(moon=4.5,table=.4,room=.6)
-shot('03e',t,path([(t,[-1.16,-6.50,1.02,-1.17,-5.02,0,40,0,0]),(q,[-1.13,-6.26,.95,-1.14,-5.01,0,40,0,0]),(q+1.6,[-1.14,-6.44,1.05,-1.165,-5.00,0,38,0,0]),(t9,[-1.17,-6.38,1.03,-1.165,-5.00,0,38,0,0])]),STILL(c=0,t=.3),p=dict(big=[piece(i,pk(i)) for i in range(5)]+[fotoprint(FOT)]),sp=FL,env=FE)
+shot('03e',t,path([(t,[-1.24,-6.52,1.04,-1.26,-5.02,0,37,0,0]),(q,[-1.23,-6.36,.98,-1.25,-5.01,0,36.5,0,0]),(q+1.6,[-1.20,-6.50,1.08,-1.215,-5.00,0,35,0,0]),(t9,[-1.21,-6.45,1.06,-1.215,-5.00,0,35,0,0])]),STILL(c=0,t=.3),p=dict(big=[piece(i,pk(i)) for i in range(5)]+[fotoprint(FOT)]),sp=FL,env=FE)
 t=t9;t9=w('03b','GPT')-.18;q=snap(w('03b','part'),.5);LW=[8.5*EM,3.5*EM];LXX=[.62-3.5*EM/2,.62+8.5*EM/2]
 def lpiece(i):s_=-1 if i==0 else 1;return dict(n=f'pw{i}',f=f'pw_{i}.jpg',w=LW[i],h=.148,bend=.0006,at=[[q,[LXX[i],FY,ZP,0,0,0],'o'],[q+.45,[LXX[i]+s_*.042,FY+(.003 if i else 0),ZP,0,0,-1.1*s_]]])
 shot('03f',t,two(t,t9,[.66,-6.16,.86,.62,-5.01,0,40,0,0],[.64,-6.08,.84,.62,-5.01,0,40,0,0],'lin'),STILL(c=0,t=.3),p=dict(big=[lpiece(0),lpiece(1)]),sp=[dict(p=[.0,-6.7,3.4],a=[.62,FY,0],w=110.,deg=26,r=.08)],env=FE)
@@ -301,7 +301,7 @@ SQS=[dict(n=f'sq{i}',f=f'sq_{i}.jpg',slot=5+j_,front=0,w=.196,h=.196,rough=.25,s
 t=t9;t9=y('They')-.16;g=snap(t+.45,.5)
 shot('08r',t,two(t,t9,[-6.95,-1.02,2.10,-5.93,.20,1.25,38,0,0],[-6.90,-.94,2.05,-5.94,.22,1.25,38,0,0],'lin'),K('main',4*C+23.6),p=dict(big=[dict(s_,z=[[g+i*BEAT/4-.30,2.05,'i'],[g+i*BEAT/4,1.25,'lin'],[g+i*BEAT/4+.07,1.262,'lin'],[g+i*BEAT/4+.15,1.25]]) for i,s_ in enumerate(SQS)]),lv=dict(carousel=.8,attention=.3))
 t=t9;t9=a('09a')-.45;WQ=[.04,.05,.10,.12,.06,.02,.03,.03,.03,.08,.10,.62,.70,.66,0.,0.];g=y('look')
-shot('08s',t,two(t,t9,[-7.02,-1.42,2.20,-5.55,.16,1.28,34,0,0],[-6.88,-1.20,2.06,-5.62,.24,1.27,36,0,0],'lin'),K('main',4*C+23.6),p=dict(big=[dict(s_,z=1.25) for s_ in SQS],bulbs=dict(w=[[t,[0.]*16],[g-.1,[0.]*16],[g+.55,WQ]])),lv=dict(carousel=[[g-.3,.9],[g+.5,.35]],attention=.3))
+shot('08s',t,path([(t,[-7.02,-1.42,2.20,-5.55,.16,1.28,34,0,0]),(g-.30,[-6.98,-1.36,2.16,-5.57,.18,1.28,34.5,0,0]),(t9-.25,[-6.98,-.98,2.00,-5.97,.27,1.27,41,0,0]),(t9,[-6.98,-.97,1.995,-5.975,.275,1.27,41.2,0,0])],.35),K('main',4*C+23.6),p=dict(big=[dict(s_,z=1.25) for s_ in SQS],bulbs=dict(w=[[t,[0.]*16],[g-.1,[0.]*16],[g+.55,WQ]])),lv=dict(carousel=[[g-.3,.9],[g+.5,.35]],attention=.3))
 # =============================================================== 9. the tea and the temperature
 y=lambda x,n=1:w('09a',x,n);RD=[2.55,-2.95,4.04,2.72,0,3.85,38,0,0]
 t=t9;t9=y('and')-.12
@@ -344,7 +344,7 @@ shot('10f',t,two(t,t9,[-6.7,-2.45,2.45,-5.15,.05,1.28,33,0,0],[-6.55,-2.35,2.35,
 # the training: the cards; a plate covers the rest of the sentence; back along one string
 y=lambda x,n=1:w('10b',x,n)
 t=t9;t9=y('It',2)-.16
-shot('10g',t,[[t,[2.9,-6.6,1.75,-.2,0,2.3,27,0,0],'oi'],[t9,[1.9,-7.4,1.70,-.5,-1.2,1.6,27,0,0]]],K('train',0.),p=dict(tabs='r0'),lv=dict(carousel=.4,attention=.4,wall1=.5,wall2=.5,rods=.4),env=dict(moon=7.))
+shot('10g',t,[[t,[2.9,-6.6,1.75,-.2,0,2.3,27,0,0],'oi'],[t9,[1.9,-7.4,1.70,-.5,-1.2,1.6,27,0,0]]],K('train',0.,round=0.),p=dict(tabs='r0'),lv=dict(carousel=.4,attention=.4,wall1=.5,wall2=.5,rods=.4),env=dict(moon=7.))
 t=t9;t9=y('always')-.16
 shot('10h',t,two(t,t9,[-1.62,-7.35,1.65,-1.28,-5.05,0,30,0,0],[-1.50,-7.0,1.60,-1.27,-5.05,0,30,0,0],'oi'),K('main',END),p=dict(cards=[dict(s='fact',mode='fall',t0=t-.30,dt=.028,dur=.8)]),sp=[POOL()],env=NM)
 PL_=lambda left:[cardxy(left,285)[0]+.0595,cardxy(left,285)[1],.0024];cx,cy=cardxy(470,250)
@@ -450,7 +450,7 @@ shot('11m',t,two(t,t9,[-6.98,-1.10,1.98,-5.98,.16,1.27,42,0,0],[-6.92,-1.00,1.92
 t=t9;t9=y('It',3)-.14
 shot('11n',t,[[t,[-4.1,-3.7,2.1,-3.8,0,1.9,30,0,0],'oi'],[t9,[-2.3,-3.9,2.3,-2.1,0,2.2,30,0,0]]],K('gap',turn(t,t9,9*C+3.5,1),tea=.3),lv=ON)
 t=t9;t9=y('multiplied')-.12
-shot('11o',t,two(t,t9,PIN,PIN2,'lin'),K('gap',turn(t,t9,9*C+6.6-.6/BEAT*(t9-t),1),tea=.3),p=dict(bulbs='w'),lv=dict(carousel=.5,attention=.4),sp=[PINL])
+shot('11o',t,two(t,t9,PIN,PIN2,'lin'),K('gap',turn(t,t9,9*C+11.3,1),tea=.3),p=dict(bulbs='w'),lv=dict(carousel=.5,attention=.4),sp=[PINL])
 t=t9;t9=y('and')-.10
 shot('11p',t,two(t,t9,[-2.05,-1.55,2.62,-1.55,-.03,2.44,36,0,0],[-1.80,-1.50,2.60,-1.35,-.03,2.44,36,0,0],'lin'),K('gap',turn(t,t9,9*C+9.6,1),tea=.3),lv=dict(wall1=1.))
 t=t9;t9=y('No')-.16
@@ -481,7 +481,7 @@ t=t9;t9=y('Then')-.22
 shot('11z',t,two(t,t9,[-6.98,-.86,2.08,-5.98,.38,1.26,41,0,0],[-6.95,-.80,2.04,-5.99,.39,1.26,42,0,0],'lin'),K('main',5*C+2.),p=dict(big=SQ2+[dict(n='page',f='page.jpg',slot=14,front=0,w=.205,h=.1833,z=dropz(z2))]),lv=dict(carousel=.8,attention=.3))
 W2_=[.04,.05,.10,.12,.06,.02,.03,.03,.03,.08,.10,.55,.62,.66,.75,0.];g=y('attention')
 t=t9;t9=a('12a')-.38
-shot('11Z1',t,two(t,t9,[-7.02,-1.42,2.20,-5.55,.16,1.28,34,0,0],[-6.90,-1.22,2.08,-5.62,.24,1.27,35,0,0],'lin'),K('main',5*C+2.),p=dict(big=SQ2+[dict(n='page',f='page.jpg',slot=14,front=0,w=.205,h=.1833,z=1.25)],bulbs=dict(w=[[t,[0.]*16],[g-.1,[0.]*16],[y('find')+.1,W2_]])),lv=dict(carousel=[[g-.3,.9],[g+.7,.35]],attention=.3))
+shot('11Z1',t,path([(t,[-7.02,-1.42,2.20,-5.55,.16,1.28,34,0,0]),(g-.30,[-6.98,-1.36,2.16,-5.57,.18,1.28,34.5,0,0]),(t9-.25,[-6.98,-1.06,2.02,-5.93,.20,1.27,40,0,0]),(t9,[-6.98,-1.05,2.015,-5.935,.205,1.27,40.2,0,0])],.35),K('main',5*C+2.),p=dict(big=SQ2+[dict(n='page',f='page.jpg',slot=14,front=0,w=.205,h=.1833,z=1.25)],bulbs=dict(w=[[t,[0.]*16],[g-.1,[0.]*16],[y('find')+.1,W2_]])),lv=dict(carousel=[[g-.3,.9],[g+.7,.35]],attention=.3))
 # =============================================================== 12. bigger
 y=lambda x,n=1:w('12a',x,n)
 t=t9;t9=y('gpt')-.14
