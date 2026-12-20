@@ -1,0 +1,47 @@
+00:00.359  blend            | Read blend: "C:\cth\explainer\scene\base2.blend"
+twins 795 objects 9238 gpu True ready 2.4 s
+cup 60 steam 6
+00:10.765  render           | Saved: 'C:\cth\explainer\res\0106_st_e\04a_094.62.jpg'
+P 04a 94.62 5.01 2.52 7
+00:11.593  render           | Saved: 'C:\cth\explainer\res\0106_st_e\04a_097.75.jpg'
+P 04a 97.75 0.09 0.41 7
+00:12.156  render           | Saved: 'C:\cth\explainer\res\0106_st_e\04a_100.88.jpg'
+P 04a 100.88 0.1 0.46 7
+00:12.734  render           | Saved: 'C:\cth\explainer\res\0106_st_e\04a_104.04.jpg'
+P 04a 104.04 0.11 0.48 7
+00:13.328  render           | Saved: 'C:\cth\explainer\res\0106_st_e\04a_107.17.jpg'
+P 04a 107.17 0.12 0.47 6
+00:13.890  render           | Saved: 'C:\cth\explainer\res\0106_st_e\04a_110.29.jpg'
+P 04a 110.29 0.1 0.47 7
+00:14.484  render           | Saved: 'C:\cth\explainer\res\0106_st_e\04a_113.42.jpg'
+P 04a 113.42 0.1 0.48 7
+00:17.562  render           | Saved: 'C:\cth\explainer\res\0106_st_e\07c_220.38.jpg'
+P 07c 220.38 1.68 1.39 7
+00:18.125  render           | Saved: 'C:\cth\explainer\res\0106_st_e\07c_222.04.jpg'
+P 07c 222.04 0.1 0.46 7
+00:18.671  render           | Saved: 'C:\cth\explainer\res\0106_st_e\07c_223.67.jpg'
+P 07c 223.67 0.1 0.46 7
+00:23.406  render           | Saved: 'C:\cth\explainer\res\0106_st_e\07d_223.83.jpg'
+P 07d 223.83 3.43 1.29 286
+00:25.218  render           | Saved: 'C:\cth\explainer\res\0106_st_e\07d_225.21.jpg'
+P 07d 225.21 0.51 1.31 263
+00:27.046  render           | Saved: 'C:\cth\explainer\res\0106_st_e\07d_226.54.jpg'
+P 07d 226.54 0.53 1.3 235
+00:28.218  render           | Saved: 'C:\cth\explainer\res\0106_st_e\07d_227.92.jpg'
+P 07d 227.92 0.16 1.01 146
+00:33.187  render           | Saved: 'C:\cth\explainer\res\0106_st_e\07e_228.08.jpg'
+P 07e 228.08 3.5 1.47 877
+00:34.375  render           | Saved: 'C:\cth\explainer\res\0106_st_e\07e_229.25.jpg'
+P 07e 229.25 0.18 1.01 549
+00:35.593  render           | Saved: 'C:\cth\explainer\res\0106_st_e\07e_230.46.jpg'
+P 07e 230.46 0.22 1.02 615
+00:36.859  render           | Saved: 'C:\cth\explainer\res\0106_st_e\07e_231.62.jpg'
+P 07e 231.62 0.25 1.02 1023
+00:43.859  render           | Saved: 'C:\cth\explainer\res\0106_st_e\08f_298.92.jpg'
+P 08f 298.92 5.52 1.45 7
+00:44.437  render           | Saved: 'C:\cth\explainer\res\0106_st_e\08f_302.42.jpg'
+P 08f 302.42 0.11 0.48 7
+00:47.453  render           | Saved: 'C:\cth\explainer\res\0106_st_e\08g_302.58.jpg'
+P 08g 302.58 1.75 1.26 7
+00:47.968  render           | Saved: 'C:\cth\explainer\res\0106_st_e\08g_305.29.jpg'
+P 08g 305.29 0.09 0.44 7
