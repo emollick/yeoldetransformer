@@ -379,3 +379,43 @@ P 07i 250.67 0.11 0.5 7
 P 07i 252.58 0.11 0.5 7
 06:59.062  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07i_254.46.jpg'
 P 07i 254.46 0.11 0.53 7
+07:02.437  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07j_254.62.jpg'
+P 07j 254.62 1.83 1.59 366
+07:04.015  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07j_255.88.jpg'
+P 07j 255.88 0.33 1.21 307
+07:05.218  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07j_257.08.jpg'
+P 07j 257.08 0.21 1.0 589
+07:11.859  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07k_257.25.jpg'
+P 07k 257.25 5.14 1.51 30
+07:12.984  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07k_259.17.jpg'
+P 07k 259.17 0.17 0.96 27
+07:14.328  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07k_261.08.jpg'
+P 07k 261.08 0.22 1.12 643
+07:24.312  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07l_261.25.jpg'
+P 07l 261.25 8.59 1.39 1220
+07:25.625  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07l_263.00.jpg'
+P 07l 263.0 0.22 1.07 1209
+07:26.890  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07l_264.71.jpg'
+P 07l 264.71 0.21 1.08 1198
+07:36.140  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07m_264.88.jpg'
+P 07m 264.88 7.74 1.5 1237
+07:38.437  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07m_266.58.jpg'
+P 07m 266.58 0.76 1.55 1641
+07:39.734  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07m_268.25.jpg'
+P 07m 268.25 0.23 1.08 1201
+07:48.375  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07n_268.42.jpg'
+P 07n 268.42 7.09 1.53 7
+07:49.031  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07n_270.21.jpg'
+P 07n 270.21 0.1 0.54 7
+07:49.578  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07n_272.04.jpg'
+P 07n 272.04 0.1 0.45 7
+07:52.625  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07o_272.21.jpg'
+P 07o 272.21 1.67 1.39 521
+07:54.578  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07o_273.67.jpg'
+P 07o 273.67 0.57 1.38 745
+07:55.765  render           | Saved: 'C:\cth\explainer\res\0101_st_a\07o_275.17.jpg'
+P 07o 275.17 0.16 1.04 782
+08:01.390  render           | Saved: 'C:\cth\explainer\res\0101_st_a\08a_275.33.jpg'
+P 08a 275.33 4.06 1.55 191
+08:02.468  render           | Saved: 'C:\cth\explainer\res\0101_st_a\08a_276.62.jpg'
+P 08a 276.62 0.13 0.95 99
