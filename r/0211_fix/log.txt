@@ -49,3 +49,17 @@ P 09a 388.42 0.13 0.46 40
 P 09a 389.96 0.1 0.57 63
 00:58.406  render           | Saved: 'C:\cth\explainer\res\0211_fix\09a_391.46.jpg'
 P 09a 391.46 0.1 0.47 65
+01:01.453  render           | Saved: 'C:\cth\explainer\res\0211_fix\10h_464.88.jpg'
+P 10h 464.88 1.62 1.42 7
+01:02.000  render           | Saved: 'C:\cth\explainer\res\0211_fix\10h_466.17.jpg'
+P 10h 466.17 0.09 0.45 31
+01:02.531  render           | Saved: 'C:\cth\explainer\res\0211_fix\10h_467.46.jpg'
+P 10h 467.46 0.1 0.44 16
+01:05.437  render           | Saved: 'C:\cth\explainer\res\0211_fix\10A1_537.25.jpg'
+P 10A1 537.25 1.5 1.42 47
+01:06.031  render           | Saved: 'C:\cth\explainer\res\0211_fix\10A1_538.42.jpg'
+P 10A1 538.42 0.12 0.48 60
+01:06.625  render           | Saved: 'C:\cth\explainer\res\0211_fix\10A1_539.58.jpg'
+P 10A1 539.58 0.1 0.49 63
+DONE 66 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
