@@ -3,7 +3,7 @@ Everything stays inside the base folder (D:\\cth\\explainer). Start: run.cmd (it
 A job is a file ex/q/NAME.json: {"cmd":["{BL}","-b",...], "gpu":1, "t":3600, "prio":5}.  In cmd: {BL} Blender, {PY} Python, {NODE} node, {FF} ffmpeg, {SRC} the fetched code, {OUT} the job's own folder (what is put there comes back), {B} the base folder.
 ex/q/_conf.json: {"gpu": how many graphics jobs at once, "rest": seconds since 1970; if it is newer than the start of a job, the job is stopped and nothing is begun until it is 0, "kill": [names]}
 A computer with rules of its own has a file machine.json in the base folder: {"name":"moth","jobs":"qm","out":"explainer-out-moth","hours":[2,10]}. Jobs come from ex/qm then, results go to that branch, and outside
-those hours (the computer's own clock) nothing runs but jobs marked "anytime" (short ones without the graphics card): what is running is stopped three minutes before the end and goes on where it stopped the next night."""
+those hours (the computer's own clock) nothing runs but jobs marked "anytime" (short ones without the graphics card, and only while "free" GB of memory, 6 if not given, are free): what is running is stopped three minutes before the end and goes on where it stopped the next night."""
 import os,sys,time,json,subprocess,threading,shutil,hashlib,traceback,ctypes,re,tempfile,glob
 B=os.path.dirname(os.path.abspath(sys.argv[1])) if len(sys.argv)>1 and sys.argv[1].endswith('run.cmd') else os.path.abspath(sys.argv[1] if len(sys.argv)>1 else r'D:\cth\explainer')
 J=lambda *q:os.path.join(B,*q);M={}
@@ -90,7 +90,7 @@ def fetch():
         except OSError:pass
         return False
     head[0]=sha;log('now at',sha[:9]);return True
-conf={};done=set();failed=set();running={}
+conf={};done=set();failed=set();running={};told=set()
 for q,F in((done,'done.txt'),(failed,'failed.txt')):
     try:q.update(open(J(F),encoding='utf-8').read().split())
     except OSError:pass
@@ -171,7 +171,11 @@ def main():
             L.sort(key=lambda x:(x[0].get('prio',5),x[1]))
             for j,k in L:
                 if new or conf.get('rest',0)>started and conf.get('rest',0)!=0:break
-                if not mayrun() and not j.get('anytime'):continue
+                if not mayrun():
+                    if not j.get('anytime'):continue
+                    if ram()[0]<j.get('free',6):                                   # somebody works on this computer by day: only with memory to spare, otherwise wait for the hours
+                        if k not in told:told.add(k);log(k,'waits, only',ram()[0],'GB of memory free')
+                        continue
                 if j.get('after') and (j['after'] not in done or j['after'] in failed):continue
                 g=j.get('gpu',1);use=sum(v['g'] for v in running.values());cp=sum(1 for v in running.values() if not v['g'])
                 if g and use+g>conf.get('gpu',1) or not g and cp>=conf.get('cpu',2):continue
