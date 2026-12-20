@@ -207,3 +207,37 @@ P 10r 436.83 0.79 1.74 2198
 P 10r 437.75 0.32 1.11 1198
 04:01.062  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10s_437.92.jpg'
 P 10s 437.92 7.59 1.55 7
+04:02.437  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10s_439.21.jpg'
+P 10s 439.21 0.23 1.14 7
+04:22.437  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10t_439.38.jpg'
+P 10t 439.38 18.38 1.61 7
+04:23.672  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10t_440.46.jpg'
+P 10t 440.46 0.19 1.04 411
+04:24.937  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10t_441.54.jpg'
+P 10t 441.54 0.2 1.08 1207
+04:30.500  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10u_441.71.jpg'
+P 10u 441.71 3.99 1.59 7
+04:31.875  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10u_443.12.jpg'
+P 10u 443.12 0.23 1.12 19
+04:38.937  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10v_443.29.jpg'
+P 10v 443.29 5.72 1.34 7
+04:39.531  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10v_444.62.jpg'
+P 10v 444.62 0.11 0.47 7
+04:40.093  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10v_446.00.jpg'
+P 10v 446.0 0.11 0.46 7
+04:48.687  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10w_446.17.jpg'
+P 10w 446.17 7.02 1.57 7
+04:49.281  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10w_447.83.jpg'
+P 10w 447.83 0.13 0.48 7
+04:49.890  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10w_449.46.jpg'
+P 10w 449.46 0.13 0.47 7
+04:50.500  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10w_451.12.jpg'
+P 10w 451.12 0.11 0.49 7
+04:52.281  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10w_452.75.jpg'
+P 10w 452.75 0.89 0.88 7
+04:55.359  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10w_454.38.jpg'
+P 10w 454.38 2.18 0.9 7
+04:57.547  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10w_456.04.jpg'
+P 10w 456.04 1.28 0.9 7
+05:00.312  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10w_457.67.jpg'
+P 10w 457.67 1.81 0.96 7
