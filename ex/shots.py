@@ -107,7 +107,7 @@ t=t9;t9=a('03a')-.3;u=snap(w('02b','Then')+.12)
 shot('02j',t,two(t,t9,[-2.158,-2.105,.842,-2.128,-1.79,.800,56,0,3.2],[-2.146,-2.055,.835,-2.128,-1.79,.797,56,0,3.2],'lin'),STILL(c=0,t=.3,tea=1.2),p=dict(phone=dict(PH_AT,pic=dots(t-.2,u)+[[u+BEAT*i,f'g{i+1}'] for i in range(10)])))
 # =============================================================== 3. three words: token, embedding, weight. First the token
 HL=[dict(p=[-2.3,-4.7,2.7],a=HANG,w=26,deg=20,r=.06),dict(p=[-.2,-2.7,2.3],a=HANG,w=18,deg=22,c='cool',r=.05),dict(p=[-1.5,-5.4,1.2],a=HANG,w=9,deg=20,r=.15)]
-DARK=dict(ON,wall1=.35,wall2=.25,rods=.2,carousel=.3)
+DARK=dict(ON,wall1=.18,wall2=.14,rods=.12,carousel=.2,attention=.35)
 t=t9;t9=w('03a','token')-.14
 shot('03a',t,two(t,t9,[-.6,-9.5,1.7,-.05,0,2.45,27,0,0],[-.5,-9.0,1.7,-.05,0,2.45,27,0,0],'lin'),K('main',[[t,0.,'lin'],[t9,.3]]),lv=dict(carousel=.4,attention=.3,wall1=.3,wall2=.3,rods=.3,tower=.4),env=dict(moon=7.))
 t=t9;t9=w('03a','embedding')-.12;TAB=lambda v,at,**k:dict(o=k.pop('o','P.tb0'),v=v,at=at,hang=1,**k)
@@ -215,7 +215,7 @@ t=t9;t9=y('The',5)-.14
 shot('07c',t,two(t,t9,[-1.33,-4.40,1.525,-1.258,-3.62,1.572,54,0,4.5],[-1.30,-4.30,1.520,-1.255,-3.62,1.565,54,0,4.5],'lin'),STILL(c=0,t=.3),p=dict(tab=[TAB(0,[[t,[*HANG,0,0,-3]],[t9,[*HANG,0,0,0]]])]),lv=DARK,sp=HL,env=dict(room=.5))
 PIN=[-4.80,-1.04,1.665,-4.575,-.14,1.375,50,0,5.6];PIN2=[-4.79,-1.00,1.655,-4.575,-.14,1.375,50,0,5.6];PINL=dict(p=[-6.3,-2.2,3.2],a=[-4.6,-.1,1.35],w=90,deg=24)
 t=t9;t9=y('The',6)-.20
-shot('07d',t,two(t,t9,[-4.92,-1.20,1.70,-4.60,-.12,1.370,46,0,0],[-4.86,-1.12,1.68,-4.59,-.13,1.372,47,0,0],'lin'),K('main',turn(t,t9,11*C+10.25,.5)),p=dict(bulbs='w'),lv=dict(carousel=.55),sp=[PINL])
+shot('07d',t,two(t,t9,[-4.80,-1.10,1.705,-4.58,-.14,1.380,46,0,5.6],[-4.80,-1.06,1.690,-4.58,-.14,1.380,46.5,0,5.6],'lin'),K('main',turn(t,t9,11*C+10.25,.5)),p=dict(bulbs='w'),lv=dict(carousel=.55),sp=[PINL])
 t=t9;t9=a('07b')-.75;DIM=dict(moon=4.,room=.45,exposure=.95)
 shot('07e',t,two(t,t9,[-7.05,-1.55,2.22,-5.45,.12,1.30,34,0,0],[-6.98,-1.38,2.15,-5.52,.15,1.30,34,0,0],'lin'),K('main',turn(t,t9,11*C+16.75-2/BEAT*(t9-t),2)),p=dict(bulbs='w'),lv=dict(carousel=.22),env=DIM)
 # THE, TEA and HOT go past, in the order in which they stand in the ring; the pins drop on each as it is named
@@ -386,12 +386,12 @@ def seven(t,t9):
     for i,v in enumerate(SV):
         r=([[0,800]]+unlearn(T0,y('random')+.30) if i<2 else [[0,0]])+(learn(*TA) if i<4 else learn(*TB));o.append(TAB(v,[[t,HZ(i,-2+i%3)],[t9,HZ(i,1-i%2)]],o=f'P.tb{i}',rounds=r))
     return o
-S7=[dict(p=[-3.0,-5.0,2.9],a=[-1.45,HANG[1],1.6],w=60,deg=28,r=.06),dict(p=[.9,-5.0,2.9],a=[-.65,HANG[1],1.6],w=60,deg=28,r=.06),dict(p=[.6,-2.6,2.4],a=[-.9,HANG[1],1.6],w=44,deg=38,c='cool',r=.05),dict(p=[-1.0,-5.9,1.1],a=[-1.0,HANG[1],1.6],w=26,deg=34,r=.15)]
-SM=lambda x,d,z=1.60,dz=0.:[x,-3.62-d,z+dz,x+.005,-3.62,z,50,0,round(4.5-.75*max(0.,d-1.),3)]        # farther away the lens opens wider, so that the machine behind stays soft
+S7=[dict(p=[-3.0,-5.0,2.9],a=[-1.60,HANG[1],1.6],w=46,deg=28,r=.06),dict(p=[1.1,-5.0,2.9],a=[-.40,HANG[1],1.6],w=52,deg=28,r=.06),dict(p=[.6,-2.6,2.4],a=[-.9,HANG[1],1.6],w=44,deg=38,c='cool',r=.05)]+[dict(p=[x_,-5.9,1.15],a=[-.96+(x_+.96)*.55,HANG[1],1.6],w=13,deg=30,r=.28) for x_ in(-2.55,-1.75,-.96,-.15,.65)]   # brass is a mirror: a row of soft lamps, so that every tablet has one to show
+SM=lambda x,d,z=1.60,dz=0.:[x,-3.62-d,z+dz,x+.005,-3.62,z,50,0,round(4.5-1.1*max(0.,d-1.),3)]        # farther away the lens opens wider, so that the machine behind stays soft
 t=t9;t9=y('Nobody')-.20;x2=(SX[0]+SX[1])/2;x4=(SX[0]+SX[3])/2;x3=(SX[4]+SX[6])/2
-shot('10w',t,path([(t,SM(x2,.86)),(y('Moon')-.45,SM(x2+.02,.82)),(y('Moon')+.45,SM(x4,1.42)),(y('and',3)-.25,SM(x4+.03,1.38)),(y('hot')+.55,SM(x3,1.16)),(t9,SM(x3+.02,1.10))],.30),STILL(c=0,t=.3),p=dict(tab=seven(t,t9+9.)),lv=DARK,sp=S7,env=dict(room=.5))
+shot('10w',t,path([(t,SM(x2,.86)),(y('Moon')-.45,SM(x2+.02,.82)),(y('Moon')+.45,SM(x4,1.42)),(y('and',3)-.25,SM(x4+.03,1.38)),(y('hot')+.55,SM(x3,1.16)),(t9,SM(x3+.02,1.10))],.30),STILL(c=0,t=.3),p=dict(tab=seven(t,t9+9.)),lv=DARK,sp=S7,env=dict(room=.4))
 t=t9;t9=a('10e')-.30;xm=(SX[0]+SX[6])/2
-shot('10x',t,path([(t,SM(xm,2.62,1.56)),(y('Words',2)-.3,SM(xm,2.57,1.56)),(y('similar'),SM(xm,2.50,1.555)),(t9,SM(xm,2.46,1.555))],.30),STILL(c=0,t=.3),p=dict(tab=[TAB(v,[[t,HZ(i,1-i%2)],[t9,HZ(i,-1+i%3)]],o=f'P.tb{i}') for i,v in enumerate(SV)]),lv=DARK,sp=S7,env=dict(room=.5))
+shot('10x',t,path([(t,SM(xm,2.62,1.56)),(y('Words',2)-.3,SM(xm,2.57,1.56)),(y('similar'),SM(xm,2.50,1.555)),(t9,SM(xm,2.46,1.555))],.30),STILL(c=0,t=.3),p=dict(tab=[TAB(v,[[t,HZ(i,1-i%2)],[t9,HZ(i,-1+i%3)]],o=f'P.tb{i}') for i,v in enumerate(SV)]),lv=DARK,sp=S7,env=dict(room=.4))
 # no place that says it: two pulleys pushed to the middle
 y=lambda x,n=1:w('10e',x,n);P1=[1.49,3.465];P2=[1.49,2.655];CH=[2,5,6,8,13,14,15,19,24,26,27,29,31,34,35,36,37,40,42,48,51,54]
 t=t9;t9=y('If')-.18
