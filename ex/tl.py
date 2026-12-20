@@ -27,7 +27,7 @@ def words(k,n):
     return W
 def silent(k,n,t):
     "the middle of the longest quiet stretch in the recording just before the time t"
-    x=array.array('h',subprocess.run(['ffmpeg','-v','error','-i',f'{V}/{k}_{n}.mp3','-f','s16le','-ac','1','-ar','16000','-'],capture_output=True,check=True).stdout);h=160;top=max(abs(v) for v in x);best=(0,0,0);r=None
+    x=array.array('h',subprocess.run(['ffmpeg','-nostdin','-v','error','-i',f'{V}/{k}_{n}.mp3','-f','s16le','-ac','1','-ar','16000','-'],capture_output=True,check=True).stdout);h=160;top=max(abs(v) for v in x);best=(0,0,0);r=None
     for i in range(int((t-.9)*100),int((t+.12)*100)):
         q=max(abs(v) for v in x[i*h:(i+1)*h])<.02*top
         if q and r is None:r=i

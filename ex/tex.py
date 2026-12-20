@@ -295,7 +295,7 @@ PICK=[(0,2),(0,4),(1,3),(2,1),(2,3),(3,2),(3,4),(4,0),(4,3)]                    
 def words3():
     "GPT-3's list of tokens (the same as GPT-2's), number and token"
     p=H+'/data/tokens.json';return json.load(open(p,encoding='utf-8'))
-def toklist(n=78,stop=8887):
+def toklist(n=78,stop=8887,start=6207):
     "the list runs past and stops at the word tea: a picture of the screen for every picture of the film"
     V=words3();rh=62;f=F(IR,40*2);fn=F(IM,33*2);cache={};S=2
     def row(i,c=TXT):
@@ -305,8 +305,8 @@ def toklist(n=78,stop=8887):
             if len(cache)>6000:cache.pop(next(iter(cache)))
         return cache[k]
     y_=lambda u:(lambda e:e)(1-(1-u)**3.4) if u>.18 else None
-    def pos(u):                                                                 # share of the time -> row that stands in the middle: quick to start, slow to stop
-        e=u*u*(3-2*u);return stop*(1-(1-e)**2.6)
+    def pos(u):                                                                 # share of the time -> row that stands in the middle: from a place where most rows are whole words; quick to start, slow to stop
+        e=u*u*(3-2*u);return start+(stop-start)*(1-(1-e)**2.6)
     rows=PH//rh+3
     def shot_(c,gold=0):
         i0=int(math.floor(c-PH/2/rh));o=np.zeros((PH+2*rh,PW,3),np.float32)+np.array(BG,np.float32);y=int(round((i0-(c-PH/2/rh))*rh))
