@@ -1,0 +1,18 @@
+{
+ "code": 0,
+ "seconds": 12.1,
+ "cmd": [
+  "C:\\cth\\explainer\\py\\Scripts\\python.exe",
+  "C:\\cth\\explainer\\src/ex/peek.py",
+  "C:\\cth\\explainer/frp",
+  "C:\\cth\\explainer\\res\\0257_pic_h/pic_h.mp4",
+  "--t0",
+  "520.56",
+  "--t1",
+  "572.19",
+  "--kb",
+  "3000",
+  "--clean",
+  "1"
+ ]
+}
