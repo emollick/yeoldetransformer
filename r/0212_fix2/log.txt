@@ -1,0 +1,43 @@
+00:00.391  blend            | Read blend: "C:\cth\explainer\scene\base2.blend"
+twins 795 objects 9238 gpu True ready 2.1 s
+cup 60 steam 6
+00:07.609  render           | Saved: 'C:\cth\explainer\res\0212_fix2\05f_184.79.jpg'
+P 05f 184.79 1.95 2.93 7
+00:08.594  render           | Saved: 'C:\cth\explainer\res\0212_fix2\05f_186.08.jpg'
+P 05f 186.08 0.1 0.52 7
+00:15.016  render           | Saved: 'C:\cth\explainer\res\0212_fix2\07i_285.12.jpg'
+P 07i 285.12 4.97 1.46 200
+00:16.266  render           | Saved: 'C:\cth\explainer\res\0212_fix2\07i_287.25.jpg'
+P 07i 287.25 0.22 1.05 225
+00:17.484  render           | Saved: 'C:\cth\explainer\res\0212_fix2\07i_289.42.jpg'
+P 07i 289.42 0.19 1.02 95
+00:18.656  render           | Saved: 'C:\cth\explainer\res\0212_fix2\07i_291.54.jpg'
+P 07i 291.54 0.18 1.0 135
+00:20.641  render           | Saved: 'C:\cth\explainer\res\0212_fix2\07i_293.67.jpg'
+P 07i 293.67 0.62 1.35 467
+00:27.141  render           | Saved: 'C:\cth\explainer\res\0212_fix2\10i_467.62.jpg'
+P 10i 467.62 5.1 1.39 7
+00:27.766  render           | Saved: 'C:\cth\explainer\res\0212_fix2\10i_468.92.jpg'
+P 10i 468.92 0.12 0.49 7
+00:28.328  render           | Saved: 'C:\cth\explainer\res\0212_fix2\10i_470.17.jpg'
+P 10i 470.17 0.11 0.45 6
+00:41.016  render           | Saved: 'C:\cth\explainer\res\0212_fix2\10j_470.33.jpg'
+P 10j 470.33 11.45 1.25 7
+00:41.516  render           | Saved: 'C:\cth\explainer\res\0212_fix2\10j_471.46.jpg'
+P 10j 471.46 0.09 0.41 7
+00:42.094  render           | Saved: 'C:\cth\explainer\res\0212_fix2\10j_472.62.jpg'
+P 10j 472.62 0.1 0.47 7
+00:45.047  render           | Saved: 'C:\cth\explainer\res\0212_fix2\10j2_472.79.jpg'
+P 10j2 472.79 1.62 1.32 6
+00:45.594  render           | Saved: 'C:\cth\explainer\res\0212_fix2\10j2_474.17.jpg'
+P 10j2 474.17 0.1 0.47 7
+00:46.516  render           | Saved: 'C:\cth\explainer\res\0212_fix2\10j2_475.54.jpg'
+P 10j2 475.54 0.11 0.8 48
+00:49.531  render           | Saved: 'C:\cth\explainer\res\0212_fix2\10j3_475.71.jpg'
+P 10j3 475.71 1.67 1.36 6
+00:50.156  render           | Saved: 'C:\cth\explainer\res\0212_fix2\10j3_477.33.jpg'
+P 10j3 477.33 0.12 0.49 51
+00:50.844  render           | Saved: 'C:\cth\explainer\res\0212_fix2\10j3_478.96.jpg'
+P 10j3 478.96 0.14 0.55 7
+DONE 50 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
