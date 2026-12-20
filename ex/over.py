@@ -377,11 +377,11 @@ def trace(F,Q,L,g,al,col=GOLD,wd=4.6,foot=1,tip=1):
 class Where:
     """three things under each other, the one that the film is at in gold. L: [(words, comes at, gold from, gold until), ...]; t0: from when it is small; t1: gone"""
     X,Y,ST,SZ=84,74,44,45.
-    def __init__(s,L,t0,t1):s.L=L;s.t0,s.t1=t0,t1;s.a=L[0][1];s.S=[(text(n,s.SZ,'o',CREAM),text(n,s.SZ,'o',GOLD)) for n,*_ in L];s.strike=[]
+    def __init__(s,L,t0,t1):s.L=L;s.t0,s.t1=t0,t1;s.a=L[0][1];s.S=[(text(n,s.SZ,'o',CREAM),text(n,s.SZ,'o',GOLD)) for n,*_ in L];s.strike=[];s.away=[]
     def on(s,t):return s.t0-.4<t<s.t1
     def draw(s,F,t):
         if not s.a<t<s.t1:return
-        al=fade(t,s.a,s.t1,.3,.3);k=1.-.25*sm((t-s.t0)/.45);wd=max(q[0].wd for q in s.S)*k;n=sum(1 for q in s.L if t>q[1]);h=s.ST*1.32*k;shade(F,s.X,s.Y-24,s.X+wd,s.Y+h*(n-1)+6,.62*al*sm((t-s.a)/.5),80.)
+        al=fade(t,s.a,s.t1,.3,.3)*min([1.]+[max(1-sm((t-p+.3)/.3),sm((t-q)/.3)) for p,q in s.away]);k=1.-.25*sm((t-s.t0)/.45);wd=max(q[0].wd for q in s.S)*k;n=sum(1 for q in s.L if t>q[1]);h=s.ST*1.32*k;shade(F,s.X,s.Y-24,s.X+wd,s.Y+h*(n-1)+6,.62*al*sm((t-s.a)/.5),80.)
         for i,(_,t0,g0,g1) in enumerate(s.L):
             g=sm((t-g0+.12)/.3)*(1-sm((t-g1+.12)/.3)) if t>s.t0-.2 else sm((t-t0)/.2)*max(0.,1-max(0.,t-t0-.8)/.9);a_=al*sm((t-t0)/.3);y=s.Y+h*i+10*(k-.75)*4;q=.62+.38*max(0.,1-(t-s.a)*0) if t<s.t0-.2 else .62
             put(F,s.S[i][0],s.X,y,a_*(q if t>=s.t0-.2 else .9)*(1-g),0.,k);put(F,s.S[i][1],s.X,y,a_*g,0.,k)
@@ -389,7 +389,8 @@ class Where:
                 if j==i and ta<t<tb+.3:
                     u=sm((t-ta)/.35);x0=s.X+text('1  ',s.SZ,'o').wd*k-4;x1=s.X+s.S[i][0].wd*k+6;line(F,(x0,y-10*k-2),(x0+(x1-x0)*u,y-10*k-2),3.,GOLD,.95*al*(1-sm((t-tb)/.3)),.6)
 WORDS3=Where([('token',w('03a','token')-.08,a('03b')-.2,a('04a')-.25),('embedding',w('03a','embedding')-.08,a('04a')-.25,a('05a')-.22),('weight',w('03a','weight')-.08,a('05a')-.22,a('06a')-.3)],a('03b')-.2,a('06a')-.42)
-STAGES=Where([('1  look back',w('06c','looks')-.14,a('07a')-.2,w('08a','so')-.05),('2  score every word',w('06c','gives')-.14,w('08a','so')-.05,a('08e')-.2),('3  pick one',w('06c','picks')-.14,a('08e')-.2,a('08f')+1.)],a('07a')-.25,a('08f')-.32)
+STAGES=Where([('1  look back',w('06c','looks')-.14,a('07a')-.2,w('08a','so')-.05),('2  score every word',w('06c','gives')-.14,w('08a','so')-.05,a('08e')-.2),('3  pick one',w('06c','picks')-.14,a('08e')-.2,a('08f')+1.)],a('07a')-.25,w('08e',"it's")-.12)
+STAGES.away=[(w('08a','for')-.30,w('08a','working')-.10)]                          # not over the light floor with the printed answers
 STAGES.strike=[(0,w('07d',"can't")-.05,w('08a','back')+.05)]
 where_on=STAGES.on
 # --- 1: the photograph is taken
@@ -724,6 +725,11 @@ def l09h(F,Q):
     frames(F,Q,(11,12,13),Q.f(w('08f','squares',2)-.25,.35))
 @lab('09k')
 def l09k(F,Q):rods(F,Q,[('HOT',w('09a','highest')-.15),('PERHAPS',w('09a','every')-.1)])
+@lab('09n')
+def l09n(F,Q):
+    "what is seen here: the cams on which the rods stand"
+    P=Q.p((1.608,.22,.455));al=Q.f(Q.t0+.12,.25)
+    if P:x,y=1010,846;line(F,(x+150,y-46),(P[0],P[1]),2.4,CREAM,.95*al,.7);ring(F,P[0],P[1],9.,2.4,CREAM,.95*al);note(F,x,y,'these cams shake the rods',al,0,44)
 @lab('09p')
 def l09p(F,Q):rods(F,Q,[('PERHAPS',Q.t0+.15),('HOT',Q.t0+.15)])
 @lab('09q')
@@ -792,6 +798,21 @@ def l10w(F,Q):
         for tbs,tx,col,t0 in(((0,3),'things',HI,y('nobody')-.1),((4,6),'words that describe a thing',COOL,y('nobody')+.25)):
             A,B=(tabf(Q.q['p']['tab'][i],Q.t) for i in tbs);p,q=Q.p(A(-.105,-.150)),Q.p(B(.105,-.150));al=Q.f(t0,.3,.3)
             if p and q:yb=max(p[1],q[1])+20;bracket(F,p[0],q[0],yb,-14,al,col);note(F,(p[0]+q[0])/2,yb+50,[(tx,'oi',CREAM)],al,.5,40)
+        for n,(tbs,col) in enumerate((((0,1,2,3),HI),((4,5,6),COOL))):bundle(F,Q,tbs,col,y('words',2)-.05+.55*n,918)
+def bundle(F,Q,tbs,col,t0,yc,side=2900.):
+    "the corners of several tablets come down and lie close under each other, so that you see how much alike they are"
+    T_=Q.q['p']['tab'];A,B=(tabf(T_[i],Q.t) for i in (tbs[0],tbs[-1]));p,q=Q.p(A(-.105,-.10)),Q.p(B(.105,-.10))
+    if not(p and q) or Q.t<t0:return
+    xc=(p[0]+q[0])/2;al0=Q.f(t0,.3,.3);shade(F,xc-.06*side-40,yc-70,xc+.06*side+40,yc+70,.80*al0,70.)
+    for n,i in enumerate(tbs):
+        L=model('main')['R'][T_[i]['v']];at=tabf(T_[i],Q.t);k=sm((Q.t-t0-.14*n)/.85);al=Q.f(t0+.14*n,.12,.3);P=[]
+        if al<=0:continue
+        for j,e in enumerate(L):
+            z=.025*max(-1.2,min(1.2,e))
+            for x in(-.015+.03*j,-.015+.03*(j+1)):
+                a_=Q.p(at(x,-.10+z));b_=(xc+(x-.045)*side,yc-z*side+13*(n-(len(tbs)-1)/2))
+                P.append((a_[0]+(b_[0]-a_[0])*k,a_[1]+(b_[1]-a_[1])*k))
+        grow(F,P,1.,.92*al,col,3.4+1.2*k,0,0)
 @lab('10z','10B1')
 def l10z(F,Q):
     "the pulley that is pushed to the middle, and its weight"
@@ -800,7 +821,7 @@ def l10z(F,Q):
         x,y=P[0]+104,P[1]+176;S_=text(num(v),62,'i',GOLD);N_=text('weight',38,'oi',CREAM);d=math.hypot(96,96);line(F,(P[0]+42*.62,P[1]+42*.78),(x+8,y-74),2.,CREAM,.9*al);ring(F,P[0],P[1],42.,2.4,CREAM,al);box(F,x-14,y-76,x+max(S_.wd,N_.wd)+16,y+44,(.02,.02,.02),.80*al,8.);put(F,N_,x,y-34,al);put(F,S_,x,y+28,al)
 @lab('10A1')
 def l10A1(F,Q):rods(F,Q,[('PERHAPS',Q.t0+.15),('HOT',Q.t0+.15)])
-Lines(a('10f')-.36,[(w('10e','still')-.1,'378','pulleys: THE TEA IS HOT'),(w('10e','perhaps')-.15,'6','pulleys: THE TEA IS PERHAPS HOT')])
+Lines(a('10f')-.36,[(w('10e','any')-.05,'384','pulleys, pushed to the middle one at a time'),(w('10e','still')-.1,'378','times it said THE TEA IS HOT'),(w('10e','perhaps')-.15,'6','times it said THE TEA IS PERHAPS HOT')])
 num_card(w('10f','huge')-.15,w('10f','when')-.30,'300 billion','tokens of text, for GPT-3')
 # --- 11: making things up
 STEAM=[k for k,s_ in enumerate(json.load(open(X+'/data/cards.json'))['sol']) if 'steam' in s_.lower() and k not in(13,15,26,53,84,89)]      # the answers that talk of steam as if it were there; six more use the word to say that they see none
