@@ -1,0 +1,9 @@
+renamed 12b_21ec604e -> 12b_947dfc1c
+renamed 12c_164c6fce -> 12c_66ba85d9
+renamed 12d_5066f551 -> 12d_c3a3a2b4
+renamed 13a_c690d77a -> 13a_aeb3e480
+renamed 13b_442e5f99 -> 13b_dec3a035
+renamed 13c_130e60ce -> 13c_6f897126
+renamed 13d_56b21367 -> 13d_9645e9ef
+renamed 13e_0288203c -> 13e_8c836030
+{'stays': 158, 'moved': 8, 'again': 2} to render again: 06e 12a
