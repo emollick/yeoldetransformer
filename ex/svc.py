@@ -2,6 +2,7 @@
 Everything stays inside the base folder (D:\\cth\\explainer). Start: run.cmd (it starts this again when it ends).   Stop: create a file named STOP in the base folder.
 A job is a file ex/q/NAME.json: {"cmd":["{BL}","-b",...], "gpu":1, "t":3600, "prio":5}.  In cmd: {BL} Blender, {PY} Python, {NODE} node, {FF} ffmpeg, {SRC} the fetched code, {OUT} the job's own folder (what is put there comes back), {B} the base folder.
 ex/q/_conf.json: {"gpu": how many graphics jobs at once, "rest": seconds since 1970; if it is newer than the start of a job, the job is stopped and nothing is begun until it is 0, "kill": [names]}
+   "hours": 0 for no limits by the clock (otherwise those of machine.json count)
 A computer with rules of its own has a file machine.json in the base folder: {"name":"moth","jobs":"qm","out":"explainer-out-moth","hours":[2,10]}. Jobs come from ex/qm then, results go to that branch, and outside
 those hours (the computer's own clock) nothing runs but jobs marked "anytime" (short ones without the graphics card, and only while "free" GB of memory, 6 if not given, are free): what is running is stopped three minutes before the end and goes on where it stopped the next night."""
 import os,sys,time,json,subprocess,threading,shutil,hashlib,traceback,ctypes,re,tempfile,glob
@@ -9,10 +10,11 @@ B=os.path.dirname(os.path.abspath(sys.argv[1])) if len(sys.argv)>1 and sys.argv[
 J=lambda *q:os.path.join(B,*q);M={}
 try:M=json.load(open(J('machine.json'),encoding='utf-8-sig'))
 except OSError:pass
+conf={}
 SRC=J('src');OUTR=J('outrepo');RES=J('res');LOG=J('svc.log');REPO=os.environ.get('EX_REPO','https://github.com/emollick/yeoldetransformer.git');BR='explainer-film';OB=M.get('out','explainer-out');JOBS=M.get('jobs','q')
 def mayrun():
     "is it inside this computer's hours?"
-    h=M.get('hours')
+    h=conf.get('hours',M.get('hours'))                                         # "hours" in _conf.json goes before machine.json; 0: at all times
     if not h:return True
     x=time.localtime();x=x.tm_hour+x.tm_min/60;return h[0]<=x<h[1]-.05
 WIN=os.name=='nt';CTH=os.path.dirname(B)
@@ -90,7 +92,7 @@ def fetch():
         except OSError:pass
         return False
     head[0]=sha;log('now at',sha[:9]);return True
-conf={};done=set();failed=set();running={};told=set()
+done=set();failed=set();running={};told=set()
 for q,F in((done,'done.txt'),(failed,'failed.txt')):
     try:q.update(open(J(F),encoding='utf-8').read().split())
     except OSError:pass
@@ -154,11 +156,12 @@ def pusher():
         if dirty.is_set() or time.time()-last>(180 if running else 900):dirty.clear();push('results');last=time.time()
         time.sleep(2)
 def main():
+    global conf
     log('start',MINE[:8],'node',NODE,'blender',BL if os.path.exists(BL) or not WIN else 'NOT FOUND','ffmpeg',FF if os.path.exists(FF) or not WIN else 'NOT FOUND',M or '');setup();fetch();dirty.set();threading.Thread(target=pusher,daemon=True).start();n=0
     while not os.path.exists(J('STOP')):
         try:
-            fetch();q=os.path.join(SRC,'ex',JOBS);conf.clear()
-            try:conf.update(json.load(open(os.path.join(q,'_conf.json'),encoding='utf-8')))
+            fetch();q=os.path.join(SRC,'ex',JOBS)
+            try:conf=json.load(open(os.path.join(q,'_conf.json'),encoding='utf-8'))    # exchanged as a whole: the threads of the running jobs read it at any moment
             except Exception:pass
             new=hashlib.sha1(open(os.path.join(SRC,'ex','svc.py'),'rb').read()).hexdigest()!=MINE
             if new and not running:log('newer service, starting again');time.sleep(1);os._exit(0)
