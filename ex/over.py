@@ -475,22 +475,31 @@ def l05b(F,Q):
     for al,dy,sg,v,col,na in((a3,212,'\u00d7',k,CREAM,('where the pulley sits','weight')),(a2,274,'=',u*k,GOLD,('gets through',))):
         yy=y0+dy*s_;put(F,text(sg,40,'i',DIM),x-16,yy-2,al);put(F,text(num(v),46,'i',col),xn,yy,al,1);put(F,text(na[0],29,'oi',CREAM),xn+20,yy-1,al*(1-nm if len(na)>1 else 1))
         if len(na)>1:put(F,text(na[1],40,'o',GOLD),xn+20,yy,al*nm)
+    # the names of the three parts, each when it is said
+    si=.04*u/ARM;P=Q.p((LX+ARM,0.,LZ+.078));tag(F,P,(P[0]+118,P[1]-30),'rod',None,Q.f(Q.t0+.02,.2,.3,y('lever')-.15),0,ns=42)
+    P=Q.p((LX-.058*cp,-.03,LZ+.058*si));tag(F,P,(P[0]-52,P[1]-104),'lever',None,Q.f(y('lever')-.12,.2,.3,y("there's")-.05),1,ns=42)
+    P=Q.p((xp,-.055,LZ-.04*u*k));tag(F,P,(P[0]-150,P[1]+92),'pulley',None,Q.f(y('pulley')-.12,.2,.3,y('right')+.25),1,ns=42)
 Term(w('05a','called')-.1,a('05b')-.4,'Weight',('how much of a number','gets through'))
 colX=lambda i:-2.84+.297*i
 @lab('05c')
 def l05c(F,Q):
-    W1=model('main')['W1'][7];U_=ev(Q.q['kin']['o']['u'],Q.t);tot=0.
+    "how far each pulley moves (gold, as in the shot before), and the sum so far: the rods move one after the other, so that everybody can add up"
+    W1=model('main')['W1'][7];K_=Q.q['kin']['o']['u'];U_=ev(K_,Q.t);T=[k[0] for k in K_[1::2]];tot=0.
     for i in range(8):
-        v=U_[i]*W1[i];tot+=v;c=Q.p((colX(i)+.045,-.02,2.74-.078))
-        if c is None:continue
-        al=Q.f(Q.t0+.35)*sm((c[0]-130)/140)*sm((1790-c[0])/140);B=text([(num(U_[i]),None,CREAM),(' \u00d7 ',None,DIM),(num(W1[i]),None,CREAM),(' = ',None,DIM),(num(v),None,GOLD)],32,'i');box(F,c[0]-B.wd/2-10,c[1]-29,c[0]+B.wd/2+10,c[1]+12,(.02,.02,.02),.80*al,6.);put(F,B,c[0],c[1],al,.5)
-    al=Q.f(w('05b','all')-.35);S_=text(num(-8.88),58,'i',GOLD).wd;B=text('all eight added together',27,'ir',CREAM);panel(F,84,908,84+30+S_+20+B.wd+30,1000,al);put(F,text(num(tot),58,'i',GOLD),114+S_,975,al,1);put(F,B,134+S_,970,al)
+        v=U_[i]*W1[i];tot+=v;x=colX(i)+ARM*W1[i]*math.sqrt(1-(.04*U_[i]/ARM)**2);A,B,c=Q.p((x-.037,-.03,LZ)),Q.p((x-.037,-.03,LZ-.04*v)),Q.p((x,-.03,LZ-.0745))
+        if c is None or A is None:continue
+        al=Q.f(T[i]+.06,.2)*sm((c[0]-40)/110)*sm((1880-c[0])/110)
+        if al<=.004:continue
+        for q in(A,B):line(F,(q[0]-8,q[1]),(q[0]+8,q[1]),2.,GOLD,.9*al,.6)
+        if abs(B[1]-A[1])>1:line(F,A,B,5.,GOLD,al,.7)
+        S_=text(num(v),42,'i',GOLD);box(F,c[0]-S_.wd/2-10,c[1]-36,c[0]+S_.wd/2+10,c[1]+10,(.02,.02,.02),.74*al,6.);put(F,S_,c[0],c[1],al,.5)
+    al=Q.f(T[0]+.06,.3);e=sm((Q.t-T[7]-.30)/.3);S_=text(num(-8.88),58,'i',GOLD).wd;B,C=text('added together so far',27,'ir',CREAM),text('all eight added together',27,'ir',CREAM);panel(F,84,908,84+30+S_+20+max(B.wd,C.wd)+30,1000,al);put(F,text(num(tot),58,'i',GOLD),114+S_,975,al,1);put(F,B,134+S_,970,al*(1-e));put(F,C,134+S_,970,al*e)
 Lines(w('05c','when')-.18,[(w('05c','pulley')-.15,'384','pulleys'),(w('05c','every',2)-.05,'312','steps on the tablets'),(w('05c','a')-.05,'36','small settings'),(w('05c','seven')-.1,'=732','numbers in this machine'),(w('05c','hundred',2)-.15,'=175 billion','in GPT-3')])
 @lab('05j')
 def l05j(F,Q):
     "the red mark on the white ring of a drum: the small setting at the end of a string"
     P=Q.p((-.463,-.075,.85+.27*5+.0235));al=Q.f(Q.t0+.12)
-    if P:x,y=P;ring(F,x,y,34.,3.,GOLD,al);line(F,(x+31,y-14),(x+262,y-118),2.,CREAM,.9*al);note(F,x+274,y-122,'a small setting',al,0,44)
+    if P:x,y=P;ring(F,x,y,34.,3.,GOLD,al);line(F,(x+31,y-14),(x+262,y-118),2.,CREAM,.9*al);A,B=text('a small setting,',44,'oi',CREAM),text('called the bias',44,'oi',CREAM);shade(F,x+268,y-164,x+280+A.wd,y-55,.66*al,60.);put(F,A,x+274,y-122,al);put(F,B,x+274,y-70,al)
 Term(w('05c','parameters')-.12,a('06a')-.42,'Parameters',('all the numbers in a model','that can be adjusted'),('732',''),('175 billion',''))
 # --- 6: the ring
 Term(w('06a','called')-.12,w('06b','great')-.75,'Context window','the words it can use for an answer',('16','words at most'),('2,048','tokens'))
