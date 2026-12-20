@@ -1,0 +1,14 @@
+{
+ "code": "stopped",
+ "seconds": 62.4,
+ "cmd": [
+  "C:\\cth\\explainer\\py\\Scripts\\python.exe",
+  "C:\\cth\\explainer\\src/ex/pack.py",
+  "C:\\cth\\explainer/fr",
+  "C:\\cth\\explainer\\res\\0022_pack",
+  "--hours",
+  "30",
+  "--spp",
+  "48"
+ ]
+}
