@@ -189,3 +189,21 @@ P 11h 527.42 0.18 1.04 628
 P 11o 541.67 3.79 1.43 359
 02:59.984  render           | Saved: 'C:\cth\explainer\res\0105_st_d\11o_542.88.jpg'
 P 11o 542.88 0.54 1.32 403
+03:03.906  render           | Saved: 'C:\cth\explainer\res\0105_st_d\11z_572.17.jpg'
+P 11z 572.17 2.52 1.4 7
+03:04.484  render           | Saved: 'C:\cth\explainer\res\0105_st_d\11z_572.83.jpg'
+P 11z 572.83 0.1 0.47 7
+03:05.062  render           | Saved: 'C:\cth\explainer\res\0105_st_d\11z_573.54.jpg'
+P 11z 573.54 0.11 0.46 8
+03:05.578  render           | Saved: 'C:\cth\explainer\res\0105_st_d\11z_574.21.jpg'
+P 11z 574.21 0.09 0.43 7
+03:09.109  render           | Saved: 'C:\cth\explainer\res\0105_st_d\11Z1_574.38.jpg'
+P 11Z1 574.38 2.14 1.42 7
+03:09.719  render           | Saved: 'C:\cth\explainer\res\0105_st_d\11Z1_576.00.jpg'
+P 11Z1 576.0 0.12 0.47 7
+03:10.453  render           | Saved: 'C:\cth\explainer\res\0105_st_d\11Z1_577.58.jpg'
+P 11Z1 577.58 0.11 0.64 7
+03:11.156  render           | Saved: 'C:\cth\explainer\res\0105_st_d\11Z1_579.21.jpg'
+P 11Z1 579.21 0.15 0.52 7
+DONE 190 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
