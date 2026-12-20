@@ -250,12 +250,12 @@ shot('07g',t,two(t,t9,[-7.05,-1.55,2.22,-5.45,.12,1.30,34,0,0],[-6.98,-1.38,2.15
 t=t9;t9=a('07c')-.25;e1,e2,e3=snap(y('the',8)+.12,.5),snap(y('tea')+.12,.5),snap(y('hot')+.12,.5)
 def tick(e,k):return [[e-.52,11*C+k-.14,'lin'],[e,11*C+k,'lin'],[e+.03,11*C+k+.012,'lin'],[e+.16,11*C+k+.05,'lin']]                      # the ring turns on by one word, the pins drop at e
 shot('07h',t,two(t,t9,PIN,PIN2,'lin'),K('main',[[t,11*C+6.90,'lin']]+tick(e1,7.5)+tick(e2,8.5)+tick(e3,9.5)+[[t9,11*C+9.60]]),p=dict(bulbs='w'),lv=dict(carousel=.5),sp=[PINL])
-# four numbers of every word go to four dials (THE, TEA, HOT, one every two beats); then up the shaft that drives them to the wheel, which stands farther out the better a word matches (one word a beat)
+# four numbers of every word go to four dials (IS, THE, TEA, one every two beats); then up the shaft that drives them to the wheel, which stands farther out the better a word matches: HOT, slowly
 y=lambda x,n=1:w('07c',x,n)
-t=t9;t9=y("that's")-.30;E0=snap(y('four')+.35,1);D_=[(E0+2*BEAT*i,7.5+i) for i in range(3)];r0=y('and')-.02;r1=r0+2.1;W_=[(snap(r1+.12,1)+BEAT*i,10.5+i) for i in range(4)]
+t=t9;t9=y("that's")-.30;E0=snap(y('four')+.35,1);D_=[(E0+2*BEAT*i,6.5+i) for i in range(3)];r0=y('and')-.02;r1=r0+2.1;W_=[(snap(r1+.12,1),9.5)]
 def press(e,k,q=.40,n=.46):"the pins of place k drop at the film time e; the disc turns (ticks k+.05 to k+.38) in the time q*BEAT after it; then the ring goes on";return [[e,11*C+k,'lin'],[e+q*BEAT,11*C+k+.39,'lin'],[e+q*BEAT+.04,11*C+k+.40,'lin']]
 ONE=path([(t,[-3.98,-1.735,.945,-3.675,-.3,.405,34.6,0,0]),(r0,[-3.94,-1.69,.925,-3.670,-.3,.398,34.8,0,0]),(r0+.70,[-3.87,-1.62,1.10,-3.61,-.27,.69,36.3,0,0]),(r0+1.60,[-3.58,-1.22,2.05,-3.42,-.13,1.86,46,0,0]),(r1,[-3.50,-1.05,2.36,-3.37,-.1,2.185,50,0,0]),(t9,[-3.47,-.95,2.34,-3.37,-.1,2.185,50,0,0])],.30)
-shot('07i',t,ONE,K('main',[[t,11*C+7.12,'lin']]+[q for e,k in D_ for q in press(e,k,.9)]+[q for e,k in W_ for q in press(e,k,.45)]+[[t9,11*C+W_[-1][1]+.42]]),lv=dict(attention=1.,wall1=.3),
+shot('07i',t,ONE,K('main',[[t,11*C+6.12,'lin']]+[q for e,k in D_ for q in press(e,k,.9)]+[q for e,k in W_ for q in press(e,k,2.5)]+[[t9,11*C+W_[-1][1]+.42]]),lv=dict(attention=1.,wall1=.3),
   sp=[dict(p=[-4.4,-2.8,1.9],a=[-3.7,-.3,.4],w=60,deg=34,lv=[[r0+.3,1.],[r0+1.6,.35]]),dict(p=[-4.3,-2.2,3.3],a=[-3.4,-.1,2.2],w=40,deg=24,lv=[[r0+.3,.3],[r0+1.6,1.]])])
 # all the lamps, then nearer to TEA and HOT
 t=t9;t9=a('07d')-.25
@@ -523,7 +523,7 @@ shot('11r',t,[[t,[-3.4,-6.2,2.2,-2.0,0,2.2,28,0,0],'oi'],[t9,[1.9,-6.0,2.5,1.2,0
 y=lambda x,n=1:w('11h',x,n)
 t=t9;t9=y('or')-.10
 shot('11y',t,two(t,t9,[-2.158,-2.112,.845,-2.130,-1.79,.802,56,0,3.2],[-2.150,-2.070,.838,-2.128,-1.79,.803,56,0,3.2],'lin'),STILL(c=0,t=.3,tea=1.2),p=dict(phone=dict(PH_AT,pic=[[0,'a_t0']]+[[y('helps')+.02+i/24,f'p{i}'] for i in range(9)])))
-SQ2=[dict(s_,z=1.25) for s_ in SQS];z2=snap(y('things')+.05,.5)
+SQ2=[dict(s_,z=1.25) for s_ in SQS];z2=snap(y('chatbot')-.05,.5)
 def dropz(u):return [[u-.35,1.95],[u-.02,1.25],[u+.10,1.262],[u+.22,1.25]]
 t=t9;t9=y('Then')-.22
 shot('11z',t,two(t,t9,[-6.98,-.86,2.08,-5.98,.38,1.26,41,0,0],[-6.95,-.80,2.04,-5.99,.39,1.26,42,0,0],'lin'),K('main',5*C+2.),p=dict(big=SQ2+[dict(n='page',f='page.jpg',slot=14,front=0,w=.205,h=.1833,z=dropz(z2))]),lv=dict(carousel=.8,attention=.3))

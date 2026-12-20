@@ -59,7 +59,7 @@ class Score:
         return y
     def n(s,k,t,m,dur=1.,v=.5,pan=None,g=1.,att=None,rel=None,cut=None,hum=1.,bend=0.,swell=None,send=1.,**_):
         "swell: [(share of the note, loudness), ...] for held notes"
-        m=M(m);rl=DEF[k][5] if rel is None else rel;s.ev.append((k,round(t,3),m,round(dur,3),round(v,3)));tt=t+hum*float(s.rng.normal(0,.006 if k not in HELD else .012))
+        m=M(m);rl=DEF[k][5] if rel is None else rel;s.ev.append((k,round(t,3),m,round(dur,3),round(v,3),-1 if rel is None else rel));tt=t+hum*float(s.rng.normal(0,.006 if k not in HELD else .012))
         if k in HELD:
             at=.35 if att is None else att;y=s.held(k,m,dur+rl,v,att=at,bend=bend);nn=len(y);e=np.ones(nn,np.float32);a=min(len(y),max(8,int(min(at,.8*dur)*SR)));w=np.linspace(0,1,a,dtype=np.float32);e[:a]=np.maximum(0,np.sin(w*math.pi/2))**(1.4 if at>.12 else 1.);b=min(len(y),max(8,int(rl*SR)));e[-b:]*=out(b)
             if swell:e*=np.interp(np.arange(nn)/(dur*SR),[c[0] for c in swell],[c[1] for c in swell]).astype(np.float32)

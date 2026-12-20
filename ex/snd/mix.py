@@ -52,7 +52,7 @@ def wall(q,t):
     d=-c.p[1]/c.f[1];x=c.p+c.f*d
     return (float(x[0]),0.,float(x[2])),float(d) if d>0 else 99.
 level=lambda x,l:x*db(l-loud.lufs(x));curve=lambda P_:np.interp(T_,[p[0] for p in P_],[p[1] for p in P_])
-E=ev.events();SEE=ev.S.by;last={}
+E=ev.events();SEE=ev.S.by;last={};LT=np.array([e['t'] for e in E if e['k']=='land']);crowd=lambda t:int((abs(LT-t)<.8).sum())     # how many tablets land around a moment
 if on_('sfx'):
     for e in E:
         q=SEE[e['shot']];g,side,hz=ev.near(q,e['t'],e['p']);k=e['k'];g+=e['g'];r=abs(e.get('v',0));t=e['t'];wet=.22+.55*min(1,max(0,(-g)/18));w=e.get('word')
@@ -60,7 +60,7 @@ if on_('sfx'):
         if k=='down':k='touch';g-=3
         if r>5 and k in('idx','pins','pinsup','feel','clamp','press'):g-=12*math.log10(r/5)
         if k in('idx','pins','pinsup','card','pick') and t-last.get(k,-9)<.022:continue
-        if k=='land' and t-last.get('land',-9)<.7:g-=2.5
+        if k=='land' and (n_:=crowd(t))>1:g-=2.5 if n_<3 else 5.5                           # a whole answer dropping in under the voice that reads it
         if k in('card','pick') and t-last.get(k,-9)<.12:g-=3.5
         if k in('lamp','touch','photo','bulb'):g=max(g,{'lamp':-5.5,'touch':-6.,'photo':-1.,'bulb':-6.}[k])
         last[k]=t
@@ -86,7 +86,7 @@ if on_('sfx'):
         if not q.get('kin') or q['kin']['s']=='train' or not isinstance(q['kin'].get('mt'),list) or q.get('field'):continue
         tt=np.arange(q['t0'],q['t1'],.002);mm=np.array([ev.mt(q,t) for t in tt])
         if mm.max()-mm.min()<.3:continue
-        cut=[0]+[i+1 for i in np.where(np.diff(mm)<-1e-6)[0]]+[len(mm)]
+        dm=np.diff(mm);cut=[0]+[i+1 for i in np.where((dm<-1e-6)|(dm>.2))[0]]+[len(mm)]
         for s0,s1 in zip(cut,cut[1:]):
             if s1-s0<20:continue
             T1,M1=tt[s0:s1],mm[s0:s1]
@@ -182,8 +182,10 @@ if on_('mus'):
     for nm,g in(('bed',0.),('words',.5)):x,_=sf.read(f'{a.score}/{nm}.wav',dtype='float32');n=min(N,len(x));B['mus'][:n]+=x[:n]*db(g)
 v=np.abs(B['nar']).max(1);on=(maximum_filter1d(v,int(.42*SR))>.018).astype(np.float32);on=uniform_filter1d(uniform_filter1d(on,int(.22*SR)),int(.18*SR))
 duck=lambda d:(10**(-d*on/20))[:,None]
-_f=next(q for q in ev.FILM if q['id']=='F1');_e=max(z[2] for l in ev.TL['lines'] for z in l['words'] if z[1]<_f['t1'])       # the last word that is spoken over the landscape
-ride=db(np.interp(T_,[_f['t0'],_f['t0']+3.75,_e,_e+.3],[0,-3,-3.5,0]))[:,None].astype(np.float32)                                # the big climb stays under the voice until then
+ride=np.ones(N)                                                                                                                 # two big climbs over the landscape stay under the voice until its last word there
+for id_,P_ in(('F1',(0,-3.,-3.,-5.)),('F3',(0,-3.,-4.5,-4.5))):
+    _f=ev.S.by[id_];_e=max(z[2] for l in ev.TL['lines'] for z in l['words'] if z[1]<_f['t1']);ride*=db(np.interp(T_,[_f['t0'],_f['t0']+min(3.75,(_e-_f['t0'])/2),_e-2,_e,_e+.3],[*P_,0]))
+ride=ride[:,None].astype(np.float32)
 STEM=dict(nar=B['nar'],mus=B['mus']*duck(5.5)*ride,sfx=B['sfx']*duck(3.),amb=B['amb']*duck(4.));mix=sum(STEM.values());fo=int(1.2*SR);e=int(a.len*SR);mix[e-fo:e]*=np.linspace(1,0,fo)[:,None]**1.5
 L=loud.lufs(mix) if ONLY is None else -16.;g=db(-16-L);mix=mix*g
 # highest points: a limiter that looks 4 ms ahead, measured four times as finely

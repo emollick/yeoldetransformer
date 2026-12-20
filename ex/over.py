@@ -542,15 +542,13 @@ def l07i(F,Q):
         D_=[Q.p(n[f'B.hst.{i}'][:3]) for i in range(4)]
         for i,p in enumerate(D_):
             if p:put(F,text(num(Q.x['u'][i]),42,'i',CREAM),p[0]+(108 if i<3 else 96),p[1]-14,al*Q.f(y('four')-.1)*sm((1040-p[1])/40))
-        ks=[(h_,v_,snap(y('four')+.35,1)+2*BEAT*j) for j,(h_,v_) in enumerate(((1,1),(2,9),(3,17)))];X0,Y0,px=236,474,270.;shade(F,X0-150,Y0-240,X0+150,Y0+250,.72*al,90.)
+        ks=[(h_,v_,snap(y('four')+.35,1)+2*BEAT*j) for j,(h_,v_) in enumerate(((0,0),(1,1),(2,9)))];X0,Y0,px=236,474,270.;shade(F,X0-150,Y0-240,X0+150,Y0+250,.72*al,90.)
         for j,(h_,v_,e) in enumerate(ks):
             q=al*fade(t,e-.42,(ks[j+1][2]-.42) if j<2 else 1e9,.18,.12);a2=math.exp(-2.5*apart(h_,v_))
             if q>0:inset(F,X0,Y0,px,'main',v_,q,'V',fs=32,gap=38.,nc=GOLD,k=sm((t-e+.10)/.2));put(F,text([('counts ','oi',CREAM,.80),(num(a2),'i',GOLD)],50,'i'),X0,Y0+232,q*sm((t-e-.05)/.2),.5)
-    al=Q.f(tu+1.5,.4)
+    t0=snap(y('and')+2.2,1);al=Q.f(t0+.08,.2)                                   # HOT is under the pins: the wheel stands far out
     if al>0:
-        P=Q.p(place(n['B.car'],(0,-.03,0)));x_,y_=560,262
-        if P:
-            shade(F,x_-440,y_-70,x_+10,y_+90,.6*al,80.);put(F,text([(VOC[v] if v is not None else ' ','ob',CREAM)],52,'ob'),x_,y_,al*k,1);put(F,text([('counts ','oi',CREAM,.74),(num(a_),'i',GOLD)],62,'i'),x_,y_+74,al*k,1)
+        x_,y_=560,262;shade(F,x_-440,y_-70,x_+10,y_+90,.6*al,80.);put(F,text([('HOT','ob',CREAM)],52,'ob'),x_,y_,al,1);put(F,text([('counts ','oi',CREAM,.74),(num(math.exp(-2.5*apart(3,17))),'i',GOLD)],62,'i'),x_,y_+74,al,1)
 Term(w('07c','called')-.10,w('07c','here')+.35,'Attention',('how much each word counts','for the next one'),('1','wheel'),('9,216',''),lh='here',lb='GPT-3 would need')
 @lab('07k')
 def l07k(F,Q):
@@ -600,7 +598,7 @@ def l08f(F,Q):
         if c is None:continue
         part(F,c,v,Q.f(Q.t0+.35)*sm((c[0]-110)/120)*sm((1810-c[0])/120)*min(1.,abs(U_[i])/max(1e-6,abs(UEND[i]))*2.),40)
     total(F,Q,tot,Q.f(y('adds')-.15,.3,.02))
-    a1=Q.f(y('some')-.05,.25);note(F,1836,926,[('gold','oi',GOLD),(' pulls the string in','oi',CREAM)],a1,1,38);note(F,1836,980,[('blue','oi',COOL),(' lets it out','oi',CREAM)],Q.f(y('some',2)-.05,.25),1,38)
+    a1=Q.f(y('some')-.05,.25);note(F,1836,926,[('gold','oi',GOLD),(' pulls the string in','oi',CREAM)],a1,1,38);note(F,1836,980,[('blue','oi',COOL),(' lets it out','oi',CREAM)],Q.f(y('in'),.25),1,38)
 UEND=[.97,-.45,.60,-.53,-.86,.54,-.36,-.02]
 def drumout(F,Q,h,al,tx,v,gold=1):
     "beside the bar that leaves the end of string h: what is passed on"
@@ -805,14 +803,16 @@ def l11k(F,Q):rods(F,Q,[('TEA',w('11d','tea',2)-.1)])
 def l11q(F,Q):rods(F,Q,[('TEA',Q.t0-9.)])
 Term(w('11e','called')-.1,w('11e','it',2)-.25,'Hallucinating',('making something up, and','saying it like a fact'))
 T_AG=w('11e','it',2)-.10;AGAIN=Where([('1  look back',T_AG,T_AG,w('11e','worked')-.05),('2  score every word',T_AG,w('11e','worked')-.05,w('11e','and')-.05),('3  pick one',T_AG,w('11e','and')-.05,w('11e','no')+.1)],T_AG-2.,w('11e','no')-.05)
-@lab('11z')
-def l11z(F,Q):
+def page(F,Q,al):
     "the page that the chatbot has looked up"
-    t0=snap(w('11h','things')+.05,.5)+.18;al=Q.f(t0,.25);P=frame(F,Q,14,al,w_=.205,h_=.1833)
+    P=frame(F,Q,14,al,w_=.205,h_=.1833)
     if all(P):p,q=P[1],P[2];x,y=p[0]-150,(p[1]+q[1])/2+120;S_=text('a page it looked up',38,'oi',CREAM);line(F,(p[0]-4,(p[1]+q[1])/2),(x,y-14),2.,GOLD,.9*al);shade(F,x-S_.wd-14,y-40,x+4,y+16,.70*al,60.);put(F,S_,x-10,y,al,1)
+@lab('11z')
+def l11z(F,Q):page(F,Q,Q.f(snap(w('11h','chatbot')-.05,.5)+.10,.25))
 @lab('11Z1')
 def l11Z1(F,Q):
-    al=Q.f(w('11h','find')-.1,.3)
+    t=w('11h','window',end=1);al=Q.f(w('11h','find')-.1,.3)
+    if Q.t<t+.3:page(F,Q,1-sm((Q.t-t)/.3))
     if al>0:frames(F,Q,(11,12,13),al);frame(F,Q,14,al,w_=.205,h_=.1833)
 # --- 12: how big
 Term(w('12a','layer')-.15,w('12a',"it's")-.35,'Layer',('attention, and the neurons','that come after it'),('1',''),('96',''),tr=w('12a','one')-.2)
