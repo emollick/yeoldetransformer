@@ -531,3 +531,7 @@ P 08q 344.12 0.45 0.92 7
 P 08q 345.83 0.43 0.95 7
 10:02.922  render           | Saved: 'C:\cth\explainer\res\0101_st_a\08r_346.00.jpg'
 P 08r 346.0 1.75 1.39 8
+10:03.500  render           | Saved: 'C:\cth\explainer\res\0101_st_a\08r_347.88.jpg'
+P 08r 347.88 0.09 0.48 7
+10:04.109  render           | Saved: 'C:\cth\explainer\res\0101_st_a\08r_349.71.jpg'
+P 08r 349.71 0.11 0.51 7
