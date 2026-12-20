@@ -43,7 +43,7 @@ export function weights(P,t){const w=new Array(16).fill(0);for(let k=1;k<=16;k++
 let TR=null;
 export async function state(q){if(!mods)mods=await load(ALL);const o=q.o||{};let M,P,t,cyc;
  if(q.s=='train'){ // the machine after so many rounds of its training, standing at the end of the ring's turn, IS THE TEA HOT ? GREAT QUESTION ! THE TEA IS
-  const m=atRound(o.round,o.rec);M=new M2(m,VOC);const ctx='IS THE TEA HOT ? GREAT QUESTION ! THE TEA IS'.split(' ').map(w=>VOC.indexOf(w));P=M.prep(ctx,{T:0,psi0:.4,cycle:11,prev:null});P.discBase=0;t=o.t??17;}
+  const m=atRound(o.round,o.rec);for(const [k,a,b,v] of o.wt||[])m[k][a][b]=v;M=new M2(m,VOC);const ctx='IS THE TEA HOT ? GREAT QUESTION ! THE TEA IS'.split(' ').map(w=>VOC.indexOf(w));P=M.prep(ctx,{T:0,psi0:.4,cycle:11,prev:null});P.discBase=0;t=o.t??17;}
  else{const S=session(q.s);M=S.M;cyc=Math.max(0,Math.floor(q.mt/24));t=q.mt-24*cyc;if(cyc>=S.Ps.length){cyc=S.Ps.length-1;t=23.9999}P=S.Ps[cyc];
   if(o.wt&&o.wt.length){const P0=P;P=Object.assign(Object.create(Object.getPrototypeOf(P)),P);for(const [k,a,b,v] of o.wt){if(P[k]===P0[k]||!P[k])P[k]=(P[k]||M.m[k]).map(r=>r.slice());P[k][a][b]=v}}}
  const S=M.state(P,t);S.M=M;S.wall=q.ft;const nodes={},cords={};

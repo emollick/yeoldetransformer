@@ -179,7 +179,7 @@ shot('05d',t,two(t,t9,[-1.72,-1.75,2.45,-1.72,0,2.35,30,0,0],[-1.66,-4.4,2.35,-1
 t=t9;t9=w('05c','every',2)-.12
 shot('05e',t,[[t,[-1.9,-3.3,2.42,-1.3,0,2.38,28,0,0],'oi'],[t9,[.2,-3.5,2.45,.55,0,2.45,28,0,0]]],K('main',11*C+17),lv=dict(wall1=1.,wall2=1.))
 t=t9;t9=w('05c','and')-.12
-shot('05f',t,two(t,t9,[1.75,-1.30,5.22,1.95,.10,4.72,40,0,0],[2.75,-1.30,5.22,2.85,.10,4.72,40,0,0],'lin'),STILL(c=0,t=.3),lv=dict(ON,rods=1.),sp=[dict(p=[1.6,-2.6,6.2],a=[2.4,.1,4.7],w=52,deg=40)])
+shot('05f',t,two(t,t9,[1.86,-1.13,4.55,1.99,.10,4.79,55,0,0],[2.02,-1.13,4.55,2.15,.10,4.79,55,0,0],'lin'),STILL(c=0,t=.3),lv=dict(ON,rods=1.),sp=[dict(p=[1.6,-2.6,6.2],a=[2.4,.1,4.7],w=52,deg=40)])
 t=t9;t9=w('05c','and',2)-.12;DZ=lambda h:.85+.27*h+.0915;HZ5=DZ(5)                         # the drum at the end of the string of row h; the red mark on its white ring is the small setting
 shot('05j',t,two(t,t9,[-.585,-.80,HZ5+.035,-.525,-.05,HZ5-.005,50,0,5.6],[-.560,-.70,HZ5+.030,-.522,-.05,HZ5-.005,50,0,5.6],'lin'),K('main',11*C+17),lv=dict(wall1=.8),sp=[dict(p=[-1.15,-1.7,HZ5+.75],a=[-.52,-.05,HZ5],w=15,deg=22)])
 t=t9;t9=w('05c','gpt')-.16
@@ -252,9 +252,9 @@ def tick(e,k):return [[e-.52,11*C+k-.14,'lin'],[e,11*C+k,'lin'],[e+.03,11*C+k+.0
 shot('07h',t,two(t,t9,PIN,PIN2,'lin'),K('main',[[t,11*C+6.90,'lin']]+tick(e1,7.5)+tick(e2,8.5)+tick(e3,9.5)+[[t9,11*C+9.60]]),p=dict(bulbs='w'),lv=dict(carousel=.5),sp=[PINL])
 # four numbers of every word go to four dials (THE, TEA, HOT, one every two beats); then up the shaft that drives them to the wheel, which stands farther out the better a word matches (one word a beat)
 y=lambda x,n=1:w('07c',x,n)
-t=t9;t9=y("that's")-.30;E0=snap(y('four')+.35,1);D_=[(E0+2*BEAT*i,7.5+i) for i in range(3)];r0=y('and')-.25;r1=r0+2.3;W_=[(snap(r1+.12,1)+BEAT*i,10.5+i) for i in range(4)]
+t=t9;t9=y("that's")-.30;E0=snap(y('four')+.35,1);D_=[(E0+2*BEAT*i,7.5+i) for i in range(3)];r0=y('and')-.02;r1=r0+2.1;W_=[(snap(r1+.12,1)+BEAT*i,10.5+i) for i in range(4)]
 def press(e,k,q=.40,n=.46):"the pins of place k drop at the film time e; the disc turns (ticks k+.05 to k+.38) in the time q*BEAT after it; then the ring goes on";return [[e,11*C+k,'lin'],[e+q*BEAT,11*C+k+.39,'lin'],[e+q*BEAT+.04,11*C+k+.40,'lin']]
-ONE=path([(t,[-3.98,-1.715,.955,-3.675,-.3,.445,35,0,0]),(r0,[-3.93,-1.65,.93,-3.670,-.3,.437,35.3,0,0]),(r0+.75,[-3.86,-1.60,1.12,-3.61,-.27,.72,36.5,0,0]),(r0+1.75,[-3.58,-1.22,2.05,-3.42,-.13,1.86,46,0,0]),(r1,[-3.50,-1.05,2.36,-3.37,-.1,2.185,50,0,0]),(t9,[-3.47,-.95,2.34,-3.37,-.1,2.185,50,0,0])],.30)
+ONE=path([(t,[-3.98,-1.735,.945,-3.675,-.3,.405,34.6,0,0]),(r0,[-3.94,-1.69,.925,-3.670,-.3,.398,34.8,0,0]),(r0+.70,[-3.87,-1.62,1.10,-3.61,-.27,.69,36.3,0,0]),(r0+1.60,[-3.58,-1.22,2.05,-3.42,-.13,1.86,46,0,0]),(r1,[-3.50,-1.05,2.36,-3.37,-.1,2.185,50,0,0]),(t9,[-3.47,-.95,2.34,-3.37,-.1,2.185,50,0,0])],.30)
 shot('07i',t,ONE,K('main',[[t,11*C+7.12,'lin']]+[q for e,k in D_ for q in press(e,k,.9)]+[q for e,k in W_ for q in press(e,k,.45)]+[[t9,11*C+W_[-1][1]+.42]]),lv=dict(attention=1.,wall1=.3),
   sp=[dict(p=[-4.4,-2.8,1.9],a=[-3.7,-.3,.4],w=60,deg=34,lv=[[r0+.3,1.],[r0+1.6,.35]]),dict(p=[-4.3,-2.2,3.3],a=[-3.4,-.1,2.2],w=40,deg=24,lv=[[r0+.3,.3],[r0+1.6,1.]])])
 # all the lamps, then nearer to TEA and HOT
@@ -399,11 +399,21 @@ t=t9;t9=y('on')-.14
 shot('10g',t,[[t,[2.9,-6.6,1.75,-.2,0,2.3,27,0,0],'oi'],[t9,[2.3,-7.1,1.72,-.4,-.7,1.9,27,0,0]]],K('train',0.,round=0.),p=dict(tabs='r0'),lv=dict(carousel=.4,attention=.4,wall1=.5,wall2=.5,rods=.4),env=dict(moon=7.))
 t=t9;t9=y('take')-.18
 shot('10h',t,two(t,t9,[-1.62,-7.35,1.65,-1.28,-5.05,0,30,0,0],[-1.50,-7.0,1.60,-1.27,-5.05,0,30,0,0],'oi'),K('main',END),p=dict(cards=[dict(s='fact',mode='fall',t0=t-.85,dt=.030,dur=.8)]),sp=[POOL()],env=NM)
-PL_=lambda left:[cardxy(left,285)[0]+.0595,cardxy(left,285)[1],.0024];cx,cy=cardxy(470,250)
-t=t9;t9=y("hot's")-.20
-shot('10i',t,two(t,t9,[cx-.01,cy-.235,.335,cx+.012,cy+.004,0,50,0,8],[cx+.012,cy-.215,.315,cx+.022,cy+.004,0,50,0,8],'lin'),K('main',END),p=dict(cards=[dict(s='fact')],big=[dict(n='q0',f='fact_0.jpg',s='fact',k=0)],plate=[[t,PL_(420)],[y('hot')-.12,PL_(420)],[y('hot')+.20,PL_(514)]]),sp=[dict(POOL(),lv=.6),dict(p=[cx-.9,cy-.5,1.5],a=[cx,cy,0],w=10,deg=24,r=.05)],env=NM)
-HX=XV(17);t=t9;t9=y('a',2)-.18;g=y('goes')
-shot('10j',t,path([(t,[HX-.24,-1.62,4.12,HX+.02,0,3.965,46,0,0]),(y('for')-.15,[HX-.24,-1.58,4.10,HX+.02,0,3.955,46,0,0]),(y('pulley')+.45,[HX-.30,-1.30,3.62,HX-.09,0,3.55,44,0,0]),(y('out')+.10,[HX-.30,-1.12,3.40,HX-.085,0,3.335,44,0,0]),(y('so',2)-.15,[HX-.30,-1.12,3.38,HX-.085,0,3.325,44,0,0]),(g+.05,[HX-.26,-1.56,4.06,HX+.0,0,3.93,46,0,0]),(t9,[HX-.24,-1.52,4.08,HX+.0,0,3.94,46,0,0])],.30),K('train',0.,round=[[t,12.],[g-.05,12.],[y('down')+.30,21.]]),lv=dict(wall2=.8,rods=.8),p=dict(tabs='r15'))
+PL_=lambda left,py=285:[cardxy(left,py)[0]+.0595,cardxy(left,py)[1],.0024];cx,cy=cardxy(470,250)
+t=t9;t9=y("hot's")-.20                                                        # the plate lies over the word that has to come; when the voice says it, it slides down and the word is there
+shot('10i',t,two(t,t9,[cx-.01,cy-.235,.335,cx+.012,cy+.004,0,50,0,8],[cx+.012,cy-.215,.315,cx+.022,cy+.004,0,50,0,8],'lin'),K('main',END),p=dict(cards=[dict(s='fact')],big=[dict(n='q0',f='fact_0.jpg',s='fact',k=0)],plate=[[t,PL_(512)],[y('hot')-.20,PL_(512)],[y('hot')+.14,PL_(512,392)]]),sp=[dict(POOL(),lv=.6),dict(p=[cx-.9,cy-.5,1.5],a=[cx,cy,0],w=10,deg=24,r=.05)],env=NM)
+# one step for this one word: at round 0 the machine would say ROUND here. Along the slope of its scores every pulley of the second wall gets a way to go: those on the string of HOT one way, the others a little the other way
+Y0_=[0.,.2969,.0050,.0343,.2582,0.,.2213,.0079,0.,0.,.0680,0.]                # what the twelve neurons pass on there (kin.mjs, round 0)
+R0_=np.fromfile(H+'/data/rounds.i16',np.int16)[:732]/16384.;W20=R0_[420:708].reshape(24,12);S0_=W20@np.array(Y0_)+R0_[708:];P0_=np.exp(S0_-S0_.max());P0_/=P0_.sum()
+DW_=np.outer((np.arange(24)==17)-P0_,Y0_)*.30/((1-P0_[17])*float(np.dot(Y0_,Y0_)))    # so far that HOT's score goes up by .30
+def step(t0,t1,u0,u1):return [['W2',v,h,[[t0 if v==17 else u0,round(float(W20[v,h]),4)],[t1 if v==17 else u1,round(float(W20[v,h]+DW_[v,h]),4)]]] for v in range(24) for h in range(12) if Y0_[h]>.002]
+HX=XV(17);RX=(XV(17)+XV(20))/2;ZR=lambda h:.765+.27*h
+t=t9;t9=y('for')-.16
+shot('10j',t,two(t,t9,[RX-.20,-1.72,4.09,RX+.02,0,3.955,44,0,0],[RX-.18,-1.66,4.085,RX+.02,0,3.955,44,0,0],'lin'),K('train',0.,round=0.),lv=dict(wall2=.8,rods=.8),p=dict(tabs='r0'))
+t=t9;t9=y('so',2)-.12;zc=(ZR(3)+ZR(4))/2
+shot('10j2',t,two(t,t9,[HX-.31,-1.16,zc+.07,HX-.075,0,zc,44,0,0],[HX-.30,-1.10,zc+.06,HX-.075,0,zc,44,0,0],'lin'),K('train',0.,round=0.,wt=step(y('move')-.40,t9,y('move')-.40,t9)),lv=dict(wall2=.9),sp=[dict(p=[HX-.9,-1.9,zc+.8],a=[HX-.05,0,zc],w=24,deg=26)],p=dict(tabs='r0'))
+t=t9;t9=y('a',2)-.18
+shot('10j3',t,two(t,t9,[RX-.19,-1.66,4.09,RX+.02,0,3.955,44,0,0],[RX-.17,-1.58,4.085,RX+.02,0,3.955,44,0,0],'lin'),K('train',0.,round=0.,wt=step(y('goes')-.10,y('bit')+.25,y('others')-.05,y('down')+.35)),lv=dict(wall2=.8,rods=.8),p=dict(tabs='r0'))
 t=t9;t9=y('and',2)-.12
 shot('10k',t,two(t,t9,[-1.55,-6.95,1.55,-1.28,-5.05,0,30,0,0],[-1.47,-6.80,1.52,-1.27,-5.05,0,30,0,0],'lin'),K('main',.3),p=dict(cards=[dict(s='fact',mode='wave',t0=t+.10,dt=.032,dur=.60)]),sp=[POOL()],env=NM)
 t=t9;t9=y('and',3)-.10

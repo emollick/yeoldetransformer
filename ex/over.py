@@ -159,10 +159,10 @@ TABS=dict(r0='r0',r15='r15',r30='r30',r100='r100',moon='nomoon')                
 STY=92.                                                                            # height of the middle of the strip
 class Strip:
     "the words that are in the ring, in the order in which they went in"
-    #      shots, places in all, what else.  cin, cout: goes on from the strip before, or into the one after it, without a gap
-    G=[(('02g','02h','02i'),13,dict(next=1)),(('06c','06d','06e','06f','06g','06h','06i','06j','06k'),13,dict(cout=1,k0=1)),(('07a','07b'),13,dict(new=1,cin=1)),(('07e',),13,dict(bars=1)),(('07i',),13,dict(bars=1)),
-       (('07l',),13,{}),(('07m',),13,{}),(('08m','08n','08o'),13,{}),(('09h',),13,{}),(('10d','10e','10f'),16,dict(empty=1)),(('10p',),16,{}),(('10r',),13,{}),(('10t',),13,{}),
-       (('11f','11g'),13,{}),(('11h',),13,dict(new=1)),(('11j',),13,dict(mark=3)),(('11m',),13,{}),(('11w','11x'),14,{}),(('13c',),13,{})]
+    #      shots, places in all, what else.  look: it looks back; cand: words that could come next; bars: how much every word counts
+    G=[(('02g','02h','02i'),13,dict(next=1)),(('06c','06d'),13,dict(k0=1)),(('06e','06f','06g','06h','06m','06i','06j','06k'),13,{}),(('07a','07b'),13,dict(cand=1)),(('07c','07d'),13,dict(look=1)),(('07f','07g'),13,dict(bars=1)),(('07j',),13,dict(bars=1)),
+       (('07m',),13,{}),(('07n',),13,{}),(('09b','09c','09d'),13,{}),(('09r',),13,{}),(('10d','10e','10f'),16,dict(empty=1)),(('10p',),16,{}),(('10r',),13,{}),(('10t',),13,{}),
+       (('11f','11g'),13,{}),(('11h','11h2'),13,dict(new=1)),(('11j',),13,dict(mark=3)),(('11m',),13,{}),(('13c',),13,{})]
     def __init__(s,S):
         s.S=S;s.by={}
         for ids,n,o in s.G:
@@ -184,18 +184,16 @@ class Strip:
                 n0=n
             s.ev[q['id']]=E
         return s.ev[q['id']]
-    def geo(s,n):
-        g=34. if n<16 else 26.;p=min(121.,(1920-2*70-g)/n);x0=(1920-(p*n+g))/2+p/2
+    def geo(s,n,left=70.):
+        g=34. if n<16 else 26.;p=min(121.,(1920-70-left-g)/n);x0=left+(1920-70-left-(p*n+g))/2+p/2
         return p,lambda i:x0+i*p+(g if i>=5 else 0.)
     def draw(s,F,q,t):
         if q['id'] not in s.by:return
         ids,n,o=s.by[q['id']];first,last=s.S.by[ids[0]],s.S.by[ids[-1]];al=fade(t,first['t0']+.04,last['t1']+.02,.3,.06);L,x=s.words(q,t);E=s.events(q)
-        if o.get('cin'):al=fade(t,first['t0']-1.,last['t1']+.02,.3,.06)
-        if o.get('cout'):al=fade(t,first['t0']+.04,last['t1']+1.,.3,.06)
         if not L and not o.get('empty'):return
         k0=1.
         if o.get('k0') and q['id']==ids[0]:k0=sm((t-min(s.events(first).values())+.15)/.4)
-        bars=o.get('bars');topshade(F,(.80 if bars else .66)*al*k0,130 if bars else 80,400 if bars else 270);p,X_=s.geo(n);px=p*108/121.;mn=TABS.get(q['kin']['s'],'main')
+        bars=o.get('bars');topshade(F,(.80 if bars else .66)*al*k0,130 if bars else 80,400 if bars else 270);p,X_=s.geo(n,392. if where_on(t) else 70.);px=p*108/121.;mn=TABS.get(q['kin']['s'],'main')
         if o.get('empty'):
             for i in range(len(L),n):line(F,(X_(i)-px*.36,STY+px*.40),(X_(i)+px*.36,STY+px*.40),1.5,BRASS,.55*al,0)
         for i,v in enumerate(L):
@@ -208,15 +206,31 @@ class Strip:
         if o.get('next'):                                                         # the place for the word that comes next, empty until it lands
             i=11
             if len(L)<=i:put(F,gapplate(px),X_(i),STY,al*(.55+.45*math.sin(2*math.pi*(t-first['t0'])/BEAT/2)**2))
-        if bars:s.bars(F,q,t,x,L,X_,px,al)
-        elif not o.get('new'):s.rows(F,t,L,E,X_,px,al)
-        if o.get('new') or bars:
-            i=len(L)-1;t0=w('11d','the')-.15 if q['id']=='11h' else w('07a','newest')-.1;kk=al*(sm((t-t0)/.4) if o.get('new') else 1.);put(F,plate(mn,L[i],px,2),X_(i),STY,kk);put(F,text('the newest word',24,'oi',GOLD),X_(i),STY+px*.62+13+25,kk,.5)
-        if ids[0]=='07a':                                                         # it looks back at the other words
-            s.rows(F,t,L,E,X_,px,al*(1-sm((t-w('07a','newest')+.1)/.3)));k=sm((t-w('07a','looks')+.15)/.9);y=STY+px*.62+15;x0,x1=X_(len(L)-1)-px*.5-46,X_(0)-px*.30;xe=x0+(x1-x0)*k
+        if o.get('cand'):                                                         # HOT, LATE, MINE: what could come next
+            i=len(L);U=[w('07a',k) for k in('hot','late','mine')];put(F,gapplate(px),X_(i),STY,al)
+            for j,v in enumerate((17,18,23)):
+                k=fade(t,U[j]-.05,U[j+1]-.05 if j<2 else U[j]+1.15,.12,.10)
+                if k>0:put(F,plate(mn,v,px),X_(i),STY,al*k);put(F,gapplate(px),X_(i),STY,al*k*.6)
+        n1=len(L)-1;y=STY+px*.62+15
+        def newest(t0):kk=al*sm((t-t0)/.35);put(F,plate(mn,L[n1],px,2),X_(n1),STY,kk);put(F,text('the newest word',26,'oi',GOLD),min(X_(n1),1905-text('the newest word',26,'oi',GOLD).wd/2),y+26,kk,.5)
+        if bars and q['id']=='07f':                                               # which word is being compared
+            s.rows(F,t,L,E,X_,px,al);h=round(x['h'])%16;f=x['t']%1;k=sm((f-.40)/.08)*(1-sm((f-.92)/.06))
+            if h<n1:put(F,plate(mn,L[h],px,2),X_(h),STY,al*k)
+        elif bars:s.bars(F,q,t,x,L,X_,px,al)
+        elif o.get('look'):
+            tq,tf,tn=w('07a','question')-.1,w('07a','find')-.12,w('07b','newest')-.1;kq=sm((t-tq)/.3);kr=1-sm((t-tf+.15)/.3)
+            s.rows(F,t,L,E,X_,px,al*kr)
+            if kq>0:
+                for i in range(5):put(F,plate(mn,L[i],px,2),X_(i),STY,al*kq*(1-sm((t-tn)/.3)))
+                if kr>0:line(F,(X_(0)-px/2+2,y-2),(X_(4)+px/2-2,y-2),2.6,GOLD,.95*al*kq*kr,.4)
+            k=sm((t-tf)/.9);x0,x1=X_(n1),X_(0)-px*.30;xe=x0+(x1-x0)*k
             if k>.01:
-                line(F,(x0,y),(xe,y),2.6,GOLD,.9*al,.5);line(F,(xe,y),(xe+15,y-8),2.6,GOLD,.9*al,.4);line(F,(xe,y),(xe+15,y+8),2.6,GOLD,.9*al,.4)
-                for i in range(len(L)-1):line(F,(X_(i),y),(X_(i),y-10),2.2,GOLD,.9*al*sm((X_(i)-xe+10)/30),.4)
+                line(F,(x0,y),(xe,y),2.8,GOLD,.9*al,.5);line(F,(x0,y),(x0,y-10),2.8,GOLD,.9*al,.4);line(F,(xe,y),(xe+15,y-8),2.8,GOLD,.9*al,.4);line(F,(xe,y),(xe+15,y+8),2.8,GOLD,.9*al,.4)
+                for i in range(n1):line(F,(X_(i),y),(X_(i),y-10),2.2,GOLD,.9*al*sm((X_(i)-xe+10)/30),.4)
+            newest(tn)
+        elif o.get('new'):
+            s.rows(F,t,L,E,X_,px,al*(1-sm((t-w('11d','the')+.15)/.3)));newest(w('11d','the')-.10)
+        else:s.rows(F,t,L,E,X_,px,al)
     def rows(s,F,t,L,E,X_,px,al):
         "a line under the question and one under the answer"
         y=STY+px*.62+13
@@ -228,13 +242,13 @@ class Strip:
             if i0==0 and 0 in E:kk*=sm((t-E[0])/.4)
             line(F,(X_(i0)-px/2+2,y),(r-2,y),1.5,BRASS,.8*kk,.4);put(F,text(tx,23,'oi',DIM),X_(i0)-px/2+2,y+25,kk)
     def bars(s,F,q,t,x,L,X_,px,al):
-        "how much of every word is let in: the brightness of its lamp"
+        "how much every word counts: the brightness of its lamp"
         y=STY+px*.60+10;Wt=x['w']
         for i,v in enumerate(L):
             if i==len(L)-1:continue
             e=Wt[i]
             if e<.004:continue
-            h=150*e;box(F,X_(i)-17,y,X_(i)+17,y+max(2.,h),GOLD,.92*al,2.);put(F,text(num(e),25,'i',CREAM),X_(i),y+h+31,al*min(1.,.35+e*12),.5)
+            h=150*e;box(F,X_(i)-17,y,X_(i)+17,y+max(2.,h),GOLD,.92*al,2.);put(F,text(num(e),27,'i',CREAM),X_(i),y+h+33,al*min(1.,.35+e*12),.5)
 # ---------------------------------------------------------------- terms and big numbers, lower left
 def panel(F,x0,y0,x1,y1,al):
     "a dark plate with a brass edge, as in the strip: for writing over bright pictures"
@@ -247,25 +261,25 @@ class Term:
     """the card for a term, the same for every one: the term, what it is in plain words, and under a thin line how many of it this machine has and how many GPT-3 has.
     here, big: (number, unit).  tr: when the numbers come, if later than the term"""
     def __init__(s,t0,t1,name,words,here=None,big=None,tr=None,x=84,yb=1000,lh='here',lb='GPT-3',fo=.25):
-        s.t0,s.t1,s.x,s.tr,s.fo=t0,t1,x,tr,fo;s.N=text(name,50,'o',GOLD);s.W_=[text(q,27,'ir',CREAM) for q in ([words] if isinstance(words,str) else words)];s.R=[]
+        s.t0,s.t1,s.x,s.tr,s.fo=t0,t1,x,tr,fo;s.N=text(name,56,'o',GOLD);s.W_=[text(q,31,'ir',CREAM) for q in ([words] if isinstance(words,str) else words)];s.R=[]
         for l,v in((lh,here),(lb,big)):
-            if v:s.R.append((text(l,25,'oi',DIM),text([(v[0],'i',CREAM)]+([(' '+v[1],'ir',CREAM,.80)] if v[1] else []),32,'i')))
-        s.rw=sum(a_.wd+12+b_.wd for a_,b_ in s.R)+54*(len(s.R)-1) if s.R else 0;s.wd=max([s.N.wd,s.rw]+[q.wd for q in s.W_]);s.h0=60+38*len(s.W_)+24;s.hr=64 if s.R else 0;s.y=yb-s.h0-s.hr
+            if v:s.R.append((text(l,29,'oi',DIM),text([(v[0],'i',CREAM)]+([(' '+v[1],'ir',CREAM,.80)] if v[1] else []),37,'i')))
+        s.rw=sum(a_.wd+12+b_.wd for a_,b_ in s.R)+54*(len(s.R)-1) if s.R else 0;s.wd=max([s.N.wd,s.rw]+[q.wd for q in s.W_]);s.h0=68+43*len(s.W_)+26;s.hr=72 if s.R else 0;s.y=yb-s.h0-s.hr
         CARDS.append(s)
     def draw(s,F,t):
         al=fade(t,s.t0,s.t1,.4,s.fo)
         if al<=0:return
-        g=(sm((t-s.tr)/.35) if s.tr is not None else 1.) if s.R else 0.;x,y=s.x+30,s.y;y1=y+s.h0+s.hr*g;panel(F,s.x,y,s.x+s.wd+60,y1,al);put(F,s.N,x-2,y+58,al)
-        for i,q in enumerate(s.W_):put(F,q,x,y+58+42+38*i,al*sm((t-s.t0-.15)/.35))
+        g=(sm((t-s.tr)/.35) if s.tr is not None else 1.) if s.R else 0.;x,y=s.x+30,s.y;y1=y+s.h0+s.hr*g;panel(F,s.x,y,s.x+s.wd+60,y1,al);put(F,s.N,x-2,y+66,al)
+        for i,q in enumerate(s.W_):put(F,q,x,y+66+47+43*i,al*sm((t-s.t0-.15)/.35))
         if g>0:
-            k=al*(g if s.tr is not None else sm((t-s.t0-.3)/.35))*sm((g-.3)/.7);yy=y+s.h0+s.hr-23;line(F,(x,y+s.h0+1),(x+s.wd,y+s.h0+1),1.4,BRASS,.65*k,0)
+            k=al*(g if s.tr is not None else sm((t-s.t0-.3)/.35))*sm((g-.3)/.7);yy=y+s.h0+s.hr-25;line(F,(x,y+s.h0+1),(x+s.wd,y+s.h0+1),1.4,BRASS,.65*k,0)
             for a_,b_ in s.R:put(F,a_,x,yy,k);put(F,b_,x+a_.wd+12,yy,k);x+=a_.wd+12+b_.wd+54
 class Lines:
     "numbers on a plate of the same kind, one line after another: [(time, number, words), ...]; a line that begins with '=' stands under a thin line"
     def __init__(s,t1,L,x=84,yb=1000,fo=.25,size=46):
         s.t0=L[0][0];s.t1,s.x,s.fo=t1,x,fo;s.L=[];s.sz=size;y=0
         for t,n,q in L:
-            eq=n.startswith('=');n=n.lstrip('=');s.L.append((t,text(n,size,'i',GOLD if eq or len(L)==1 else CREAM),[text(z,27,'ir',CREAM) for z in ([q] if isinstance(q,str) else q)],y,eq));y+=66+(14 if eq else 0)
+            eq=n.startswith('=');n=n.lstrip('=');s.L.append((t,text(n,size,'i',GOLD if eq or len(L)==1 else CREAM),[text(z,31,'ir',CREAM) for z in ([q] if isinstance(q,str) else q)],y,eq));y+=66+(14 if eq else 0)
         s.nw=max(a_[1].wd for a_ in s.L);s.wd=s.nw+18+max(z.wd for a_ in s.L for z in a_[2]);s.y=yb-y-26;s.x=x;CARDS.append(s)
     def draw(s,F,t):
         al=fade(t,s.t0,s.t1,.4,s.fo)
@@ -356,6 +370,25 @@ def grow(F,P,g,al,col=GOLD,wd=4.6,foot=1,tip=1):
 def trace(F,Q,L,g,al,col=GOLD,wd=4.6,foot=1,tip=1):
     "a line that runs along the way a movement takes through the brass. L: points in the room"
     return grow(F,way(Q,L),g,al,col,wd,foot,tip) if al>.004 and g>0 else None
+# ---------------------------------------------------------------- where we are: a small list at the top left
+class Where:
+    """three things under each other, the one that the film is at in gold. L: [(words, comes at, gold from, gold until), ...]; t0: from when it is small; t1: gone"""
+    X,Y,ST,SZ=84,74,44,45.
+    def __init__(s,L,t0,t1):s.L=L;s.t0,s.t1=t0,t1;s.a=L[0][1];s.S=[(text(n,s.SZ,'o',CREAM),text(n,s.SZ,'o',GOLD)) for n,*_ in L];s.strike=[]
+    def on(s,t):return s.t0-.4<t<s.t1
+    def draw(s,F,t):
+        if not s.a<t<s.t1:return
+        al=fade(t,s.a,s.t1,.3,.3);k=1.-.25*sm((t-s.t0)/.45);wd=max(q[0].wd for q in s.S)*k;n=sum(1 for q in s.L if t>q[1]);h=s.ST*1.32*k;shade(F,s.X,s.Y-24,s.X+wd,s.Y+h*(n-1)+6,.62*al*sm((t-s.a)/.5),80.)
+        for i,(_,t0,g0,g1) in enumerate(s.L):
+            g=sm((t-g0+.12)/.3)*(1-sm((t-g1+.12)/.3)) if t>s.t0-.2 else sm((t-t0)/.2)*max(0.,1-max(0.,t-t0-.8)/.9);a_=al*sm((t-t0)/.3);y=s.Y+h*i+10*(k-.75)*4;q=.62+.38*max(0.,1-(t-s.a)*0) if t<s.t0-.2 else .62
+            put(F,s.S[i][0],s.X,y,a_*(q if t>=s.t0-.2 else .9)*(1-g),0.,k);put(F,s.S[i][1],s.X,y,a_*g,0.,k)
+            for j,ta,tb in s.strike:
+                if j==i and ta<t<tb+.3:
+                    u=sm((t-ta)/.35);x0=s.X+text('1  ',s.SZ,'o').wd*k-4;x1=s.X+s.S[i][0].wd*k+6;line(F,(x0,y-10*k-2),(x0+(x1-x0)*u,y-10*k-2),3.,GOLD,.95*al*(1-sm((t-tb)/.3)),.6)
+WORDS3=Where([('token',w('03a','token')-.08,a('03b')-.2,a('04a')-.25),('embedding',w('03a','embedding')-.08,a('04a')-.25,a('05a')-.22),('weight',w('03a','weight')-.08,a('05a')-.22,a('06a')-.3)],a('03b')-.2,a('06a')-.42)
+STAGES=Where([('1  look back',w('06c','looks')-.14,a('07a')-.2,w('08a','so')-.05),('2  score every word',w('06c','gives')-.14,w('08a','so')-.05,a('08e')-.2),('3  pick one',w('06c','picks')-.14,a('08e')-.2,a('08f')+1.)],a('07a')-.25,a('08f')-.32)
+STAGES.strike=[(0,w('07d',"can't")-.05,w('08a','back')+.05)]
+where_on=STAGES.on
 # --- 1: the photograph is taken
 TF=w('01a','photo')+.10;_ph={}
 @lab('01a')
@@ -371,21 +404,13 @@ def l01a(F,Q):
     f=max(0.,1-(t-TF)/.36)**1.8;F+=(1-F)*.96*f
 # --- 2: what answered; the machine
 Term(w('02a','large')-.15,w('02a','and')-.15,'Large language model, LLM','works out which word comes next')
-T_TITLE=(w('02a','slow')-.1,w('02a','gears')-.12)
+T_TITLE=(w('02a','watch',end=1)-.05,w('02a','instead')+.25)                       # the pause in the sentence
 @lab('02b')
 def l02b(F,Q):
-    al=fade(Q.t,T_TITLE[0],T_TITLE[1]+.05,.8,.2)
+    al=fade(Q.t,T_TITLE[0],T_TITLE[1],.6,.4)
     if al<=0:return
-    g=np.arange(H,dtype=np.float32);F*=(1-.80*al*np.clip((g-690)/230,0,1)**1.3)[:,None,None];put(F,text('Is the Tea Hot?',104,'o',CREAM),104,948,al);put(F,text('How a large language model works, in gears and pulleys',36,'oi',CREAM),110,1012,al*sm((Q.t-T_TITLE[0]-.45)/.5))
-# --- 3 to 5: the three words, always in sight, with the one that is being explained in gold
-THREE=[('token',w('03a','token')-.08,a('03b')-.2,a('04a')-.25),('embedding',w('03a','embedding')-.08,a('04a')-.25,a('05a')-.22),('weight',w('03a','weight')-.08,a('05a')-.22,a('06a')-.42)]
-def three(F,t):
-    if not THREE[0][1]<t<THREE[2][3]:return
-    al=fade(t,THREE[0][1],THREE[2][3],.3,.3);x,y=84,104;now=[i for i,q in enumerate(THREE) if q[2]<=t<q[3]];S_=[text(q[0],38,'o',CREAM) for q in THREE];shade(F,x,y-30,x+sum(s_.wd for s_ in S_)+130,y+8,.62*al*sm((t-THREE[0][1])/.5),90.)
-    for i,(n,t0,t1,t2) in enumerate(THREE):
-        k=al*sm((t-t0)/.3);g=sm((t-t1+.12)/.3)*(1-sm((t-t2+.12)/.3)) if now else max(0.,1-abs(t-t0-.55)/.9) if t<a('03b')-.2 else 0.;done=sm((t-t2)/.3)
-        put(F,S_[i],x,y,k*(.60+.25*done)*(1-g));put(F,text(n,38,'o',GOLD),x,y,k*g);x+=S_[i].wd
-        if i<2:line(F,(x+16,y-11),(x+50,y-11),1.5,BRASS,.8*al*sm((t-THREE[i+1][1])/.3),.4);x+=66
+    g=np.arange(H,dtype=np.float32);F*=(1-.80*al*np.clip((g-690)/230,0,1)**1.3)[:,None,None];put(F,text('Is the Tea Hot?',104,'o',CREAM),104,948,al);put(F,text('How a large language model works',40,'oi',CREAM),110,1012,al*sm((Q.t-T_TITLE[0]-.45)/.5))
+# --- 3: tokens
 Term(w('03b','each')+.15,w('03c','so')-.35,'Token','a piece of text, usually one word',('24','different ones'),('50,257',''),tr=w('03b','fifty')-.35)
 # --- 4: thirteen numbers, first as a list, then as steps
 def tabf(tb,t):
@@ -445,7 +470,7 @@ def l05b(F,Q):
     vbar(F,Q,LX+.128,u,a1,CREAM,1,name='the number');vbar(F,Q,LX+.1*k-.026,u*k,a2,GOLD,-1,name='gets through')
     P=Q.p((LX+.1*k,-.02,LZ-.0835))                                              # where the pulley sits: its place on the scale under the lever
     if P and a3>0:
-        x,y0=P[0],P[1];C_=Q.p((LX+.1*k,-.03,LZ-.04*u*k-.016));line(F,(x,C_[1]+8),(x,y0-6),1.8,CREAM,.75*a3,.5,dash=(7,6)) if y0-6-C_[1]-8>6 else None;poly(F,[(x-9,y0-15),(x,y0-2),(x+9,y0-15)],3.4,GOLD,a3,.7);b_=Q.f(y('decides')-.2,.3,.3,e);put(F,text([(num(k),'i',GOLD),('   weight','oi',CREAM,.64)],46,'i'),x-34,y0+92,b_)
+        x,y0=P[0],P[1];C_=Q.p((LX+.1*k,-.03,LZ-.04*u*k-.016));line(F,(x,C_[1]+8),(x,y0-6),1.8,CREAM,.75*a3,.5,dash=(7,6)) if y0-6-C_[1]-8>6 else None;poly(F,[(x-9,y0-15),(x,y0-2),(x+9,y0-15)],3.4,GOLD,a3,.7);b_=Q.f(y('determines')-.2,.3,.3,e);put(F,text([(num(k),'i',GOLD),('   weight','oi',CREAM,.64)],46,'i'),x-34,y0+92,b_)
 Term(w('05a','called')-.1,a('05b')-.4,'Weight',('how much of a number','gets through'))
 colX=lambda i:-2.84+.297*i
 @lab('05c')
@@ -456,22 +481,196 @@ def l05c(F,Q):
         if c is None:continue
         al=Q.f(Q.t0+.35)*sm((c[0]-130)/140)*sm((1790-c[0])/140);B=text([(num(U_[i]),None,CREAM),(' \u00d7 ',None,DIM),(num(W1[i]),None,CREAM),(' = ',None,DIM),(num(v),None,GOLD)],32,'i');box(F,c[0]-B.wd/2-10,c[1]-29,c[0]+B.wd/2+10,c[1]+12,(.02,.02,.02),.80*al,6.);put(F,B,c[0],c[1],al,.5)
     al=Q.f(w('05b','all')-.35);S_=text(num(-8.88),58,'i',GOLD).wd;B=text('all eight added together',27,'ir',CREAM);panel(F,84,908,84+30+S_+20+B.wd+30,1000,al);put(F,text(num(tot),58,'i',GOLD),114+S_,975,al,1);put(F,B,134+S_,970,al)
-Lines(w('05c','for')-.06+1.4*0+.0 if 0 else w('05c','when')-.18,[(w('05c','pulleys')-.15,'420','pulleys'),(w('05c','steps')-.1,'312','steps on the tablets'),(w('05c','seven')-.1,'=732','numbers in this machine'),(w('05c','hundred',2)-.15,'=175 billion','in GPT-3')])
-Term(w('05c','parameters')-.12,a('06a')-.42,'Parameters',('all the weights, and all the','numbers on the tablets'),('732',''),('175 billion',''))
+Lines(w('05c','when')-.18,[(w('05c','pulley')-.15,'384','pulleys'),(w('05c','every',2)-.05,'312','steps on the tablets'),(w('05c','a')-.05,'36','small settings'),(w('05c','seven')-.1,'=732','numbers in this machine'),(w('05c','hundred',2)-.15,'=175 billion','in GPT-3')])
+@lab('05j')
+def l05j(F,Q):
+    "the red mark on the white ring of a drum: the small setting at the end of a string"
+    P=Q.p((-.52,-.075,.85+.27*5+.0915));al=Q.f(Q.t0+.12)
+    if P:x,y=P[0]+SETM[0],P[1]+SETM[1];ring(F,x,y,30.,3.,GOLD,al);line(F,(x+22,y+22),(x+96,y+96),2.,CREAM,.9*al);note(F,x+106,y+124,'a small setting',al,0,44)
+SETM=(120.,20.)
+Term(w('05c','parameters')-.12,a('06a')-.42,'Parameters',('all the numbers in a model','that can be adjusted'),('732',''),('175 billion',''))
 # --- 6: the ring
-Term(w('06a','called')-.12,w('06b','for')-.3,'Context window',('all the words it has to go on','when it works out the next one'),('16','words at most'),('2,048','tokens'))
+Term(w('06a','called')-.12,w('06b','great')-.75,'Context window','the words it can use for an answer',('16','words at most'),('2,048','tokens'))
+# --- helpers for the inside of the machine
+SCORE=.0805                                                                     # a rod stands this much higher for a score of 1 (metres)
+def inset(F,X0,Y0,px,mn,v,al,part,col=GOLD,fs=30,gap=36.,nc=CREAM,k=1.):
+    "a tablet drawn large, with one group of its steps in gold and their numbers under (or over) them: K, V top; Q, R bottom"
+    if al<=.004:return
+    s=px/.21;put(F,plate(mn,v,px),X0,Y0,al);m=model(mn);top=part in 'KV';n0,n=dict(K=(0,2),V=(2,4),Q=(0,3),R=(3,4))[part];st=.035 if top else .03
+    for i in range(n):
+        e=m[part][v][i];x0,x1=X0+(-.105+st*(n0+i))*s,X0+(-.105+st*(n0+i+1))*s;y=Y0-(.10+.025*e)*s if top else Y0+(.10-.025*e)*s;line(F,(x0+2,y),(x1-2,y),5.,col,al*k,.5);q=(i%2)*gap;xm=(x0+x1)/2
+        yy=(Y0-.128*s-14-q) if top else (Y0+.128*s+14+fs*.75+q);line(F,(xm,y-6 if top else y+6),(xm,yy+7 if top else yy-fs*.75-6),1.4,CREAM,.65*al*k,.3);put(F,text(num(e),fs,'i',nc),xm,yy,al*k,.5)
+def note(F,x,y,parts,al,ax=0,size=38,pad=26.,d=.66):
+    "a few words over the picture, on a patch of shade"
+    S_=text(parts,size,'oi',CREAM);x0=x-S_.wd*ax;shade(F,x0-6,y-size*.95,x0+S_.wd+6,y+size*.35,d*al,60.);put(F,S_,x0,y,al);return S_.wd
+def rowv(Q):
+    "the word under the pins, how much it counts, and whether the pins are down: (number of the word in the ring, word, amount, 0..1)"
+    h=int(round(Q.x['h']))%16;L=list(Q.x['ctx']);v=L[h] if h<len(L) else None;f=Q.x['t']%1;return h,v,Q.x['a'],(sm((f-.46)/.06)*(1-sm((f-.93)/.05)) if v is not None else 0.)
+def apart(h,v,new=0):
+    "how far the numbers of a word (and its place in the ring) are from the three that the newest word looks for"
+    m=model('main');K=m['K'][v]+[.5*math.sin(2*math.pi*h*3/16)];return sum(abs(p-q) for p,q in zip(m['Q'][new],K))
+# --- 7: it looks back
+@lab('07e')
+def l07e(F,Q):
+    "the three steps of IS that say what to look for"
+    y=lambda x,n=1:w('07b',x,n);tb=Q.q['p']['tab'][0];t1=y('three')-.12;corner(F,Q,tb,0,'main',Q.f(t1),(1.,.93,.74),(Q.t-t1)/.7,part='Q',fs=38,rows=0,wd=7.)
+    at=tabf(tb,Q.t);E=[Q.p(at(-.105+.03*i,-.1262)) for i in range(4)];yb=E[0][1]+66
+    for i0,i1,t0,tx,dy in((0,2,y('kind')-.25,'what kind of word',0),(2,3,y('whereabouts')-.15,'whereabouts in the ring',58)):
+        a_=Q.f(t0);x0,x1=E[i0][0]+8,E[i1][0]-8;xm=(x0+x1)/2;bracket(F,x0,x1,yb,-13,a_,GOLD);line(F,(xm,yb),(xm,yb+14+dy),1.7,GOLD,a_,.4);note(F,xm+40 if dy==0 else xm-44,yb+52+dy,tx,a_,1 if dy==0 else 0,42)
+@lab('07g')
+def l07g(F,Q):note(F,84,256,'brightness of the lamps',Q.f(w('07b','lamp')-.35),0,33)
+@lab('07h')
+def l07h(F,Q):
+    "how far THE, TEA and HOT are from the three numbers of IS, and how bright their lamps get"
+    x,y=1452,560
+    for i,(wd,n,h,v) in enumerate((('the',8,1,1),('tea',1,2,9),('hot',1,3,17))):
+        t0=w('07b',wd,n)+.10;al=Q.f(t0,.25);d=apart(h,v);a_=math.exp(-2.5*d);yy=y+i*96
+        if al<=0:continue
+        if i==0:panel(F,x-40,y-66,1868,y+2*96+42,al)
+        put(F,text(VOC[v],44,'ob',CREAM),x,yy,al);put(F,text([(num(d),'i',CREAM),('  apart','oi',CREAM,.84)],42,'i'),x+122,yy,al*sm((Q.t-t0-.12)/.25))
+        g=al*sm((Q.t-t0-.3)/.3);cx,cy=x+366,yy-14;c=[min(1.,.16+1.35*a_)*q for q in (1.,.90,.68)]
+        if g>0:shape(F,cx-70,cy-70,cx+70,cy+70,lambda xx,yy_:np.hypot(xx-cx,yy_-cy)-15,2.,(1.,.80,.45),.95*g*a_,70.);dot(F,cx,cy,17.,c,g);ring(F,cx,cy,17.,1.6,BRASS,.8*g,0)
+W0=None
+@lab('07i')
+def l07i(F,Q):
+    "at the left the word that is under the pins, with the four numbers that go down to the dials and how much they count; at the dials what they add up to; then the wheel that does it"
+    t=Q.t;y=lambda x,n=1:w('07c',x,n);n=Q.n;h,v,a_,k=rowv(Q);tu=y('and')+.10;up=1-sm((t-tu)/.5);al=Q.f(Q.t0+.05)*up
+    if al>0:
+        D_=[Q.p(n[f'B.hst.{i}'][:3]) for i in range(4)]
+        for i,p in enumerate(D_):
+            if p:put(F,text(num(Q.x['u'][i]),42,'i',CREAM),p[0]+(108 if i<3 else 96),p[1]-14,al*Q.f(y('four')-.1)*sm((1040-p[1])/40))
+        ks=[(h_,v_,snap(y('four')+.35,1)+2*BEAT*j) for j,(h_,v_) in enumerate(((1,1),(2,9),(3,17)))];X0,Y0,px=236,474,270.;shade(F,X0-150,Y0-240,X0+150,Y0+250,.72*al,90.)
+        for j,(h_,v_,e) in enumerate(ks):
+            q=al*fade(t,e-.42,(ks[j+1][2]-.42) if j<2 else 1e9,.18,.12);a2=math.exp(-2.5*apart(h_,v_))
+            if q>0:inset(F,X0,Y0,px,'main',v_,q,'V',fs=32,gap=38.,nc=GOLD,k=sm((t-e+.10)/.2));put(F,text([('counts ','oi',CREAM,.80),(num(a2),'i',GOLD)],50,'i'),X0,Y0+232,q*sm((t-e-.05)/.2),.5)
+    al=Q.f(tu+1.5,.4)
+    if al>0:
+        P=Q.p(place(n['B.car'],(0,-.03,0)));x_,y_=560,262
+        if P:
+            shade(F,x_-440,y_-70,x_+10,y_+90,.6*al,80.);put(F,text([(VOC[v] if v is not None else ' ','ob',CREAM)],52,'ob'),x_,y_,al*k,1);put(F,text([('counts ','oi',CREAM,.74),(num(a_),'i',GOLD)],62,'i'),x_,y_+74,al*k,1)
+Term(w('07c','called')-.10,w('07c','here')+.35,'Attention',('how much each word counts','for the next one'),('1','wheel'),('9,216',''),lh='here',lb='GPT-3 would need')
+@lab('07k')
+def l07k(F,Q):
+    P=Q.p(place(Q.n['B.car'],(0,-.03,0)))
+    if P:ring(F,P[0],P[1],46.,3.,GOLD,Q.f(w('07d','this')-.05))
+# --- 8: every word gets a score
+def dialnums(F,Q,al,off=(108,108,108,96),size=42):
+    "what the four dials show"
+    for i in range(4):
+        p=Q.p(Q.n[f'B.hst.{i}'][:3])
+        if p:put(F,text(num(Q.x['u'][i]),size,'i',CREAM),p[0]+off[i],p[1]-14,al*sm((1050-p[1])/40)*sm((p[0]+60)/60)*sm((1800-p[0])/80))
+RODZ=lambda i:.22+.04*i
+def rodnotes(F,Q,al,x,tx=34):
+    "the eight rods that lead to the wall: the lower four come from the dials, the upper four from the newest word. x: where they are marked (metres)"
+    if al<=0:return
+    for i0,i1,s_,c in((4,7,'four from the newest word',GOLD),(0,3,'four from the dials',CREAM)):
+        A,B=Q.p((x,-.12,RODZ(i1)+.012)),Q.p((x,-.12,RODZ(i0)-.012))
+        if not(A and B and 40<A[0]<1500):continue
+        line(F,(A[0]+12,A[1]),(A[0],A[1]),2.2,c,al,.5);line(F,(A[0],A[1]),(B[0],B[1]),2.2,c,al,.5);line(F,(B[0],B[1]),(B[0]+12,B[1]),2.2,c,al,.5);S_=text(s_,tx,'oi',c);ym=(A[1]+B[1])/2+tx*.32;xx=A[0]-18-S_.wd
+        if xx<30:continue
+        box(F,xx-12,ym-tx*.95,xx+S_.wd+12,ym+tx*.42,(.02,.02,.02),.74*al,6.);put(F,S_,xx,ym,al)
+@lab('08b')
+def l08b(F,Q):
+    u=w('08a','but');dialnums(F,Q,Q.f(Q.t0+.12)*(1-sm((Q.t-u-1.5)/.5)));rodnotes(F,Q,Q.f(u+1.3,.35,.35,Q.t1-.25),-2.92);al=Q.f(Q.t0+.05)*(1-sm((Q.t-u-1.1)/.4))
+    for j,(k,v) in enumerate((('tea',9),('hot',17))):                             # the two words that count most
+        t0=w('08a',k)-.05;q=al*sm((Q.t-t0)/.25);X0,Y0=236,350+232*j
+        if q>0:shade(F,X0-130,Y0-90,X0+130,Y0+130,.55*q,60.);put(F,plate('main',v,190.),X0,Y0,q);put(F,plate('main',v,190.,1),X0,Y0,q*max(0.,1-max(0.,Q.t-t0-.4)/.8)**1.6)
+def num_card(t0,t1,n,words,**k):return Lines(t1,[(t0,n,words)],size=60,**k)
+num_card(w('08a','weights')-.25,w('08b','rods')-.3,'96','weights')
+@lab('08e')
+def l08e(F,Q):rodnotes(F,Q,Q.f(Q.t0+.05,.2),-2.62)
+W1R=lambda h:model('main')['W1'][h]
+def part(F,c,v,al,size=36):
+    "what one pulley does to the string: pulls it in (gold) or lets it out (blue)"
+    if al<=.004 or c is None:return
+    B=text(num(v,plus=1),size,'i',GOLD if v>0 else COOL);box(F,c[0]-B.wd/2-10,c[1]-size*.92,c[0]+B.wd/2+10,c[1]+size*.36,(.02,.02,.02),.80*al,6.);put(F,B,c[0],c[1],al,.5)
+_sw={}
+def total(F,Q,v,al,tx='all eight added up',x=84,y=908):
+    if al<=0:return
+    S_=text('\u22128.88',58,'i',GOLD).wd;B=text(tx,31,'ir',CREAM);panel(F,x,y,x+30+S_+20+B.wd+30,y+92,al);put(F,text(num(v),58,'i',GOLD),x+30+S_,y+67,al,1);put(F,B,x+50+S_,y+61,al)
+@lab('08f')
+def l08f(F,Q):
+    "row 9 while the camera rides along it: what each rod and pulley do to the string, and what it comes to"
+    W_=W1R(9);U_=ev(Q.q['kin']['o']['u'],Q.t);tot=0.;y=lambda x,n=1:w('08b',x,n)
+    for i in range(8):
+        v=U_[i]*W_[i];tot+=v;c=Q.p((colX(i)+.045,-.02,.85+.27*9-.092))
+        if c is None:continue
+        part(F,c,v,Q.f(Q.t0+.35)*sm((c[0]-110)/120)*sm((1810-c[0])/120)*min(1.,abs(U_[i])/max(1e-6,abs(UEND[i]))*2.),40)
+    total(F,Q,tot,Q.f(y('adds')-.15,.3,.02))
+    a1=Q.f(y('some')-.05,.25);note(F,1836,926,[('gold','oi',GOLD),(' pulls the string in','oi',CREAM)],a1,1,38);note(F,1836,980,[('blue','oi',COOL),(' lets it out','oi',CREAM)],Q.f(y('some',2)-.05,.25),1,38)
+UEND=[.97,-.45,.60,-.53,-.86,.54,-.36,-.02]
+def drumout(F,Q,h,al,tx,v,gold=1):
+    "beside the bar that leaves the end of string h: what is passed on"
+    P=Q.p((-.245,-.0068,.85+.27*h))
+    if P is None or al<=0:return
+    x,y=P[0]+6,P[1]-92;S_=text(tx,38,'oi',CREAM);V=text(v,64,'i',GOLD if gold else CREAM);wd=max(S_.wd,V.wd);box(F,x-16,y-96,x+wd+16,y+18,(.02,.02,.02),.78*al,8.);put(F,V,x,y-40,al);put(F,S_,x,y,al)
+@lab('08g')
+def l08g(F,Q):
+    "row 9: over the limit, so its bar moves"
+    t1=w('08b','passes')-.05;total(F,Q,sum(p*q for p,q in zip(ev(Q.q['kin']['o']['u'],Q.t),W1R(9))),Q.f(Q.t0,.02,.2));al=Q.f(t1+.12);P=Q.p((-.52,-.05,.85+.27*9+.0915))
+    trace(F,Q,[(-.445,-.0068,.85+.27*9),(-.295+.02*Q.x['z'][9],-.0068,.85+.27*9)],(Q.t-t1)/.4,Q.f(t1),foot=0,tip=1,wd=6.);drumout(F,Q,9,al,'passed on',num(Q.x['y'][9]))
+@lab('08h')
+def l08h(F,Q):
+    "row 5: under the limit, the catch holds it"
+    t1=w('08b','nothing')-.05;tc=w('08b','catch')-.05;total(F,Q,sum(p*q for p,q in zip(ev(Q.q['kin']['o']['u'],Q.t),W1R(5))),Q.f(Q.t0+.05,.2,.2));zb=.85+.27*5
+    p,q=Q.p((-.418,-.0068,zb+.034)),Q.p((-.418,-.0068,zb-.034));A=Q.f(tc)
+    if p and q:line(F,p,q,9.,GOLD,.95*A,.8);note(F,p[0]-10,q[1]+54,'held here',A,.5,36)
+    drumout(F,Q,5,Q.f(t1),'passed on',num(Q.x['y'][5]),0)
+Term(w('08b','string',3)-.1,a('08d')-.30,'Neuron',('adds up numbers,','and stops small sums'),('12',''),('4.7 million',''))
+@lab('08j','08k')
+def l08j(F,Q):
+    "which of the twelve strings pass something on: gold for those that do. First IS THE TEA HOT, then IS THE CAT ASLEEP"
+    a1=Q.f(Q.t0+(.08 if Q.q['id']=='08j' else .12),.2,.08);n=0
+    for h in range(12):
+        P=Q.p((-.52,-.06,.85+.27*h+.0915));on=Q.x['y'][h]>.004;n+=on
+        if P is None:continue
+        if on:ring(F,P[0],P[1],40.,5.,GOLD,a1);R=Q.p((-.02,-.0068,.85+.27*h));line(F,(P[0]+46,R[1]) if R else P,(P[0]+118,R[1]) if R else P,6.,GOLD,a1,.6)
+        else:ring(F,P[0],P[1],40.,2.,DIM,.55*a1)
+    tx='IS THE TEA HOT ?' if Q.q['id']=='08j' else 'IS THE CAT ASLEEP ?';x,y=1836,150;S_=text(tx,46,'ob',CREAM);shade(F,x-S_.wd-10,y-50,x+6,y+86,.72*a1,70.);put(F,S_,x,y,a1,1);put(F,text([(str(n),'i',GOLD),(' of 12','i',CREAM)],44,'i'),x,y+66,a1,1)
+num_card(w('08d','weights')-.45,w('08d','each')-.25,'288','more weights')
+@lab('08l')
+def l08l(F,Q):
+    "the bar of string 9 on its way through the second wall"
+    zb=.85+.27*9;a1=Q.f(w('08d','goes')-.10);trace(F,Q,[(-.40+.02*Q.x['z'][9],-.02,zb-.004),(5.15,-.02,zb-.004)],(Q.t-w('08d','goes')+.1)/1.5,a1,foot=0,tip=Q.t<w('08d','goes')+1.4,wd=5.)
+# --- the rods: how high they are
+ROD0=3.93
+def rods(F,Q,L,zero=1,al0=1.,size=52,t1=None):
+    "L: [(word, time from which its score is shown)]: a bar from the zero line to the rod's height, and the score"
+    if zero:
+        V=[p for p in(Q.p((-1.+.1*i,-.105,ROD0)) for i in range(71)) if p];A,B=V[0],V[-1];al=al0*Q.f(min(t for _,t in L)-.4,.5)
+        x0,x1=max(-20,A[0]),min(1940,B[0]);y0=A[1]+(x0-A[0])*(B[1]-A[1])/(B[0]-A[0]);y1=A[1]+(x1-A[0])*(B[1]-A[1])/(B[0]-A[0]);line(F,(x0,y0),(x1,y1),1.5,CREAM,.55*al,.5,dash=(10,9));put(F,text('0',28,'i',DIM),24,y0+(24-x0)*(y1-y0)/(x1-x0)-9,al)
+    for v,t0 in L:
+        k=VOC.index(v);h=Q.x['rod'][k];x=-.05+.22*k;up=h>0;P=Q.p((x,-.115,ROD0+h+(.172 if up else -.012)));al=al0*Q.f(t0-.05)
+        if P is None:continue
+        Z=Q.p((x+.106,-.115,ROD0));T_=Q.p((x+.106,-.115,ROD0+h));line(F,Z,T_,5.,GOLD,.95*al,.5);line(F,(T_[0]-9,T_[1]),(T_[0]+9,T_[1]),2.,GOLD,al,.4);put(F,text(num(h/SCORE),size,'i',GOLD),P[0],P[1] if up else P[1]+48,al,.5)
+@lab('08n')
+def l08n(F,Q):
+    "HOT's string lifts HOT's rod; then all of them"
+    y=lambda x,n=1:w('08d',x,n);xs=-.05+.22*17;a1=Q.f(y('string',2)-.2,.3,.3,y('and')+.1);c=ev(Q.q['cam'],Q.t,'lin');P=Q.p((xs-.102,-.034,min(3.86,c[5]-.02)))
+    if P:x,y_=P[0]-150,P[1]+150;line(F,(P[0]-7,P[1]+8),(x+10,y_-20),2.,CREAM,.9*a1);ring(F,P[0],P[1],10.,2.2,CREAM,.95*a1);note(F,x,y_,[('HOT','ob',CREAM),('\u2019s string','oi',CREAM)],a1,1,40)
+    rods(F,Q,[('HOT',y('rod')-.1)],zero=Q.t>y('and')-.3)
+Term(w('08d','that')-.10,w('08d','cheese')-.25,'Score',('one for every word;','the highest wins'),('24',''),('50,257',''))
+@lab('08o')
+def l08o(F,Q):
+    y=lambda x,n=1:w('08d',x,n);t2=y('with',2)-.15;t3=y('perhaps')-.15;rods(F,Q,[('HOT',Q.t0-9.),('CHEESE',y('cheese')-.05),('NOT',y('not')-.05),('PERHAPS',y('perhaps')-.05)],al0=1.)
+    a_=Q.f(t2,.3,.3,t3);note(F,960,214,[('THE TEA IS ','ob',CREAM),('NOT','ob',GOLD),(' HOT','ob',CREAM)],a_,.5,48)
+# --- 9: it picks one
+@lab('09a')
+def l09a(F,Q):
+    "the bar: a gold line along it when it is named"
+    y=lambda x,n=1:w('08e',x,n);rods(F,Q,[(v,Q.t0-9.) for v in('HOT','CHEESE','NOT','PERHAPS')]);z=Q.n['D.bail'][2];a1=Q.f(y('this')-.08,.25);trace(F,Q,[(-.35,-.135,z-.012),(5.25,-.135,z-.012)],(Q.t-y('this')+.08)/.6,a1*(1-.55*sm((Q.t-y('lands')-.6)/.4)),foot=0,tip=0,wd=5.)
 class Over:
     def __init__(s,S=None):s.S=S or Shots();s.strip=Strip(s.S);s.rounds=Rounds(s.S) if 'Rounds' in globals() else None
     def draw(s,F,t):
         q=s.S.at(t);s.strip.draw(F,q,t)
         if s.rounds:s.rounds.draw(F,q,t)
-        three(F,t)
+        WORDS3.draw(F,t);STAGES.draw(F,t)
         if q['id'] in LAB:LAB[q['id']](F,Q_(s.S,q,t))
         for c in CARDS:
             if c.t0<t<c.t1:c.draw(F,t)
         return F
 def stills():
-    D=os.environ.get('EX_STILLS','/home/user/x/v2/all');L={}
+    D=os.environ.get('EX_STILLS','/home/user/x/v3/all');L={}
     for f in sorted(os.listdir(D)):
         if f.endswith('.jpg'):i,t=f[:-4].split('_');L.setdefault(i,[]).append((float(t),D+'/'+f))
     return L
