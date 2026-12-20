@@ -1,3 +1,29 @@
 {
- "running": 1446
+ "code": 0,
+ "seconds": 1556.2,
+ "cmd": [
+  "C:\\cth\\blender-5.2.5-windows-x64\\blender.exe",
+  "-b",
+  "C:\\cth\\explainer/scene/base2.blend",
+  "-P",
+  "C:\\cth\\explainer\\src/ex/render.py",
+  "--",
+  "run",
+  "--fr",
+  "C:\\cth\\explainer/frp",
+  "--res",
+  "960x540",
+  "--spp",
+  "24",
+  "--thr",
+  "0.05",
+  "--step",
+  "2",
+  "--q",
+  "92",
+  "--cap",
+  "24",
+  "--shots",
+  "01b,01c,04a,05c,05d,06b,07a,07b,07c,07i,07k,07l,07m,07n,07o,07p,08a,08d,08e,11z,11Z1,12a,12b,12c,12d,13a,13b,13c,13d,13e"
+ ]
 }
