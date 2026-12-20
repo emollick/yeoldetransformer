@@ -1,0 +1,48 @@
+00:00.422  blend            | Read blend: "C:\cth\explainer\scene\base2.blend"
+twins 795 objects 9238 gpu True ready 2.2 s
+cup 60 steam 6
+00:07.906  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09a_356.04.jpg'
+P 09a 356.04 2.43 2.48 49
+00:09.656  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09a_357.58.jpg'
+P 09a 357.58 0.41 1.0 14
+00:10.265  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09a_359.17.jpg'
+P 09a 359.17 0.1 0.51 17
+00:12.781  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09b_359.33.jpg'
+P 09b 359.33 1.38 1.13 7
+00:13.375  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09b_360.17.jpg'
+P 09b 360.17 0.1 0.49 6
+00:13.968  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09b_361.00.jpg'
+P 09b 361.0 0.11 0.49 7
+00:16.687  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09c_361.17.jpg'
+P 09c 361.17 1.46 1.26 7
+00:17.312  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09c_362.42.jpg'
+P 09c 362.42 0.14 0.48 7
+00:17.922  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09c_363.67.jpg'
+P 09c 363.67 0.11 0.5 7
+00:22.031  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09d_363.83.jpg'
+P 09d 363.83 2.69 1.41 1425
+00:24.015  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09d_364.96.jpg'
+P 09d 364.96 0.59 1.41 1247
+00:29.125  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09e_365.12.jpg'
+P 09e 365.12 3.64 1.45 7
+00:29.703  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09e_366.04.jpg'
+P 09e 366.04 0.11 0.48 8
+00:32.984  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09f_366.21.jpg'
+P 09f 366.21 1.82 1.47 1237
+00:34.125  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09f_367.50.jpg'
+P 09f 367.5 0.19 0.96 1209
+00:40.640  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09g_367.67.jpg'
+P 09g 367.67 5.08 1.41 527
+00:41.750  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09g_369.62.jpg'
+P 09g 369.62 0.15 0.99 61
+00:42.422  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09g_371.62.jpg'
+P 09g 371.62 0.15 0.53 56
+00:49.968  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09h_371.79.jpg'
+P 09h 371.79 6.02 1.51 7
+00:51.218  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09h_373.04.jpg'
+P 09h 373.04 0.22 1.04 1411
+00:52.468  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09h_374.29.jpg'
+P 09h 374.29 0.25 1.0 1204
+00:59.765  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09i_374.46.jpg'
+P 09i 374.46 5.64 1.63 7
+01:00.343  render           | Saved: 'C:\cth\explainer\res\0102_st_b\09i_376.33.jpg'
