@@ -1,1 +1,1 @@
-{"cmd": ["{PY}", "{SRC}/ex/comp.py", "{B}/fr", "{B}/film/is-the-tea-hot.mp4", "--jobs", "1", "--follow", "--parts", "{B}/comp"], "gpu": 0, "t": 108000, "prio": 4, "beat": 300, "after": "0019_go"}
+{"cmd": ["{PY}", "{SRC}/ex/comp.py", "{B}/fr", "{B}/film/is-the-tea-hot.mp4", "--jobs", "4", "--parts", "{B}/comp"], "gpu": 0, "t": 108000, "prio": 4, "beat": 300, "after": "0024_run_b"}

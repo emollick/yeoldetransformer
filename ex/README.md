@@ -42,7 +42,7 @@ Needed for every label and every line drawn along a part. Metres; x to the right
 | the two pins on a word's upper steps, and the roller on the ring's wavy edge (k = 0, 1, 2) | `A.fu.k`; from there up to z 1.848, across to y = -.62 + .05k, and along a rod at z 1.72 to the lever's top |
 | the three levers | `B.beam.i`; top end `(0, .30, 0)`, lower end `(0, -.30, 0)` |
 | what IS looks for (the newest word's two steps and its place) | slides at z 1.12, y -.62, -.57, -.52, held by a clamp at x = -4.02 |
-| the little wheel that is lifted by a poor match | `B.car`, at (-3.365, -.15); its shaft goes down to z .60 and drives a shaft along x at y -.15, z .60 |
+| the little wheel (the better the match, the higher it stands: 2.17 is the middle of the disc, where it does not turn; `lift` and `up` in the shot's `kin` take it off) | `B.car`, at (-3.365, -.15); its shaft goes down to z .60 and drives a shaft along x at y -.15, z .60 |
 | the four discs on that shaft | `B.disc.i`, x = -3.94, -3.71, -3.48, -3.25 |
 | the small wheels on the discs, set by the word's lower steps | `B.w.i` |
 | the four dials that add up | middle at `B.hs.i` with y - .116 (`B.hst.i` is the hammer that sets them back, not the dial) |
