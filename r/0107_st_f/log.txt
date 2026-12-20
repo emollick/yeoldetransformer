@@ -1,0 +1,47 @@
+00:00.375  blend            | Read blend: "C:\cth\explainer\scene\base2.blend"
+twins 795 objects 9238 gpu True ready 2.0 s
+cup 60 steam 6
+00:08.422  render           | Saved: 'C:\cth\explainer\res\0107_st_f\03e_061.83.jpg'
+P 03e 61.83 3.07 2.68 7
+00:09.344  render           | Saved: 'C:\cth\explainer\res\0107_st_f\03e_063.46.jpg'
+P 03e 63.46 0.11 0.46 8
+00:09.907  render           | Saved: 'C:\cth\explainer\res\0107_st_f\03e_065.08.jpg'
+P 03e 65.08 0.1 0.47 7
+00:10.453  render           | Saved: 'C:\cth\explainer\res\0107_st_f\03e_066.75.jpg'
+P 03e 66.75 0.09 0.44 7
+00:11.000  render           | Saved: 'C:\cth\explainer\res\0107_st_f\03e_068.38.jpg'
+P 03e 68.38 0.11 0.44 7
+00:14.141  render           | Saved: 'C:\cth\explainer\res\0107_st_f\08s_349.88.jpg'
+P 08s 349.88 2.14 1.0 6
+00:14.735  render           | Saved: 'C:\cth\explainer\res\0107_st_f\08s_351.38.jpg'
+P 08s 351.38 0.12 0.48 7
+00:15.313  render           | Saved: 'C:\cth\explainer\res\0107_st_f\08s_352.88.jpg'
+P 08s 352.88 0.1 0.47 7
+00:15.844  render           | Saved: 'C:\cth\explainer\res\0107_st_f\08s_354.38.jpg'
+P 08s 354.38 0.09 0.46 7
+00:16.453  render           | Saved: 'C:\cth\explainer\res\0107_st_f\08s_355.88.jpg'
+P 08s 355.88 0.13 0.48 5
+00:29.032  render           | Saved: 'C:\cth\explainer\res\0107_st_f\10g_399.67.jpg'
+P 10g 399.67 11.35 1.22 7
+00:29.594  render           | Saved: 'C:\cth\explainer\res\0107_st_f\10g_400.54.jpg'
+P 10g 400.54 0.1 0.46 7
+00:30.157  render           | Saved: 'C:\cth\explainer\res\0107_st_f\10g_401.42.jpg'
+P 10g 401.42 0.12 0.46 7
+00:35.282  render           | Saved: 'C:\cth\explainer\res\0107_st_f\11o_541.67.jpg'
+P 11o 541.67 3.48 1.67 496
+00:36.578  render           | Saved: 'C:\cth\explainer\res\0107_st_f\11o_542.25.jpg'
+P 11o 542.25 0.21 1.06 443
+00:38.360  render           | Saved: 'C:\cth\explainer\res\0107_st_f\11o_542.88.jpg'
+P 11o 542.88 0.52 1.24 340
+00:44.375  render           | Saved: 'C:\cth\explainer\res\0107_st_f\11Z1_574.38.jpg'
+P 11Z1 574.38 4.63 1.4 7
+00:44.953  render           | Saved: 'C:\cth\explainer\res\0107_st_f\11Z1_575.58.jpg'
+P 11Z1 575.58 0.11 0.45 7
+00:45.469  render           | Saved: 'C:\cth\explainer\res\0107_st_f\11Z1_576.79.jpg'
+P 11Z1 576.79 0.11 0.41 7
+00:46.063  render           | Saved: 'C:\cth\explainer\res\0107_st_f\11Z1_578.00.jpg'
+P 11Z1 578.0 0.1 0.5 7
+00:46.703  render           | Saved: 'C:\cth\explainer\res\0107_st_f\11Z1_579.21.jpg'
+P 11Z1 579.21 0.12 0.52 7
+DONE 46 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
