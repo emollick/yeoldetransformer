@@ -1,0 +1,9 @@
+{
+ "code": 0,
+ "seconds": 0.1,
+ "cmd": [
+  "C:\\cth\\explainer\\py\\Scripts\\python.exe",
+  "-c",
+  "print(\"the full render may start\")"
+ ]
+}
