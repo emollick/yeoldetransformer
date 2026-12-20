@@ -1,0 +1,23 @@
+00:00.390  blend            | Read blend: "C:\cth\explainer\scene\base2.blend"
+C:\cth\explainer\src\ex\field\field.py:55: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.use_nodes=True;m.node_tree.nodes.clear();return m,m.node_tree
+L0 4081 thousand triangles; left out 353
+L1 4081 thousand triangles; left out 353
+L2 730 thousand triangles; left out 3910
+L3 210 thousand triangles; left out 5400
+machines standing there 214060 {0: 45, 1: 46, 2: 5502, 3: 208467}
+real lamps 36
+tufts of grass 365345
+C:\cth\explainer\src\ex\field\field.py:273: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w=bpy.data.worlds.new('F.world');w.use_nodes=True;nt=w.node_tree;nt.nodes.clear();L=nt.links.new;v=vals(nt);tc=nd(nt,'TexCoord');d=tc.outputs['Generated'];x,y,z=xyz(nt,d)
+built 22 s
+00:30.609  render           | Saved: 'C:\cth\explainer\res\0215_fld2\F1_639.50.jpg'
+P F1 639.5 7.41
+00:36.593  render           | Saved: 'C:\cth\explainer\res\0215_fld2\F1_641.00.jpg'
+P F1 641.0 5.99
+00:42.312  render           | Saved: 'C:\cth\explainer\res\0215_fld2\F1_642.50.jpg'
+P F1 642.5 5.71
+00:48.672  render           | Saved: 'C:\cth\explainer\res\0215_fld2\F1_643.80.jpg'
+P F1 643.8 6.35
+00:54.312  render           | Saved: 'C:\cth\explainer\res\0215_fld2\F1_644.90.jpg'
+P F1 644.9 5.66
