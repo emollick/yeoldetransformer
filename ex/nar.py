@@ -8,8 +8,8 @@ TAG={
 '01a':'[warm, conversational, close]','01b':'[lightly]','01c':'[interested]','02a':'[conversational, explaining to a friend]','02b':'[clear, conversational]',
 '03a':'[friendly, getting on with it]','03b':'[clear, explaining to a friend]','03c':'[lightly]','03d':'[matter-of-fact]','04a':'[clear, explaining to a friend]','04b':'[interested, pointing it out]',
 '05a':'[clear, explaining to a friend, unhurried]','05b':'[conversational, clear]','05c':'[conversational, enjoying the numbers]','06a':'[cheerful, getting on with it]','06b':'[watching it, amused]','06c':'[interested, slowing down]',
-'07a':'[conversational, clear]','07b':'[watching, quietly]','07c':'[clear, explaining to a friend]','07d':'[amused, dry]','08a':'[conversational, clear]','08b':'[clear, explaining to a friend, unhurried]',
-'08c':'[interested, building a little]','08d':'[pleased, brisk]','08e':'[conversational, clear]','09a':'[conversational, dry, unhurried]','09b':'[plain, conversational]',
+'07a':'[conversational, clear]','07b':'[clear, watching it, unhurried]','07c':'[clear, explaining to a friend]','07d':'[conversational, amused, dry]','08a':'[conversational, clear]','08b':'[clear, explaining to a friend, unhurried]',
+'08c':'[interested, pointing it out]','08d':'[clear, building a little]','08e':'[pleased, brisk]','08f':'[conversational, clear]','09a':'[conversational, dry, unhurried]','09b':'[plain, conversational]',
 '10a':'[conversational, amused]','10b':'[clear, explaining to a friend, unhurried]','10c':'[amused, dry]','10d':'[interested, warm]','10e':'[clear, curious]','10f':'[plain, conversational]',
 '11a':'[conversational, curious]','11b':'[a little conspiratorial, unhurried]','11c':'[deadpan, reading it out]','11d':'[clear, conversational]','11e':'[thoughtful, plain]','11f':'[conversational]','11g':'[deadpan, reading it out]','11h':'[conversational, friendly]',
 '12a':'[lightly, enjoying the numbers]','12b':'[quieter, honest]','13a':'[quiet, dry]','13b':'[deadpan, reading it out]'}

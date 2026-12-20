@@ -337,7 +337,7 @@ if __name__=='__main__':
             i=next(i for i,a in enumerate(D['gap']) if n in a);print(n,i);gap(i,2.6).save(f'{T}/gap_{i}.jpg',quality=94,subsampling=0)
     if 'train' in w:
         sheet(fact,'fact',56,8);sheet(alt,'alt',56,8)
-        for i in(0,17,37):fact(i,2.6).save(f'{T}/fact_{i}.jpg',quality=94,subsampling=0)
+        for i in(0,7,14,17,37):fact(i,2.6).save(f'{T}/fact_{i}.jpg',quality=94,subsampling=0)
         alt(37,2.6).save(f'{T}/alt_37.jpg',quality=94,subsampling=0)
     if 'phone' in w:phones()
     if 'num' in w:digits()
