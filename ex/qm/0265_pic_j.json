@@ -1,0 +1,1 @@
+{"cmd": ["{PY}", "{SRC}/ex/peek.py", "{B}/frp", "{OUT}/pic_j.mp4", "--shots", "06e,12a,12b,12c,12d,13a,13b,13c,13d,13e", "--kb", "3000", "--clean", "1"], "gpu": 0, "t": 1800, "prio": 1, "env": {"EX_NODE": "{NODE}"}, "free": 0.6, "after": "0261_new_12a"}
