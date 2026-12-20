@@ -87,3 +87,97 @@ P 10e 395.62 6.58 1.84 2513
 P 10e 396.67 0.73 1.55 1722
 02:00.125  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10e_397.75.jpg'
 P 10e 397.75 0.27 1.07 1199
+02:08.953  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10f_397.92.jpg'
+P 10f 397.92 7.33 1.49 7
+02:09.562  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10f_398.71.jpg'
+P 10f 398.71 0.1 0.5 7
+02:10.297  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10f_399.50.jpg'
+P 10f 399.5 0.14 0.61 7
+FAILED 10g 399.6667 Traceback (most recent call last):
+  File "C:\cth\explainer\src\ex\render.py", line 334, in <module>
+    try:r=picture(s,t,os.path.abspath(f"{a.out}/{s['id']}_{t:06.2f}.jpg"),round(t*FPS));say('P',s['id'],round(t,2),*r)
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\cth\explainer\src\ex\render.py", line 295, in picture
+    q=[kinq(s,x) for x in((t,ta,tb) if a.mb else (t,))];f=K.ask(q);x=f[0]['x'];put_nodes(f[0]);put_env(s,t,fr,f[0]['nodes']);n=0
+                                                                               ~~~~~~~~~^^^^^^
+  File "C:\cth\explainer\src\ex\render.py", line 82, in put_nodes
+    o.location=v[:3];o.rotation_quaternion=(v[6],v[3],v[4],v[5]);LV[n]=v
+    ^^^^^^^^^^
+TypeError: bpy_struct: item.attr = val: expected sequence items of type float, not NoneType
+
+FAILED 10g 400.5417 Traceback (most recent call last):
+  File "C:\cth\explainer\src\ex\render.py", line 334, in <module>
+    try:r=picture(s,t,os.path.abspath(f"{a.out}/{s['id']}_{t:06.2f}.jpg"),round(t*FPS));say('P',s['id'],round(t,2),*r)
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\cth\explainer\src\ex\render.py", line 295, in picture
+    q=[kinq(s,x) for x in((t,ta,tb) if a.mb else (t,))];f=K.ask(q);x=f[0]['x'];put_nodes(f[0]);put_env(s,t,fr,f[0]['nodes']);n=0
+                                                                               ~~~~~~~~~^^^^^^
+  File "C:\cth\explainer\src\ex\render.py", line 82, in put_nodes
+    o.location=v[:3];o.rotation_quaternion=(v[6],v[3],v[4],v[5]);LV[n]=v
+    ^^^^^^^^^^
+TypeError: bpy_struct: item.attr = val: expected sequence items of type float, not NoneType
+
+FAILED 10g 401.4167 Traceback (most recent call last):
+  File "C:\cth\explainer\src\ex\render.py", line 334, in <module>
+    try:r=picture(s,t,os.path.abspath(f"{a.out}/{s['id']}_{t:06.2f}.jpg"),round(t*FPS));say('P',s['id'],round(t,2),*r)
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\cth\explainer\src\ex\render.py", line 295, in picture
+    q=[kinq(s,x) for x in((t,ta,tb) if a.mb else (t,))];f=K.ask(q);x=f[0]['x'];put_nodes(f[0]);put_env(s,t,fr,f[0]['nodes']);n=0
+                                                                               ~~~~~~~~~^^^^^^
+  File "C:\cth\explainer\src\ex\render.py", line 82, in put_nodes
+    o.location=v[:3];o.rotation_quaternion=(v[6],v[3],v[4],v[5]);LV[n]=v
+    ^^^^^^^^^^
+TypeError: bpy_struct: item.attr = val: expected sequence items of type float, not NoneType
+
+02:13.984  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10h_401.58.jpg'
+P 10h 401.58 1.59 1.31 7
+02:14.500  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10h_403.04.jpg'
+P 10h 403.04 0.08 0.42 29
+02:15.000  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10h_404.46.jpg'
+P 10h 404.46 0.09 0.42 17
+02:18.547  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10i_404.62.jpg'
+P 10i 404.62 2.1 1.45 7
+02:19.156  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10i_406.46.jpg'
+P 10i 406.46 0.13 0.47 7
+02:19.703  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10i_408.25.jpg'
+P 10i 408.25 0.1 0.43 7
+02:20.250  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10i_410.08.jpg'
+P 10i 410.08 0.1 0.46 7
+02:35.468  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10j_410.25.jpg'
+P 10j 410.25 13.66 1.56 7
+02:36.203  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10j_411.58.jpg'
+P 10j 411.58 0.19 0.55 7
+02:36.906  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10j_412.88.jpg'
+P 10j 412.88 0.15 0.56 7
+02:37.593  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10j_414.17.jpg'
+P 10j 414.17 0.16 0.53 7
+02:38.250  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10j_415.46.jpg'
+P 10j 415.46 0.15 0.53 7
+02:39.156  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10j_416.75.jpg'
+P 10j 416.75 0.24 0.63 7
+02:40.375  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10j_418.08.jpg'
+P 10j 418.08 0.2 1.02 7
+02:45.968  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10k_418.25.jpg'
+P 10k 418.25 4.13 1.37 7
+02:46.515  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10k_419.25.jpg'
+P 10k 419.25 0.1 0.46 7
+02:47.078  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10k_420.21.jpg'
+P 10k 420.21 0.11 0.46 7
+02:50.343  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10l_420.38.jpg'
+P 10l 420.38 1.79 1.49 7
+02:50.984  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10l_421.33.jpg'
+P 10l 421.33 0.14 0.49 7
+02:53.953  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10m_421.50.jpg'
+P 10m 421.5 1.32 1.65 10
+02:54.531  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10m_422.71.jpg'
+P 10m 422.71 0.11 0.47 30
+02:57.875  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10n_422.88.jpg'
+P 10n 422.88 1.95 1.4 7
+02:58.515  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10n_423.92.jpg'
+P 10n 423.92 0.14 0.5 7
+02:59.343  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10n_424.96.jpg'
+P 10n 424.96 0.17 0.67 7
+03:00.000  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10n_426.00.jpg'
+P 10n 426.0 0.14 0.5 5
+03:00.609  render           | Saved: 'C:\cth\explainer\res\0102_st_b\10n_427.04.jpg'
+P 10n 427.04 0.12 0.48 7
