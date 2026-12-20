@@ -15,6 +15,7 @@ def cost(W):
     s=' '.join(w[0] for w in W);n=len(s);d=W[-1][2]-W[0][1];e=W[-1][0][-1:]
     c=0 if re.search(r'[.!?]["\u201d]?$',W[-1][0]) else 18 if e in',;:' else 60
     c+=5000*any(q[1]-p[2]>.9 for p,q in zip(W,W[1:]))                        # never over a pause
+    c+=40*bool(re.fullmatch(r"(a|an|the|of|to|in|on|at|by|from|and|or|but|it|it's|is|are|was|that|which|for|with|as|too|very|so|because|than|can|has|have|this|these|its|their|one|two|three|every|each|not|no|more|how|what|when|if|we|you|i|they)",W[-1][0],re.I))      # nor after a word that belongs to the next one
     return c+(n>84)*4000+max(0,n-70)*1.5+max(0,26-n)*1.2+(d>6.8)*400+max(0,1.1-d)*30+(n/max(d,.3)>21)*25+22
 for l in TL['lines']:
     W=names(l['words']);n=len(W);B=[0]+[1e9]*n;P=[0]*(n+1)
