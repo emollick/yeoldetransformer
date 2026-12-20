@@ -1,14 +1,14 @@
 """Renders pictures of the film.   blender -b base2.blend -P ex/render.py -- MODE [options]        spec: ex/film.json (made by film.py; all times in seconds of the film)
  still   --shots A,B (default all) --n 3 (that many per shot) or --at A@12.5,B@40    --out DIR      test pictures
  run     --shots A,B  --step 1 --fr DIR                                              every picture of the shots, into FR/ID_HASH/00001.jpg (number = place in the shot); goes on where it stopped
- options --res 1920x1080 --spp 64 --thr .02 --mb 1 --cpu --rev N --crop 480,270,1440,810 (only this part of the picture, in dots from the upper left)"""
+ options --res 1920x1080 --spp 64 --thr .02 --mb 1 --cpu --rev N --crop 480,270,1440,810 (only this part of the picture, in dots from the upper left) --cap N (never more samples than this, for previews)"""
 import bpy,sys,os,json,time,math,argparse,subprocess,threading,hashlib,random
 X=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,os.path.join(X,'am'));sys.path.insert(0,X)
 for p in(os.environ.get('EX_BPKGS'),r'D:\cth\bpkgs'):
     if p and os.path.isdir(p):sys.path.append(p)
 import scene as SC,look as LK,nlook as N,props as P
 from mathutils import Vector,Matrix,Quaternion
-A=argparse.ArgumentParser();A.add_argument('mode');A.add_argument('--spec',default=X+'/film.json');A.add_argument('--shots',default='');A.add_argument('--n',type=int,default=3);A.add_argument('--at',default='');A.add_argument('--out',default='.');A.add_argument('--fr',default='');A.add_argument('--res',default='1920x1080');A.add_argument('--spp',type=int,default=64);A.add_argument('--thr',type=float,default=.02);A.add_argument('--mb',type=int,default=1);A.add_argument('--step',type=int,default=1);A.add_argument('--cpu',action='store_true');A.add_argument('--blend',default='');A.add_argument('--save',default='');A.add_argument('--limit',type=float,default=0);A.add_argument('--part',default='');A.add_argument('--q',type=int,default=97);A.add_argument('--fmt',default='');A.add_argument('--crop',default='')
+A=argparse.ArgumentParser();A.add_argument('mode');A.add_argument('--spec',default=X+'/film.json');A.add_argument('--shots',default='');A.add_argument('--n',type=int,default=3);A.add_argument('--at',default='');A.add_argument('--out',default='.');A.add_argument('--fr',default='');A.add_argument('--res',default='1920x1080');A.add_argument('--spp',type=int,default=64);A.add_argument('--thr',type=float,default=.02);A.add_argument('--mb',type=int,default=1);A.add_argument('--step',type=int,default=1);A.add_argument('--cpu',action='store_true');A.add_argument('--blend',default='');A.add_argument('--save',default='');A.add_argument('--limit',type=float,default=0);A.add_argument('--part',default='');A.add_argument('--q',type=int,default=97);A.add_argument('--fmt',default='');A.add_argument('--crop',default='');A.add_argument('--cap',type=int,default=999)
 a=A.parse_args(sys.argv[sys.argv.index('--')+1:])
 if a.blend:bpy.ops.wm.open_mainfile(filepath=a.blend)
 FPS=24;t00=time.time();F=json.load(open(a.spec));SHOTS=F['shots'];sc=bpy.context.scene;FILM=X
@@ -317,7 +317,7 @@ def picture(s,t,path,number=1):
         if d>1e-5:key2(cam,pa,ra,pb,rb,fr);n+=1
         rest(fr);sc.frame_set(fr);R.use_motion_blur=n>0;R.motion_blur_shutter=.5;R.motion_blur_position='CENTER'
     else:R.use_motion_blur=False
-    sc.cycles.use_light_tree=s.get('tree',0)>0;sc.cycles.samples=s.get('spp',a.spp);t2=time.time();R.filepath=path;bpy.ops.render.render(write_still=True);return round(t2-t1,2),round(time.time()-t2,2),n
+    sc.cycles.use_light_tree=s.get('tree',0)>0;sc.cycles.samples=min(a.cap,s.get('spp',a.spp));t2=time.time();R.filepath=path;bpy.ops.render.render(write_still=True);return round(t2-t1,2),round(time.time()-t2,2),n
 frames=lambda s:max(1,round((s['t1']-s['t0'])*FPS))
 SHOTS=[s for s in SHOTS if not s.get('field')]
 W=set(a.shots.split(',')) if a.shots else None;L=[s for s in SHOTS if W is None or s['id'] in W or any(w.endswith('*') and s['id'].startswith(w[:-1]) for w in W)]

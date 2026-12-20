@@ -75,39 +75,66 @@ def cards(q):
             elif md=='turn' and k in c['which']:r=random.Random(f't{s}{k}');b=c['t0']+c.get('spread',.9)*r.random();d=c.get('dur',.6);o+=[dict(t=b+.06,k='pick',p=p,g=-4),dict(t=b+d*.95,k='card',p=p,g=-1)]
             elif md=='wave':b=c['t0']+c['dt']*k;d=c.get('dur',.7);o+=[dict(t=b+.06,k='pick',p=p,g=-6),dict(t=b+d*.94,k='card',p=p,g=-3)]
     return [dict(e,shot=q['id']) for e in o if q['t0']-.02<=e['t']<q['t1']+.3]
+PH=(-2.128,-1.79,.8);COLX=lambda i:-2.84+.297*i
+def moves(L,least=0.):
+    "pieces of a list of keys in which something changes: (from, to, before, after)"
+    return [(x[0],y[0],x[1],y[1]) for x,y in zip(L,L[1:]) if y[0]>x[0] and (abs(y[1]-x[1])>least if not isinstance(x[1],list) else max(abs(a-b) for a,b in zip(x[1],y[1]))>least)]
+def rods(q):
+    "moments at which rods of the first wall are moved by hand in this shot: [(from, to), ...]"
+    u=((q.get('kin') or {}).get('o') or {}).get('u')
+    if not u or not isinstance(u[0],list):return []
+    return sorted({(round(a,3),round(b,3)) for a,b,_,_ in moves(u,.02) if q['t0']-.1<=a<q['t1']})
 def handmade():
-    "what people do and what is not the machine: times come from the same words as in shots.py"
-    o=[];by=S.by
-    def a(sh,t,k,p,g=0.,**x):o.append(dict(t=t,k=k,p=p,g=g,shot=sh,**x))
-    PH=(-2.128,-1.79,.8)
-    for i,(t,n) in enumerate(by['01a']['p']['phone']['pic']):
-        if n.startswith('a_t') and i:a('01a',t,'tap',PH,0)
-        if n=='a_s0':a('01a',t,'send',PH,0)
-    for t,n in by['12c']['p']['phone']['pic']:
-        if n.startswith('b_m') and n!='b_m1':a('12c',t,'tap',PH,1)
-    lv=by['03b']['lv']
-    for k,p in(('carousel',(-5.3,.15,2.)),('attention',(-3.4,0,2.5)),('wall1',(-1.7,0,3.)),('wall2',(1.6,0,3.)),('rods',(2.4,0,4.4)),('tower',(6.2,0,3.))):a('03b',lv[k][0][0]+.05,'lamp',p,0,n=k)
-    q=by['06i']['kin']['o']['lift'];a('06i',q[0][0]+.02,'lift',(-3.365,-.15,2.18),0)
-    q=by['07a']['kin']['o']['lift'];a('07a',q[-1][0]-.02,'put',(-3.365,-.15,2.18),0)
-    for sh,i in(('08d',0),('08f',1)):
-        r=by[sh]['kin']['o']['wt'][i];k=r[3];a(sh,k[0][0],'slide',(1.48,-.03,by[sh]['cam'][0][1][5]),0,dur=k[1][0]-k[0][0])
-    q=by['08k']['p']['plate']
-    for i in(1,3):a('08k',q[i][0],'plate',(-2.1,-4.4,0),0,dur=.3)
-    for sh in('08l','08n','12b'):
-        r=by[sh]['kin']['o']['round']
-        for x,y in zip(r,r[1:]):
-            if y[1]-x[1]>.5 and by[sh]['t0']<=x[0]<by[sh]['t1']-.02:a(sh,x[0],'round',WALL2,0,dur=y[0]-x[0])
-    for sh in('08h','08o','08q','08s','08u','11c'):
-        r=by[sh]['kin']['o']['round']
-        for x,y in zip(r,r[1:]):
-            if abs(y[1]-x[1])>1:a(sh,x[0],'rounds',WALL1 if sh in('08h','08o','08s') else WALL2,0,dur=y[0]-x[0],n=abs(y[1]-x[1]))
-    for t,_ in by['08m']['p']['tab'][0]['rounds'][1:]:a('08m',t,'cut',(-1.25,-3.62,1.69),0)
-    k=by['08x']['p']['key'];a('08x',k[1][0],'key_in',(1.44,-.05,2.76),0);a('08x',k[3][0]-.06,'clamped',(1.44,-.05,2.76),0,dur=k[3][0]-k[2][0])
-    k=by['11b']['p']['cards'][0]['move'][0]['key'];a('11b',k[0][0]+.03,'pick',(-.6,-5.,0),4);a('11b',k[3][0]+.05,'away',(-.4,-5.,.2),0)
-    for i,b in enumerate(by['12a']['p']['big']):a('12a',b['z'][1][0],'photo',(-6.05,.35,1.2),0,n=b['n'])
-    for i,l in enumerate(by['10r']['sp'][1:]):a('10r',l['lv'][0][0]+.05,'bulb',(*l['a'][:2],.1),0)
-    for i,l in enumerate(by['11i']['sp']):a('11i',l['lv'][0][0]+.12,'bulb',(*l['a'][:2],.1),2)
-    a('10t',by['10t']['t0'],'cup',(-2.245,-1.63,.8),0);a('10v',by['10v']['t0'],'nocup',(-2.245,-1.63,.8),0)
+    "what is moved for the film and is not the machine's own turn; read off the shots (film.json)"
+    o=[]
+    def a(q,t,k,p,g=0.,**x):
+        if q['t0']-.03<=t<q['t1']:o.append(dict(t=t,k=k,p=p,g=g,shot=q['id'],**x))
+    for q in FILM:
+        P=q.get('p') or {};K=q.get('kin') or {};O=K.get('o') or {};ph=P.get('phone');t0=q['t0']
+        if ph and isinstance(ph.get('pic'),list):
+            for t,n in ph['pic']:                                              # letters that somebody types; the message goes off
+                if n[0]=='q' or (n[:3]=='a_t' and n!='a_t0'):a(q,t,'tap',PH)
+                if n in('s0','a_s0'):a(q,t,'send',PH)
+                if n in('x0','k1'):a(q,t,'send',PH,-3)
+        for i,b in enumerate(P.get('tab') or []):
+            at=b['at'];w_=RD['voc'][b['v']]
+            if isinstance(at[0],list):
+                for x,y in zip(at,at[1:]):
+                    if x[1][2]-y[1][2]>.5:a(q,y[0],'down',y[1][:3],0,word=w_);a(q,y[0]+.02,'hang',y[1][:3],-7,word=w_)
+            if b.get('rounds') and not i:[a(q,y[0],'cut',(-1.25,-3.62,1.69),0) for x,y in zip(b['rounds'],b['rounds'][1:]) if y[1]!=x[1]]
+        for b in P.get('big') or []:
+            if isinstance(b.get('z'),list):a(q,b['z'][1][0],'photo',(-6.05,.35,1.2),0,n=b['n'])
+            at=b.get('at')
+            if at and isinstance(at[0],list) and len(at)>1:
+                x,y=at[0],at[-1];p=x[1][:3]
+                if abs(y[1][0]-x[1][0])>.8:a(q,x[0]+.10,'away',p,2)
+                else:a(q,y[0]-.03,'card',y[1][:3],-1)
+                if b['n'] in('pc0','pw0'):a(q,x[0]+.01,'snip',(p[0]+.2,p[1],0.),0)
+        L=P.get('plate')
+        if L:[a(q,x,'plate',(-2.1,-4.4,0),0,dur=y-x) for x,y,_,_ in moves(L,.001)]
+        k=P.get('key')
+        if k:a(q,k[1][0],'key_in',(1.44,-.05,2.76),0);a(q,k[3][0]-.06,'clamped',(1.44,-.05,2.76),0,dur=k[3][0]-k[2][0])
+        L=O.get('lift')
+        if isinstance(L,list):
+            for x,y,u,v in moves(L):a(q,x+.02 if v>u else y-.02,'lift' if v>u else 'put',(-3.365,-.15,2.18),0)
+        W=[r for r in O.get('wt') or [] if isinstance(r[3],list)];z=q['cam'][0][1][5] if q.get('cam') else 2.
+        if len(W)>40:                                                          # the pulleys of a whole wall, each a tiny bit
+            for x,y,_,_ in moves(W[0][3]):a(q,x,'round',WALL2,2,dur=y-x)
+        else:
+            for m,h,i,k in W:
+                for x,y,u,v in moves(k,.02):a(q,x,'slide',(COLX(i)+.09*v,-.03,.85+.27*h) if m=='W1' else (-.05+.22*h,-.03,z),0,dur=y-x)
+        r=O.get('round')
+        if isinstance(r,list):
+            for x,y,u,v in moves(r):a(q,x,'rounds' if abs(v-u)>1 else 'round',WALL1 if 'wall1' in (q.get('lv') or {}) else WALL2,0,dur=y-x,n=abs(v-u))
+        for b in q.get('sp') or []:                                            # small lamps that go on beside what is talked about
+            L=b.get('lv')
+            if isinstance(L,list):[a(q,x[0]+.04,'bulb',b['a'],0) for x,y in zip(L,L[1:]) if y[1]-x[1]>.5 and y[0]-x[0]<.7]
+        L=P['bulbs'].get('w') if isinstance(P.get('bulbs'),dict) else None
+        if isinstance(L,list):[a(q,L[-2][0]+.1+.09*i,'bulb',(-6.05,.35,1.2),-2) for i,v in enumerate(L[-1][1]) if v>.3]
+        if q['id']=='02b':                                                     # the lamps of the hall go on, one after another
+            for k,p in(('carousel',(-5.3,.15,2.)),('attention',(-3.4,0,2.5)),('wall1',(-1.7,0,3.)),('wall2',(1.6,0,3.)),('rods',(2.4,0,4.4)),('tower',(6.2,0,3.))):a(q,q['lv'][k][0][0]+.05,'lamp',p,0,n=k)
+        if q['id']=='01a':a(q,w('01a','photo')+.10,'shutter',PH,2)
+        if q['id'] in('09l','09o'):a(q,t0,'cup',(-2.245,-1.63,.8),0)
     return o
 def events():
     o=handmade()

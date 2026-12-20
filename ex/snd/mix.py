@@ -12,7 +12,7 @@ SR=48000;A=argparse.ArgumentParser();A.add_argument('score');A.add_argument('hit
 N=int(a.len*SR);rng=np.random.default_rng(12);ONLY=a.only.split(',') if a.only else None;on_=lambda k:ONLY is None or k in ONLY
 db=lambda x:10**(x/20);T_=np.arange(N)/SR
 # ---- single sounds: loudness (first 125 ms, weighted like the ear, dB) when the thing is one arm's length away
-LEV=dict(idx=-37.5,pins=-32,pinsup=-28,feel=-33,clamp=-35,key=-30,touch=-23.5,fall=-38,trig=-37,hook=-26.5,hang=-28.5,land=-23,press=-37,card=-38.5,pick=-43,tap=-42,send=-43,lamp=-21.5,bulb=-31,lift=-30,put=-25,slide=-32,plate=-31,cut=-31,key_in=-28,clamped=-23,turnkey=-32,photo=-31.5,away=-30,cup=-29.5,tooth=-37,bevel=-46)
+LEV=dict(idx=-37.5,pins=-32,pinsup=-28,feel=-33,clamp=-35,key=-30,touch=-23.5,fall=-38,trig=-37,hook=-26.5,hang=-28.5,land=-23,press=-37,card=-38.5,pick=-43,tap=-42,send=-43,lamp=-21.5,bulb=-31,lift=-30,put=-25,slide=-32,plate=-31,cut=-31,key_in=-28,clamped=-23,turnkey=-32,photo=-31.5,away=-30,cup=-29.5,tooth=-37,bevel=-46,shutter=-29,snip=-32)
 J=json.load(open(a.hits+'/hits.json'));_h={};_last={}
 def energy(x,c):
     y=np.zeros((SR//2,2));k=x[max(0,c-int(.05*SR)):c+int(.3*SR)];o=int(.1*SR)-min(c,int(.05*SR));y[o:o+len(k)]=k[:SR//2-o];return 10*math.log10((loud.k(y)[int(.09*SR):int(.225*SR)]**2).sum(1).mean()+1e-12)
@@ -44,19 +44,27 @@ def loop(x,length,start=0.,xf=.6,lo=None,hi=None):
     x=x-x.mean(0)
     if lo or hi:x=sosfiltfilt(butter(2,[lo or 20,hi or 20000],'band',fs=SR,output='sos'),x,axis=0)
     k=int(xf*SR);x=x[int(.05*SR):-int(.05*SR)];w=np.sin(np.linspace(0,1,k)*math.pi/2)[:,None];b=x.copy();b[:k]=x[:k]*w+x[-k:]*np.sqrt(1-w**2);b=b[:-k];m=int(length*SR);return np.tile(b,(m//len(b)+2,1))[int(start*SR)%len(b):][:m]
+def wall(q,t):
+    "the place on the wall of rods or levers that the camera looks at, and how far it is; None when it looks elsewhere"
+    if q.get('field') or not q.get('cam'):return None
+    c=ev.camera(q,t)
+    if c.f[1]<.2:return None
+    d=-c.p[1]/c.f[1];x=c.p+c.f*d
+    return (float(x[0]),0.,float(x[2])),float(d) if d>0 else 99.
 level=lambda x,l:x*db(l-loud.lufs(x));curve=lambda P_:np.interp(T_,[p[0] for p in P_],[p[1] for p in P_])
 E=ev.events();SEE=ev.S.by;last={}
 if on_('sfx'):
     for e in E:
         q=SEE[e['shot']];g,side,hz=ev.near(q,e['t'],e['p']);k=e['k'];g+=e['g'];r=abs(e.get('v',0));t=e['t'];wet=.22+.55*min(1,max(0,(-g)/18));w=e.get('word')
         if k=='on':k='idx'
+        if k=='down':k='touch';g-=3
         if r>5 and k in('idx','pins','pinsup','feel','clamp','press'):g-=12*math.log10(r/5)
         if k in('idx','pins','pinsup','card','pick') and t-last.get(k,-9)<.022:continue
         if k=='land' and t-last.get('land',-9)<.7:g-=2.5
         if k in('card','pick') and t-last.get(k,-9)<.12:g-=3.5
         if k in('lamp','touch','photo','bulb'):g=max(g,{'lamp':-5.5,'touch':-6.,'photo':-1.,'bulb':-6.}[k])
         last[k]=t
-        if k=='pins' and q['id'] in('06d','06e'):g+=-2+5*min(1,(e.get('a') or 0)*1.5)
+        if k=='pins' and g>.5:g+=-2+5*min(1,(e.get('a') or 0)*1.5)                     # seen from close by: where the word fits they drop deep
         if k in('round','rounds','nocup'):continue
         hit(k,t,g,side,hz,wet,w)
         if k=='clamped':
@@ -65,31 +73,39 @@ if on_('sfx'):
         if k=='slide':hit('pick',t+e['dur'],g-2,side,hz,wet);hit('press',t+e['dur'],g+3,side,hz,wet)
         if k=='lift':hit('hang',t+.22,g-5,side,hz,wet,pitch=1.2)
         if k=='put':hit('hang',t+.01,g-3,side,hz,wet,pitch=.9)
-    # rods and levers that are moved in front of you: a small click where each comes to rest, light taps on the way
-    for sh in('07d','07e'):
-        q=SEE[sh];u=q['kin']['o']['u'];U=u if isinstance(u[0],list) and isinstance(u[0][0],list) else [u];S_=sorted({(x[0],y[0]) for tr in U for x,y in zip(tr,tr[1:]) if x[1]!=y[1]})
-        for a0,b0 in S_:
-            if not q['t0']-.1<=a0<q['t1']:continue
-            g,side,hz=ev.near(q,b0,(-1.7,0,2.3));hit('trig',b0,g+2,side,hz,.4)
-            for t in np.arange(a0,b0,.052):hit('press',t+rng.normal(0,.006),g-3+4*math.sin((t-a0)/(b0-a0)*math.pi),side,hz,.4,pitch=rng.uniform(.8,1.3))
-    # the disc turns under the little wheel: 7 teeth of its drive for every word (ticks k+.53 to k+.91); in the second wall the levers of that word tip at the same time
-    for sh in('06g','06g2','07i','07i2'):
-        q=SEE[sh];tt=np.arange(q['t0'],q['t1'],.002);m=np.array([ev.mt(q,t)%24 for t in tt]);b_=np.where(np.diff(m)<-1e-6)[0]
-        if len(b_):tt,m=tt[b_[-1]+1:],m[b_[-1]+1:]                             # 06g2: the same turn of the disc once more
-        for k in range(1,17):
-            z=(m>k+.52)&(m<k+.93)
-            if z.sum()<30:continue
-            for j in range(7):
-                x=k+.53+.38*(j+.5)/7
-                if not m[z][0]<x<m[z][-1]:continue
-                t=float(np.interp(x,m[z],tt[z]))
-                if sh<'07':g,side,hz=ev.near(q,t,(-3.25,.15,2.17) if sh=='06g' else (-3.6,-.35,.6));hit('tooth',t+rng.normal(0,.003),g,side,hz,.4,pitch=1.12+.02*(j%2),lev=-33.5+rng.uniform(-1.5,1))
-                else:
-                    for i in range(6):c=ev.camera(q,t).p;p=(c[0]+rng.uniform(-.7,1.1),0.,c[2]+rng.uniform(-.5,.4));g,side,hz=ev.near(q,t,p);hit('press',t+rng.uniform(-.09,.09),g,side,hz,.45,pitch=rng.uniform(.6,1.5),lev=-41+rng.uniform(-6,2))
-    # the three blue levers: a light tap from each roller as it settles in its V just after the pins have dropped; where the word fits, the rollers go right down
+    # rods that are moved in front of you: a small click where each comes to rest, light taps on the way
+    for q in ev.FILM:
+        for a0,b0 in ev.rods(q):
+            z=wall(q,min(b0,q['t1']-.01));p=z[0] if z and z[1]<4 else (-1.7,0,2.3);g,side,hz=ev.near(q,min(b0,q['t1']-.01),p)
+            if b0<q['t1']+.05:hit('trig',b0,g+2,side,hz,.4)
+            for t in np.arange(max(a0,q['t0']),min(b0,q['t1']),.052):hit('press',t+rng.normal(0,.006),g-3+4*math.sin((t-a0)/(b0-a0)*math.pi)-(5 if b0-a0>1.5 else 0),side,hz,.4,pitch=rng.uniform(.8,1.3))
+    # while words go past: the disc turns under the little wheel, 7 teeth of its drive for every word (ticks k+.53 to k+.91), heard when the camera stands near it or near the four dials;
+    # and the levers of a wall tip a little with every word, heard when the camera looks at that wall from close by
+    DISC=((-3.25,.15,2.17),(-3.6,-.35,.6))
+    for q in ev.FILM:
+        if not q.get('kin') or q['kin']['s']=='train' or not isinstance(q['kin'].get('mt'),list) or q.get('field'):continue
+        tt=np.arange(q['t0'],q['t1'],.002);mm=np.array([ev.mt(q,t) for t in tt])
+        if mm.max()-mm.min()<.3:continue
+        cut=[0]+[i+1 for i in np.where(np.diff(mm)<-1e-6)[0]]+[len(mm)]
+        for s0,s1 in zip(cut,cut[1:]):
+            if s1-s0<20:continue
+            T1,M1=tt[s0:s1],mm[s0:s1]
+            for cy in range(int(M1[0]//24),int(M1[-1]//24)+1):
+                for k in range(1,17):
+                    for j in range(7):
+                        x=cy*24+k+.53+.38*(j+.5)/7
+                        if not M1[0]<x<M1[-1]:continue
+                        t=float(np.interp(x,M1,T1));v=ev.rate(q,t)
+                        if v>6.5 and j%2:continue
+                        n_=max((ev.near(q,t,p) for p in DISC),key=lambda z:z[0]);z=wall(q,t)
+                        if n_[0]>-2.5:hit('tooth',t+rng.normal(0,.003),*n_,.4,pitch=1.12+.02*(j%2),lev=-33.5+rng.uniform(-1.5,1)-max(0,v-3))
+                        if z and z[1]<2.7 and .6<z[0][2]<3.8 and (-3.1<z[0][0]<-.35 or -.05<z[0][0]<5.2):
+                            for i in range(max(1,int(5/max(1,v)))):p=(z[0][0]+rng.uniform(-.8,.8),0.,z[0][2]+rng.uniform(-.5,.5));g,side,hz=ev.near(q,t,p);hit('press',t+rng.uniform(-.09,.09),g,side,hz,.45,pitch=rng.uniform(.6,1.5),lev=-41.5+rng.uniform(-6,2))
+    # the three blue levers under the tablet: a light tap from each roller as it settles in its V just after the pins have dropped; where the word fits, the rollers go right down
     for e in E:
-        if e['k']!='pins' or e['shot'] not in('06d','06h'):continue
-        q=SEE[e['shot']]
+        if e['k']!='pins':continue
+        q=SEE[e['shot']];r=abs(e.get('v',0))
+        if ev.near(q,e['t'],(-3.55,-.6,1.42))[0]<-1.5 or r>4:continue
         for i,x in enumerate((-3.80,-3.55,-3.30)):t=e['t']+.05+.035*i;g,side,hz=ev.near(q,min(t,q['t1']-.01),(x,-.6,1.42));hit('press',t,g+2,side,hz,.4,pitch=1.25-.12*i)
         if (e.get('a') or 0)>.3:hit('hang',e['t']+.17,g-3,side,hz,.45,pitch=1.15)
     # one round of the training: every pulley moves a little. Hundreds of tiny taps
@@ -125,7 +141,7 @@ if on_('amb'):
             if r<=.02:continue
             m=ev.mt(q,t)%24;s=min(1.,r/3.2)**.5;l=20*math.log10(s+1e-3)-(6*math.log10(r/5) if r>5 else 0);near=lambda p:ev.near(q,t,p)[0]
             if 18.75<m<22.3:G['chain'][i]=l+.9*near((-3.6 if m>21 else -1.,.1,3.6))
-            if q['kin']['s'] in('warm','cold0') and 1<m<17 and rng.random()<min(.5,hop*r*3.4):jog.append((t+rng.random()*hop,q,int(rng.integers(24))))
+            if q['kin']['s']=='warm' and 1<m<17 and rng.random()<min(.5,hop*r*3.4):jog.append((t+rng.random()*hop,q,int(rng.integers(24))))
     def bed(x,lv,g,lo=None,hi=None,sm=.12,send=.25):
         x=level(loop(x,a.len,lo=lo,hi=hi),lv);k=np.where(g>-50,10**(g/20),0.);k=np.interp(T_,tt,uniform_filter1d(k,max(1,int(sm/hop))));y=(x[:N]*k[:,None]).astype(np.float32);B['amb'][:len(y)]+=y;B['send'][:len(y)]+=y*send
     bed(AIR('chain_1.mp3'),-26,G['chain'],lo=450);bed(AIR('chain2_2.mp3'),-32,G['chain'],lo=700)
@@ -166,7 +182,8 @@ if on_('mus'):
     for nm,g in(('bed',0.),('words',.5)):x,_=sf.read(f'{a.score}/{nm}.wav',dtype='float32');n=min(N,len(x));B['mus'][:n]+=x[:n]*db(g)
 v=np.abs(B['nar']).max(1);on=(maximum_filter1d(v,int(.42*SR))>.018).astype(np.float32);on=uniform_filter1d(uniform_filter1d(on,int(.22*SR)),int(.18*SR))
 duck=lambda d:(10**(-d*on/20))[:,None]
-ride=db(np.interp(T_/BEAT,[858,864,876.6,877],[0,-3,-3.5,0]))[:,None].astype(np.float32)      # the big climb stays under the voice until its last word
+_f=next(q for q in ev.FILM if q['id']=='F1');_e=max(z[2] for l in ev.TL['lines'] for z in l['words'] if z[1]<_f['t1'])       # the last word that is spoken over the landscape
+ride=db(np.interp(T_,[_f['t0'],_f['t0']+3.75,_e,_e+.3],[0,-3,-3.5,0]))[:,None].astype(np.float32)                                # the big climb stays under the voice until then
 STEM=dict(nar=B['nar'],mus=B['mus']*duck(5.5)*ride,sfx=B['sfx']*duck(3.),amb=B['amb']*duck(4.));mix=sum(STEM.values());fo=int(1.2*SR);e=int(a.len*SR);mix[e-fo:e]*=np.linspace(1,0,fo)[:,None]**1.5
 L=loud.lufs(mix) if ONLY is None else -16.;g=db(-16-L);mix=mix*g
 # highest points: a limiter that looks 4 ms ahead, measured four times as finely

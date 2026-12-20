@@ -71,13 +71,15 @@ def recipe(k,i,w):
     if k=='photo':return [layer(['card-slide-7.ogg','card-slide-8.ogg'][i%2],0,.86,.3,pre=.15,ln=.12,tau=.05),layer('metalLatch.ogg',-9,.8,.4,ln=.16,tau=.05),layer(pick(MT),-13,.5,.4,ln=.2,tau=.05)]
     if k=='away':return [layer('card-slide-7.ogg',0,.9,.2,pre=.18,ln=.2)]
     if k=='cup':return [layer('dishes_04.ogg',0,1.02,0,ln=.55,tau=.2),layer('glass_02.ogg',-9,.8,0,ln=.3,tau=.08,at=-.02)]
+    if k=='shutter':return [layer('metalClick.ogg@.24',0,1.55,.1,ln=.1,tau=.018,hp=700),layer('mouseclick1.wav',-3,.8,.1,ln=.05,tau=.02),layer('metalClick.ogg@.24',-2,1.2,.1,ln=.12,tau=.022,hp=500,at=-.075),layer('metalLatch.ogg',-7,1.5,.1,ln=.1,tau=.02,at=-.08),layer(P1[2],-12,.8,.1,ln=.1,tau=.02)]
+    if k=='snip':return [layer('knifeSlice.ogg',-5,1.15,.2,pre=.05,ln=.16,tau=.05,hp=1200,at=.04),layer('metalLatch.ogg',0,1.45,.3,ln=.1,tau=.025),layer(MT[4],-9,.9,.2,ln=.12,tau=.03),layer('paper_03.ogg',-7,1.1,.2,pre=.03,ln=.2,tau=.06)]
     raise KeyError(k)
 def whoosh():
     "the phone sends a message: a breath of noise that rises"
     n=int(.26*SR);t=np.arange(n)/SR;x=rng.standard_normal(n);y=np.zeros(n);B=24
     for j in range(B):f=420*2**(j/B*2.1);b=sosfilt(butter(2,[f*.9,f*1.1],'band',fs=SR,output='sos'),x);y+=b*np.exp(-((t-.05-.11*j/B)/.036)**2)
     y/=np.abs(y).max();return np.stack([y,y],1)*np.minimum(1,(n-np.arange(n))/2000)[:,None],int(.06*SR)
-NUM=dict(idx=9,pins=12,pinsup=7,feel=5,clamp=4,key=5,fall=3,trig=3,hook=6,hang=6,press=4,card=18,pick=8,tap=7,lamp=6,bulb=6,lift=1,put=1,slide=2,plate=2,cut=3,key_in=1,clamped=1,turnkey=2,photo=8,away=1,cup=1,tooth=8,bevel=3)
+NUM=dict(idx=9,pins=12,pinsup=7,feel=5,clamp=4,key=5,fall=3,trig=3,hook=6,hang=6,press=4,card=18,pick=8,tap=7,lamp=6,bulb=6,lift=1,put=1,slide=2,plate=2,cut=3,key_in=1,clamped=1,turnkey=2,photo=8,away=1,cup=1,tooth=8,bevel=3,shutter=1,snip=2)
 if __name__=='__main__':
     cc,out=sys.argv[1:3];want=sys.argv[3].split(',') if len(sys.argv)>3 else None;FILES=[f for f in glob.glob(cc+'/**/*',recursive=True) if f.lower().endswith(('.wav','.ogg','.flac')) and 'prev' not in f.lower()];os.makedirs(out,exist_ok=True)
     J=json.load(open(out+'/hits.json')) if os.path.exists(out+'/hits.json') else {}
