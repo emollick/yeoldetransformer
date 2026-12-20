@@ -75,7 +75,7 @@ class Cue:
         m=M(N[x]);k=dict(rel=.3) if d else {};d=(d or 3)*BEAT;s.w.n('bell',s.T(b),m+12 if m<76 else m,1,v*.7,pan=0,hum=0,**o);s.w.n('vib',s.T(b),m,d,v,pan=0,hum=0,**k);s.w.n('harp',s.T(b),m-12,d,v*.8,pan=0,hum=0,**k)
     def lands(s,b0,b1,v=.42,**o):
         L=E('land',b0,b1)
-        for i,e in enumerate(L):n=(L[i+1]['t']-e['t'])/BEAT if i+1<len(L) else 9;s.word(e['t']/BEAT,e['word'],v,d=n if n<3 else None,**o)
+        for i,e in enumerate(L):n=(L[i+1]['t']-e['t'])/BEAT if i+1<len(L) else 9;s.word(e['t']/BEAT,e['word'],v*(.8 if n<.8 else 1),d=n if n<3 else None,**o)
     def reads(s,b0,b1,k='harp',v=.3,oct_=0,weigh=0,**o):
         "the pins drop on a word: its note"
         L=E('pins',b0,b1)
@@ -149,9 +149,9 @@ def c2(c):                                                                     #
     for i,(b,x) in enumerate(zip(L,X)):c.p('basP' if i<1 else 'celP',b,x,2,.40-.01*i);c.p('harp',b,[M(x)+12],3,.22+.03*i);c.strings([(b,x)],.19+.012*i,end=t+.05,arc=[(b,.4),(t-.5,1),(t+.05,1.2)],att=.3,rel=.25)
     O=(0,.5,1,1.5,2,3,3.5,4,4.5,5,5.5,6,6.5);ml=[(t+o,x) for o,x in zip(O,Q+A)]                        # the title: the question, and the answer under the voice
     for i,(b,x) in enumerate(ml):
-        g=1.12 if O[i] in(0,2,4,6.5) else .92;g*=1. if i<8 else .8;c.p('vib',b,x,2,.42*g);c.p('harp',b,[M(x),M(x)-12],2,.36*g);c.p('bell',b,[M(x)+12],1.5,.30*g);c.p('vlnP',b,[M(x)-12],.6,.34*g)
-    c.m.leg('vlnA',[(c.T(b),((ml[i+1][0] if i+1<len(ml) else t+8.5)-b)*BEAT,x) for i,(b,x) in enumerate(ml)],.35,arc=((0,.85),(.4,1.1),(.6,.8),(1,.35)),att=.06,xf=.09,rel=.8)
-    P=[(t,'D2 A2 F#3 D4 A4'),(t+2,'B1 B2 F#3 D4 F#4'),(t+3,'G1 G2 B3 D4 G4'),(t+4.5,'A1 A2 F#3 D4 F#4'),(t+5.5,'A1 A2 G3 C#4 E4'),(t+6.5,'D2 A2 F#3 D4 F#4')];c.strings(P,.29,end=t+9.5,arc=[(t,.9),(t+3,1.1),(t+4.5,.8),(t+6.5,.75),(t+9.5,.35)],att=.12)
+        g=1.12 if O[i] in(0,2,4,6.5) else .92;g*=1. if i<5 else .66;c.p('vib',b,x,2,.42*g);c.p('harp',b,[M(x),M(x)-12],2,.36*g);c.p('bell',b,[M(x)+12],1.5,.30*g);c.p('vlnP',b,[M(x)-12],.6,.34*g)
+    c.m.leg('vlnA',[(c.T(b),((ml[i+1][0] if i+1<len(ml) else t+8.5)-b)*BEAT,x) for i,(b,x) in enumerate(ml)],.24,arc=((0,.85),(.4,1.1),(.55,.7),(1,.3)),att=.06,xf=.09,rel=.8)
+    P=[(t,'D2 A2 F#3 D4 A4'),(t+2,'B1 B2 F#3 D4 F#4'),(t+3,'G1 G2 B3 D4 G4'),(t+4.5,'A1 A2 F#3 D4 F#4'),(t+5.5,'A1 A2 G3 C#4 E4'),(t+6.5,'D2 A2 F#3 D4 F#4')];c.strings(P,.29,end=t+9.5,arc=[(t,.9),(t+2.5,1.05),(t+4,.7),(t+6.5,.6),(t+9.5,.3)],att=.12)
     c.tune('horn',t,'A3:2 B3:1 D4:1.5 D4:1 C#4:1 D4:1.6',.32,att=.08);[c.p('basP',b,ch.split()[0],1.4,.44) for b,ch in P]
     # gears, pulleys, string
     g=W('02a','gears',r=4);u=W('02a','pulleys',r=4);z=W('02a','string',r=4);j=W('02a','and',4)
@@ -537,7 +537,8 @@ def c13(c):                                                                    #
     c.roll('harp',R,'D3 A3 D4 F#4 A4 D5',3,.34,sp=.045);c.p('basP',R,'D2',2,.42)
     # the question once more, slowly: first the clarinet, low; then the violins, and the answer
     c.tune('clar',k(929),'E4:1.5 D4:1.5 F#4:2 A4:1 B4:2.7',.27,arc=((0,.7),(.7,1.),(1,.6)))
-    c.m.leg('vlnS',[(c.T(k(b)),d*BEAT,x) for b,d,x in((938,1.5,'E5'),(939.5,1.5,'D5'),(941,2,'F#5'),(943,1,'A5'),(944,2.8,'B5'))],.38,arc=((0,.7),(.7,1.1),(1,.7)),rel=.4);c.m.leg('vlnS',[(c.T(k(b)),d*BEAT,x) for b,d,x in((947,1,'G5'),(948,1,'B5'),(949,2,'D6'),(951,1,'D5'),(952,1,'F#5'),(953,1.5,'E5'),(954.5,1.5,'A5'),(956,4.5,'D5'))],.40,arc=((0,.8),(.25,1.15),(.6,.9),(1,.25)),rel=1.6)
+    c.m.leg('vlnS',[(c.T(k(b)),d*BEAT,x) for b,d,x in((938,1.5,'E5'),(939.5,1.5,'D5'),(941,2,'F#5'),(943,1,'A5'),(944,2.8,'B5'))],.28,arc=((0,.7),(.7,1.1),(1,.7)),rel=.4);c.m.leg('vlnA',[(c.T(k(b)),d*BEAT,x) for b,d,x in((938,1.5,'E5'),(939.5,1.5,'D5'),(941,2,'F#5'),(943,1,'A5'),(944,2.8,'B5'))],.26,arc=((0,.7),(.7,1.1),(1,.7)),rel=.4)
+    c.m.leg('vlnS',[(c.T(k(b)),d*BEAT,x) for b,d,x in((947,1,'G5'),(948,1,'B5'),(949,2,'D6'),(951,1,'D5'),(952,1,'F#5'),(953,1.5,'E5'),(954.5,1.5,'A5'),(956,4.5,'D5'))],.30,arc=((0,.8),(.25,1.15),(.6,.9),(1,.25)),rel=1.6);c.m.leg('vlnA',[(c.T(k(b)),d*BEAT,x) for b,d,x in((947,1,'G5'),(948,1,'B5'),(949,2,'D6'),(951,1,'D5'),(952,1,'F#5'),(953,1.5,'E5'),(954.5,1.5,'A5'),(956,4.5,'D5'))],.28,arc=((0,.8),(.25,1.15),(.6,.9),(1,.25)),rel=1.6)
     c.tune('flu',k(941),'D5:2 E5:1 F#5:3',.24);c.tune('clar',k(947),'B4:2 G4:2 F#4:2 G4:3 F#4:4',.24,arc=((0,.7),(.4,1),(1,.2)));c.tune('horn',k(949),'D4:2 A3:2 C#4:3 D4:4',.27,arc=((0,.6),(.4,1),(1,.2)),rel=1.2)
     HP=[(929,932,'D4 F#4 A4 D5','D2'),(932,935,'D4 F#4 B4 D5','B1'),(935,938,'D4 G4 B4 D5','G1'),(938,941,'D4 F#4 A4 D5','D2'),(941,944,'D4 F#4 B4 D5','B1'),(944,947,'D4 G4 B4 F#5','G1'),(947,949,'E4 G4 B4 E5','E2'),(949,951,'D4 G4 B4 D5','G1'),(951,953,'D4 F#4 A4 D5','A1'),(953,956,'E4 G4 C#5 E5','A1'),(956,958,'D4 F#4 A4 D5','D2')]
     for b,e,ch,lo in HP:

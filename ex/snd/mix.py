@@ -12,7 +12,7 @@ SR=48000;A=argparse.ArgumentParser();A.add_argument('score');A.add_argument('hit
 N=int(a.len*SR);rng=np.random.default_rng(12);ONLY=a.only.split(',') if a.only else None;on_=lambda k:ONLY is None or k in ONLY
 db=lambda x:10**(x/20);T_=np.arange(N)/SR
 # ---- single sounds: loudness (first 125 ms, weighted like the ear, dB) when the thing is one arm's length away
-LEV=dict(idx=-37.5,pins=-32,pinsup=-28,feel=-33,clamp=-35,key=-30,touch=-23.5,fall=-38,trig=-37,hook=-26.5,hang=-28.5,land=-23,press=-37,card=-38.5,pick=-43,tap=-42,send=-43,lamp=-21.5,bulb=-31,lift=-30,put=-25,slide=-32,plate=-31,cut=-31,key_in=-28,clamped=-23,turnkey=-32,photo=-31.5,away=-30,cup=-29.5,tooth=-37,bevel=-46,shutter=-29,snip=-32)
+LEV=dict(idx=-37.5,pins=-32,pinsup=-28,feel=-33,clamp=-35,key=-30,touch=-23.5,fall=-38,trig=-37,hook=-26.5,hang=-28.5,land=-23,press=-37,card=-38.5,pick=-43,tap=-42,send=-43,lamp=-24,bulb=-31,lift=-30,put=-25,slide=-32,plate=-31,cut=-31,key_in=-28,clamped=-23,turnkey=-32,photo=-31.5,away=-30,cup=-29.5,tooth=-37,bevel=-46,shutter=-29,snip=-32)
 J=json.load(open(a.hits+'/hits.json'));_h={};_last={}
 def energy(x,c):
     y=np.zeros((SR//2,2));k=x[max(0,c-int(.05*SR)):c+int(.3*SR)];o=int(.1*SR)-min(c,int(.05*SR));y[o:o+len(k)]=k[:SR//2-o];return 10*math.log10((loud.k(y)[int(.09*SR):int(.225*SR)]**2).sum(1).mean()+1e-12)
@@ -60,7 +60,7 @@ if on_('sfx'):
         if k=='down':k='touch';g-=3
         if r>5 and k in('idx','pins','pinsup','feel','clamp','press'):g-=12*math.log10(r/5)
         if k in('idx','pins','pinsup','card','pick') and t-last.get(k,-9)<.022:continue
-        if k=='land' and (n_:=crowd(t))>1:g-=2.5 if n_<3 else 5.5                           # a whole answer dropping in under the voice that reads it
+        if k=='land' and (n_:=crowd(t))>1:g-=2.5 if n_<3 else 8.                           # a whole answer dropping in under the voice that reads it
         if k in('card','pick') and t-last.get(k,-9)<.12:g-=3.5
         if k in('lamp','touch','photo','bulb'):g=max(g,{'lamp':-5.5,'touch':-6.,'photo':-1.,'bulb':-6.}[k])
         last[k]=t
@@ -167,7 +167,7 @@ if on_('amb'):
                 x,o=get('land',li[w][v]);imp=np.zeros((m,2));c=rng.poisson(26*d);imp[rng.integers(0,int(d*SR),c),rng.integers(0,2,c)]=rng.lognormal(-.5,.6,c);far+=np.stack([fftconvolve(imp[:,h],x[:,h])[:m] for h in(0,1)],1)
         far=sosfilt(butter(2,[260,3400],'band',fs=SR,output='sos'),far,axis=0)
         env=lambda P_:np.interp(np.arange(m)/SR,[p[0]*d for p in P_],[p[1] for p in P_])[:,None]
-        y=sosfilt(butter(1,6500,'low',fs=SR,output='sos'),y,axis=0);y=level(y,-31)*(env([(0,.8),(.03,1),(.35,.8),(.8,.35),(1,.25)]) if i=='F1' else 1.)*H0+level(far,-35)*(env([(0,.25),(.35,.8),(.7,1),(1,.9)]) if i=='F1' else .8)*H0
+        y=sosfilt(butter(1,6500,'low',fs=SR,output='sos'),y,axis=0);y=level(y,-34)*(env([(0,.7),(.03,.9),(.35,.8),(.8,.35),(1,.25)]) if i=='F1' else 1.)*H0+level(far,-35)*(env([(0,.25),(.35,.8),(.7,1),(1,.9)]) if i=='F1' else .8)*H0
         fd=np.interp(np.arange(m)/SR,[0,.06,d-.04,d+.02,d+1.2],[0,1,1,0,0])[:,None];j=int(x0*SR);z=(y*fd)[:N-j].astype(np.float32);B['amb'][j:j+len(z)]+=z
         x=level(loop(AIR('wind.wav'),d+1.2,rng.uniform(0,4),hi=1500),-41);B['amb'][j:j+m]+=(x[:m]*(env([(0,.3),(.5,.9),(1,1.)]) if i=='F1' else 1.)*fd)[:N-j].astype(np.float32)
 # ---- the gallery answers
@@ -183,10 +183,10 @@ if on_('mus'):
 v=np.abs(B['nar']).max(1);on=(maximum_filter1d(v,int(.42*SR))>.018).astype(np.float32);on=uniform_filter1d(uniform_filter1d(on,int(.22*SR)),int(.18*SR))
 duck=lambda d:(10**(-d*on/20))[:,None]
 ride=np.ones(N)                                                                                                                 # two big climbs over the landscape stay under the voice until its last word there
-for id_,P_ in(('F1',(0,-3.,-3.,-5.)),('F3',(0,-3.,-4.5,-4.5))):
-    _f=ev.S.by[id_];_e=max(z[2] for l in ev.TL['lines'] for z in l['words'] if z[1]<_f['t1']);ride*=db(np.interp(T_,[_f['t0'],_f['t0']+min(3.75,(_e-_f['t0'])/2),_e-2,_e,_e+.3],[*P_,0]))
+for id_,P_,end in(('F1',(0,-3.5,-4.,-7.),0.),('F3',(0,-3.,-5.,-6.),-3.5)):                                                        # end: how loud it is afterwards (the second one only leads to a cut)
+    f_=ev.S.by[id_];e_=max(z[2] for l in ev.TL['lines'] for z in l['words'] if z[1]<f_['t1']);ride*=db(np.interp(T_,[f_['t0'],f_['t0']+min(3.75,(e_-f_['t0'])/2),e_-2,e_,e_+.3,f_['t1']+.5,f_['t1']+3.],[*P_,end,end,0]))
 ride=ride[:,None].astype(np.float32)
-STEM=dict(nar=B['nar'],mus=B['mus']*duck(5.5)*ride,sfx=B['sfx']*duck(3.),amb=B['amb']*duck(4.));mix=sum(STEM.values());fo=int(1.2*SR);e=int(a.len*SR);mix[e-fo:e]*=np.linspace(1,0,fo)[:,None]**1.5
+STEM=dict(nar=B['nar'],mus=B['mus']*duck(5.5)*ride,sfx=B['sfx']*duck(4.5),amb=B['amb']*duck(4.));mix=sum(STEM.values());fo=int(1.2*SR);e=int(a.len*SR);mix[e-fo:e]*=np.linspace(1,0,fo)[:,None]**1.5
 L=loud.lufs(mix) if ONLY is None else -16.;g=db(-16-L);mix=mix*g
 # highest points: a limiter that looks 4 ms ahead, measured four times as finely
 from scipy.signal import resample_poly
