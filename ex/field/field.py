@@ -92,6 +92,8 @@ def fogmix(nt,shader,f,v=None):
     v=v or vals(nt);m=nd(nt,'MixShader');nt.links.new(f.o,m.inputs[0]);nt.links.new(shader,m.inputs[1]);e=nd(nt,'Emission');nt.links.new(hazecol(nt,v),e.inputs[0]);nt.links.new(e.outputs[0],m.inputs[2]);o=nd(nt,'OutputMaterial');nt.links.new(m.outputs[0],o.inputs[0])
 FAR0,FAR1=700.,2300.                                                            # between these distances single machines go over into an even glow
 DEEP,PALE=(1.,.45,.045),(1.,.54,.12)                                            # its colour where it is weak and where it is strong
+NEARC,NEARD=(1.22,.735,.30),(450.,20000.)                                          # close by it has the colour of machines that can still be told apart; from where to where it turns golden
+def golden(v,d):return maxi(smooth(d.m('LOGARITHM',d,10.),*(math.log10(q) for q in NEARD)),smooth(v['camz'],50.,260.))      # and from high up all of it is golden
 GL=dict(A=.034,B=.0042,D=.03,r1=.42,r3=.80,gl=.55,dot=5.5)                      # level seen from above, more at a flat angle; the darkest machine, the darkest block; share of the glitter, its spacing in dots of the picture
 def cells(nt,x,y):
     "which machine stands at x, y: block, place in the row, row"
@@ -113,7 +115,7 @@ def group_far(G=None):
     for k,wt in((k0,1.-f),(k0+1.,f)):
         vo=nd(G,'TexVoronoi',feature='F1',voronoi_dimensions='2D');G.links.new(P_,vo.inputs['Vector']);G.links.new(k.m('POWER',2.,-k).o,vo.inputs['Scale']);u=xyz(G,vo.outputs['Color'])[0];q=smooth(S(G,vo.outputs['Distance']),.12,.40,1.,0.)*(u**3.)*(4/.23)*wt;G2=q if G2 is None else G2+q
     g=g*(1.+tiny*smooth(sn,.05,.20)*GL['gl']*(G2-1.))
-    steep=GL['A']+GL['B']*((sn+GL['D'])**(-1.));g=g*steep*v['avg'];m=nd(G,'Mix',data_type='RGBA');G.links.new(smooth(g/GL['A'],.5,4.).o,m.inputs[0]);m.inputs[6].default_value=(*DEEP,1);m.inputs[7].default_value=(*PALE,1)
+    steep=GL['A']+GL['B']*((sn+GL['D'])**(-1.));g=g*steep*v['avg'];m=nd(G,'Mix',data_type='RGBA');G.links.new(smooth(g/GL['A'],.5,4.).o,m.inputs[0]);m.inputs[6].default_value=(*DEEP,1);m.inputs[7].default_value=(*PALE,1);m2=nd(G,'Mix',data_type='RGBA');G.links.new(golden(v,d).o,m2.inputs[0]);m2.inputs[6].default_value=(*NEARC,1);G.links.new(m.outputs[2],m2.inputs[7]);m=m2      # close by like the machines that can still be told apart, further away more and more golden
     c=nd(G,'VectorMath',operation='SCALE');G.links.new(m.outputs[2],c.inputs[0]);G.links.new(g.o,c.inputs['Scale']);G.links.new(c.outputs[0],o.inputs['C']);G.links.new(smooth(d,FAR0,FAR1).o,o.inputs['k']);return G
 GF=group_far();GM=group_machine()
 def m_machine(name):
@@ -190,7 +192,8 @@ def m_glow(name,strength,far,colour=LAMP):
     m,nt=newmat(name);g=nd(nt,'Group');g.node_tree=GM;e=nd(nt,'Emission');e.inputs[0].default_value=(*colour,1);v=vals(nt);d=S(nt,nd(nt,'CameraData').outputs['View Distance']);on=S(nt,g.outputs['on'])
     st=smooth((v['camz']-LZ)/maxi(d,1.),.08,.32)                                 # looking down on the rows they no longer stand one behind the other
     up=1.+1.3*smooth(v['camz'],80.,600.)                                        # and from higher up the lamps are nearly all there is to see
-    if far:nt.links.new((on*strength*(1.+2.65*st)*up).o,e.inputs[1])
+    if far:
+        nt.links.new((on*strength*(1.+2.65*st)*up).o,e.inputs[1]);mc=nd(nt,'Mix',data_type='RGBA');nt.links.new(golden(v,d).o,mc.inputs[0]);mc.inputs[6].default_value=(*NEARC,1);mc.inputs[7].default_value=(*colour,1);nt.links.new(mc.outputs[2],e.inputs[0])
     else:                                                                       # single lamps are white-hot near by; from far away, row behind row, they must not add up to white
         q=smooth(d,110.,430.);nt.links.new((on*strength*(1.-.74*q*(1.-st))*up).o,e.inputs[1]);mc=nd(nt,'Mix',data_type='RGBA');nt.links.new(q.o,mc.inputs[0]);mc.inputs[6].default_value=(*colour,1);mc.inputs[7].default_value=(1.,.50,.09,1);nt.links.new(mc.outputs[2],e.inputs[0])
     sh=e.outputs[0]
