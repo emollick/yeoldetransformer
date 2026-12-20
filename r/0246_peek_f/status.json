@@ -1,0 +1,14 @@
+{
+ "code": 0,
+ "seconds": 18.4,
+ "cmd": [
+  "C:\\cth\\explainer\\py\\Scripts\\python.exe",
+  "C:\\cth\\explainer\\src/ex/peek.py",
+  "C:\\cth\\explainer/frp",
+  "C:\\cth\\explainer\\res\\0246_peek_f/peek_f.mp4",
+  "--shots",
+  "01b,01c,04a,05c,05d,06b,07a,07b,07c,11z,11Z1,12a,12b,12c,12d,13a,13b,13c,13d,13e",
+  "--kb",
+  "1000"
+ ]
+}
