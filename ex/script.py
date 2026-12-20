@@ -53,7 +53,7 @@ LINES=[
 ('11e',"Making something up like that is called hallucinating. But the machine did exactly what it does when it's right. It looked back, worked out the scores and picked the highest one. No part of it checks whether the answer is true."),
 ('11h',"That's why it helps to send the photo, or to let a chatbot look things up. Then what it needs is there in its context window, and attention can find it."),
 # 12. How big the big ones are
-('12a',"Attention and the neurons that come after it are called a layer. This machine has one. GPT-3 has ninety-six, and each one works on the numbers that come out of the one before. It's far bigger, too. To build it in brass, you'd need two hundred and forty million of these machines. With room to walk round them, they'd cover Wales."),
+('12a',"Attention and the neurons that come after it are called a layer. This machine has one. GPT-3 has ninety-six, and each one works on the numbers that come out of the one before. They're far bigger, too. To build GPT-3 in brass, you'd need two hundred and forty million of these machines. With room to walk round them, they'd cover Wales."),
 ('12b',"Even the big ones only ever work out the next word. That's enough to tell from a photo that the tea's hot, and some of them have passed a law exam that way. Nobody can properly explain how they do it, because there's far too much going on inside a model that big to follow it one pulley at a time."),
 # 13. Morning
 ('13a',"It's morning, and the tea's been standing here all night. Is the tea hot?"),

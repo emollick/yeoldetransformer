@@ -875,7 +875,7 @@ def l12a(F,Q):
     if g>0:shade(F,x-S_.wd/2,y-36,x+S_.wd/2,y+8,.62*g,46.);put(F,S_,x,y,g,.5)
     g=Q.f(w('12a','neurons')+.05,.25,.3);x,y=N[2]+34,(N[1]+N[3])/2+10;S_=text('neurons',42,'oi',CREAM)
     if g>0:shade(F,x,y-36,x+S_.wd,y+8,.74*g,46.);put(F,S_,x,y,g)
-Term(w('12a','layer')-.15,w('12a',"it's")-.35,'Layer',('attention, and the neurons','that come after it'),('1',''),('96',''),tr=w('12a','one')-.2)
+Term(w('12a','layer')-.15,w('12a',"they're")-.35,'Layer',('attention, and the neurons','that come after it'),('1',''),('96',''),tr=w('12a','one')-.2)
 Lines(a('12b')-.62,[(w('12a','two')-.15,'240,000,000','machines like this one'),(w('12a','wales')-.15,'20,779 km\u00b2','the area of Wales')])
 # --- 13: the whole machine once more, with the names its parts have in a language model, and how many of them there are in GPT-3 (Brown and others, 2020)
 #        part in the room, writing (x, y of the name), the end of the line at the writing, name, what it is, how many

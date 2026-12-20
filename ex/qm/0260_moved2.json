@@ -1,0 +1,1 @@
+{"cmd": ["{PY}", "{SRC}/ex/moved.py", "{SRC}/ex/data/film_before2.json", "{B}/frp", "--res", "960x540", "--spp", "24", "--mb", "1", "--do"], "gpu": 0, "t": 900, "prio": 1, "env": {"EX_NODE": "{NODE}"}, "after": "0237_pre_c"}
