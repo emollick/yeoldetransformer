@@ -586,7 +586,7 @@ RODZ=lambda i:.22+.04*i
 def rodnotes(F,Q,al,x,tx=34):
     "the eight rods that lead to the wall: the lower four come from the dials, the upper four from the newest word. x: where they are marked (metres)"
     if al<=0:return
-    for i0,i1,s_,c in((4,7,'four from the newest word',GOLD),(0,3,'four from the dials',CREAM)):
+    for i0,i1,s_,c in((0,3,'from the dials',GOLD),(4,7,'from the newest word',CREAM)):
         A,B=Q.p((x,-.12,RODZ(i1)+.012)),Q.p((x,-.12,RODZ(i0)-.012))
         if not(A and B and 40<A[0]<1760):continue
         line(F,(A[0]+12,A[1]),(A[0],A[1]),2.2,c,al,.5);line(F,(A[0],A[1]),(B[0],B[1]),2.2,c,al,.5);line(F,(B[0],B[1]),(B[0]+12,B[1]),2.2,c,al,.5);S_=text(s_,tx,'oi',c);ym=(A[1]+B[1])/2+tx*.32;xx=A[0]-18-S_.wd
@@ -599,7 +599,7 @@ def l08b(F,Q):
         t0=w('08a',k)-.05;q=al*sm((Q.t-t0)/.25);X0,Y0=236,350+232*j
         if q>0:shade(F,X0-130,Y0-90,X0+130,Y0+130,.55*q,60.);put(F,plate('main',v,190.),X0,Y0,q);put(F,plate('main',v,190.,1),X0,Y0,q*max(0.,1-max(0.,Q.t-t0-.4)/.8)**1.6)
 def num_card(t0,t1,n,words,**k):return Lines(t1,[(t0,n,words)],size=60,**k)
-num_card(w('08a','is')-.10,a('08b')-.66,'96','weights')
+num_card(w('08a','working')+.05,a('08b')-.58,'96','weights')
 @lab('08e')
 def l08e(F,Q):rodnotes(F,Q,Q.f(Q.t0+.04,.15),-2.40,40)
 W1R=lambda h:model('main')['W1'][h]

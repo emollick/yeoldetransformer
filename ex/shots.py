@@ -269,7 +269,7 @@ shot('07k',t,path([(t,[-3.80,-2.45,2.05,-3.57,-.06,1.99,35.5,0,0]),(t9,[-3.60,-1
 WHEEL=lambda k:[-2.72-.030*k,-.215,2.42-.008*k,-3.36,-.130,2.195,58,.655-.030*k,4.];WLAMP=[dict(p=[-3.0,-1.7,3.4],a=[-3.36,-.12,2.2],w=40,deg=20),dict(p=[-2.2,-.3,2.9],a=[-3.36,-.12,2.2],w=14,deg=22)]
 def word_(e,k,q=1.):"the pins of place k drop at the film time e, the disc turns for q beats";return [[e-.10,11*C+k-.06,'lin'],[e,11*C+k,'lin'],[e+.03,11*C+k+.05,'lin'],[e+.03+q*BEAT,11*C+k+.39,'lin']]
 t=t9;t9=y('is')-.18;b0=snap(y('this')+.2,1);l0,l1=y('lift')-.05,y('off')+.14
-shot('07l',t,two(t,t9,WHEEL(0),WHEEL(1),'lin'),K('main',[[t,11*C+9.40,'lin'],[b0-.36,11*C+9.45,'lin'],[b0,11*C+9.5,'lin']]+word_(b0,9.5,1.75)[2:]+[[l1,11*C+9.93,'lin'],[l1+.06,11*C+9.95,'lin'],[l1+.40,11*C+10.0,'lin']]+word_(b0+4*BEAT,10.5,1.)+word_(b0+6*BEAT,11.5,1.)[:3]+[[t9,11*C+11.5+.05+.34*(t9-b0-6*BEAT-.03)/BEAT]],lift=[[l0,0.],[l1,.045]],hw=11*C+9.895),lv=dict(attention=.45),sp=WLAMP)
+shot('07l',t,two(t,t9,WHEEL(0),WHEEL(1),'lin'),K('main',[[t,11*C+9.40,'lin'],[b0-.36,11*C+9.45,'lin'],[b0,11*C+9.5,'lin']]+word_(b0,9.5,1.75)[2:]+[[l1,11*C+9.93,'lin'],[l1+.06,11*C+9.95,'lin'],[l1+.40,11*C+10.0,'lin']]+word_(b0+4*BEAT,10.5,1.)+word_(b0+6*BEAT,11.5,1.)[:3]+[[t9,11*C+11.5+.05+.34*(t9-b0-6*BEAT-.03)/BEAT]],lift=[[l0,0.],[l1,.045]],up=.4,hw=11*C+9.895),lv=dict(attention=.45),sp=WLAMP)
 t=t9;t9=y('is',3)-.15
 answer('07m',t,t9,'tea0',[(y('is'),0,'IS'),(y('the',2),1,'THE'),(y('tea'),2,'TEA'),(y('hot'),3,'HOT'),(y('hot')+.40,4,'?'),(y('the',3),8,'THE'),(y('egg'),9,'EGG'),(y('is',2),10,'IS'),(y('perhaps'),11,'PERHAPS'),(y('hungry'),12,'HUNGRY')],o=dict(lift=.045),p=dict(bulbs='w'))
 t=t9;t9=y('it',2)-.14
@@ -282,7 +282,7 @@ shot('07p',t,two(t,t9,[-7.05,-1.55,2.22,-5.45,.12,1.30,34,0,0],[-7.12,-1.72,2.30
 y=lambda x,n=1:w('08a',x,n)
 t=t9;t9=y('so')-.12
 b0=snap(y('back')+.12,1)
-shot('08a',t,two(t,t9,WHEEL(.6),WHEEL(1.),'lin'),K('main',[[t,11*C+9.5,'lin']]+word_(b0,9.5,.85)[1:]+[[t9,11*C+9.90]],lift=[[y('put')-.05,.045],[y('back')+.05,0.]]),lv=dict(attention=.45),sp=WLAMP)
+shot('08a',t,two(t,t9,WHEEL(.6),WHEEL(1.),'lin'),K('main',[[t,11*C+9.5,'lin']]+word_(b0,9.5,.85)[1:]+[[t9,11*C+9.90]],lift=[[y('put')-.05,.045],[y('back')+.05,0.]],up=.4),lv=dict(attention=.45),sp=WLAMP)
 # the dials take in TEA and HOT, the ring goes on to the end; then along the eight rods to the foot of the wall
 t=t9;t9=y('for')-.30;g1,g2=snap(y('tea')+.05,.5),snap(y('hot')+.05,.5);u=y('but')
 shot('08b',t,path([(t,[-3.86,-1.74,.98,-3.72,-.3,.46,34,0,0]),(u-.1,[-3.72,-1.62,.96,-3.62,-.3,.455,34,0,0]),(u+2.4,[-3.02,-1.62,.86,-2.75,-.1,.48,33,0,0]),(t9,[-2.42,-1.80,1.18,-2.18,0,1.02,31,0,0])],.35),K('main',[[t,11*C+7.95,'lin'],[g1-.06,11*C+8.45,'lin'],[g1,11*C+8.5,'lin'],[g1+.40,11*C+8.89,'lin'],[g2-.06,11*C+9.45,'lin'],[g2,11*C+9.5,'lin'],[g2+.75,11*C+9.89,'lin'],[g2+.95,11*C+9.95,'lin'],[t9-.7,11*C+16.885],[t9,11*C+16.89]]),lv=dict(attention=1.,wall1=.75),sp=[dict(p=[-4.4,-2.8,1.9],a=[-3.4,-.3,.4],w=70,deg=40),dict(p=[-3.2,-2.4,1.5],a=[-2.2,-.1,.6],w=48,deg=46,lv=[[u+.8,0.],[u+2.4,1.]])])
