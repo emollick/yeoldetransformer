@@ -1,0 +1,33 @@
+00:00.391  blend            | Read blend: "C:\cth\explainer\scene\base2.blend"
+twins 795 objects 9238 gpu True ready 2.1 s
+cup 60 steam 6
+00:07.641  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10a_446.04.jpg'
+P 10a 446.04 2.25 2.66 7
+00:08.656  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10a_447.79.jpg'
+P 10a 447.79 0.1 0.48 7
+00:09.203  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10a_449.54.jpg'
+P 10a 449.54 0.1 0.44 7
+00:26.391  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10b_449.71.jpg'
+P 10b 449.71 15.91 1.29 7
+00:27.094  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10b_451.67.jpg'
+P 10b 451.67 0.18 0.51 7
+00:28.328  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10b_453.67.jpg'
+P 10b 453.67 0.23 1.01 2513
+00:35.781  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10c_453.83.jpg'
+P 10c 453.83 6.05 1.39 7
+00:37.609  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10c_455.21.jpg'
+P 10c 455.21 0.91 0.91 7
+00:39.547  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10c_456.58.jpg'
+P 10c 456.58 1.07 0.86 6
+00:43.094  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10d_456.75.jpg'
+P 10d 456.75 2.15 1.41 137
+00:44.172  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10d_458.00.jpg'
+P 10d 458.0 0.17 0.92 127
+00:45.359  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10d_459.21.jpg'
+P 10d 459.21 0.17 1.02 58
+00:54.203  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10e_459.38.jpg'
+P 10e 459.38 7.29 1.55 7
+00:56.297  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10e_460.42.jpg'
+P 10e 460.42 0.71 1.39 1823
+00:57.594  render           | Saved: 'C:\cth\explainer\res\0204_v3_f\10e_461.42.jpg'
+P 10e 461.42 0.25 1.06 1200
