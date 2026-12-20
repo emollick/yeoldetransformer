@@ -25,7 +25,7 @@ Every program says at its top how it is started. After a change in `shots.py`: `
 
 **Another computer renders.** `svc.py` runs there, fetches this branch, works through the jobs in `q/` and sends small results back on the branch `explainer-out`. A computer with hours of its own has a `machine.json` and takes its jobs from `qm/`. Its docstring has the rest. The finished film is too big for that branch: `ship.py` puts it into the release `pieces` of the private repository cthulhu-film-work; fetch it from there and delete it.
 
-**A small moving preview.** `render.py` with `--res 960x540 --cap 24 --thr .05 --step 2` makes every second picture of the film at a quarter of the size in about two hours (`--cap` keeps the samples down in the shots that ask for more), `comp.py` with `--holes` repeats the picture before a missing one and draws the labels as in the finished film. A second run with `--step 1` fills the gaps.
+**A small moving preview.** `render.py` with `--res 960x540 --cap 24 --thr .05 --step 2` makes every second picture of the film at a quarter of the size in about two hours (`--cap` keeps the samples down in the shots that ask for more), `comp.py` with `--holes` repeats the picture before a missing one and draws the labels as in the finished film. A second run with `--step 1` fills the gaps. While that is running, `peek.py FR OUT.mp4 --t0 s --t1 s` makes a quick film of the pictures that are already there (no labels; the name of the shot and the time stand in the corner), so a mistake shows hours earlier.
 
 ## What differs from `am/`
 

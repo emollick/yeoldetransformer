@@ -490,10 +490,10 @@ def c12(c):                                                                    #
         while b<b1-.05:
             g=float(np.interp(b,[z[0] for z in arc],[z[1] for z in arc])) if arc else 1;c.p(k1 if i%8<4 else k2,b,[F[i%8]+o],.5 if k1=='harp' else .25,v*g*(1.15 if i%8 in(0,4) else .92));b+=.25;i+=1
     c.strings([(a,'D3 A3 D4 F#4'),(l,'G2 D3 B3 D4')],.14,end=R2(f)+.3,arc=[(a,.5),(l,1),(f,.7)],att=.5);b=R2(l,1);layer(b,R2(f),'harp','vlaP',-12,.24);c.p('basP',b,'G1',1.4,.32);c.p('basP',b+2,'D2',1.2,.26)
-    # the climb: every few beats there are more of them, until Wales
-    top=W('12a','wales',r=4);b=R2(f);e=R2(s_('12b'),4);u=(top-b)/25.75;Z=[R2(b+x*u,4) for x in(0,4,8,12,14.5,17.5,20,22.5)]+[top,top+1.1]
-    CH=['D2 A2 F#3 D4 A4','B1 A2 F#3 D4 B4','G1 B2 G3 D4 B4','A1 E3 A3 E4 C#5','B1 F#3 B3 F#4 D5','G1 G3 B3 G4 D5','Bb1 F3 Bb3 F4 D5','C2 G3 C4 G4 E5','D2 B3 D4 B4 G5','D2 A3 D4 A4 F#5'];P=list(zip(Z,CH));V=[(b,.75),(Z[3],.95),(top,1.35),(e,1.05)]
-    c.strings(P,.34,end=e-.1,arc=[(b,.25),(Z[1],.4),(Z[3],.65),(Z[5],.85),(Z[7],1.),(top-.4,1.12),(top,1.3),(top+1.5,1.15),(e-.1,1.)],att=.8,rel=2.2);LO=[(z,ch.split()[0]) for z,ch in P[:9]];c.m.leg('basA',[(c.T(z),((LO[i+1][0] if i+1<len(LO) else e)-z)*BEAT,x) for i,(z,x) in enumerate(LO) if i>2],.42,arc=((0,.6),(.8,1.1),(1,1.)),xf=.15,rel=2.)
+    # the climb: every few beats there are more of them, until Wales; the full chord comes when the last word is out, and then nobody speaks for five beats
+    top=R2(L1('12a')+.5,1);b=R2(f);e=R2(s_('12b'),4);u=(top-b)/25.75;Z=[R2(b+x*u,4) for x in(0,4,8,12,14.5,17.5,20,22.5)]+[top,top+2.]
+    CH=['D2 A2 F#3 D4 A4','B1 A2 F#3 D4 B4','G1 B2 G3 D4 B4','A1 E3 A3 E4 C#5','B1 F#3 B3 F#4 D5','G1 G3 B3 G4 D5','Bb1 F3 Bb3 F4 D5','C2 G3 C4 G4 E5','D2 B3 D4 B4 G5','D2 A3 D4 A4 F#5'];P=list(zip(Z,CH));V=[(b,.75),(Z[3],.95),(top,1.35),(e-1.5,1.1),(e,.6)]
+    c.strings(P,.34,end=e-.1,arc=[(b,.25),(Z[1],.4),(Z[3],.65),(Z[5],.85),(Z[7],1.),(top-.4,1.12),(top,1.3),(top+2.,1.2),(e-1.5,1.),(e-.1,.6)],att=.8,rel=2.2);LO=[(z,ch.split()[0]) for z,ch in P[:9]];c.m.leg('basA',[(c.T(z),((LO[i+1][0] if i+1<len(LO) else e)-z)*BEAT,x) for i,(z,x) in enumerate(LO) if i>2],.42,arc=((0,.6),(.8,1.1),(1,1.)),xf=.15,rel=2.)
     NS={6:['F5','D5','G5','Bb5','C6'],7:['G5','E5','A5','C6','D6']}
     for j,(z,ch) in enumerate(P[:9]):
         y=P[j+1][0] if j<8 else e-.1;v=j/8;x=ch.split()[0];ns=NS.get(j,Q);q=z
@@ -509,9 +509,9 @@ def c12(c):                                                                    #
     for j,x,v in((3,'A2',.12),(4,'B2',.16),(5,'G2',.22),(6,'Bb2',.28),(7,'C3',.36)):c.m.n('timpR',c.T(Z[j]),x,(Z[j+1]-Z[j])*BEAT,v,att=.3,rel=.25,swell=[(0,.75),(1,1.15)])
     c.m.n('timpR',c.T(top),'D3',(e-top-.3)*BEAT,.40,att=.05,rel=1.4,swell=[(0,1),(.5,.5),(1,.25)]);c.p('timp',top,'D3',2,.42);pk=[q for q in BK.get('cym') if q['m']==61][0]['top'];c.m.n('cym',c.T(top)-pk+.05,61,9,.36,hum=0);c.p('cym',top,[64],6,.26)
     D=lambda j,k=1:Z[j+k]-Z[j]
-    c.m.leg('horn',[(c.T(Z[3]),D(3)*BEAT,'E4'),(c.T(Z[4]),D(4)*BEAT,'F#4'),(c.T(Z[5]),D(5)*BEAT,'G4'),(c.T(Z[6]),D(6)*BEAT,'F4'),(c.T(Z[7]),D(7)*BEAT,'G4'),(c.T(top),1.1*BEAT,'B4'),(c.T(top+1.1),(e-top-1.2)*BEAT,'A4')],.48,arc=((0,.5),(.7,1.05),(1,1.)),rel=1.6,g=1.2)
+    c.m.leg('horn',[(c.T(Z[3]),D(3)*BEAT,'E4'),(c.T(Z[4]),D(4)*BEAT,'F#4'),(c.T(Z[5]),D(5)*BEAT,'G4'),(c.T(Z[6]),D(6)*BEAT,'F4'),(c.T(Z[7]),D(7)*BEAT,'G4'),(c.T(top),2.*BEAT,'B4'),(c.T(top+2.),(e-top-2.1)*BEAT,'A4')],.48,arc=((0,.5),(.7,1.05),(1,1.)),rel=1.6,g=1.2)
     c.m.leg('horn',[(c.T(Z[4]),D(4)*BEAT,'B3'),(c.T(Z[5]),D(5)*BEAT,'D4'),(c.T(Z[6]),D(6)*BEAT,'Bb3'),(c.T(Z[7]),D(7)*BEAT,'C4'),(c.T(top),(e-top-.1)*BEAT,'D4')],.44,arc=((0,.6),(.7,1.05),(1,1.)),rel=1.6,pan=-.1)
-    c.m.leg('tbn',[(c.T(Z[6]),D(6)*BEAT,'D3'),(c.T(Z[7]),D(7)*BEAT,'E3'),(c.T(top),1.1*BEAT,'G3'),(c.T(top+1.1),(e-top-1.2)*BEAT,'F#3')],.40,arc=((0,.5),(.6,1.),(1,.95)),rel=1.4);c.m.leg('tuba',[(c.T(Z[6]),D(6)*BEAT,'Bb1'),(c.T(Z[7]),D(7)*BEAT,'C2'),(c.T(top),(e-top-.1)*BEAT,'D2')],.38,arc=((0,.5),(.6,1.),(1,.9)),rel=1.4)
+    c.m.leg('tbn',[(c.T(Z[6]),D(6)*BEAT,'D3'),(c.T(Z[7]),D(7)*BEAT,'E3'),(c.T(top),2.*BEAT,'G3'),(c.T(top+2.),(e-top-2.1)*BEAT,'F#3')],.40,arc=((0,.5),(.6,1.),(1,.95)),rel=1.4);c.m.leg('tuba',[(c.T(Z[6]),D(6)*BEAT,'Bb1'),(c.T(Z[7]),D(7)*BEAT,'C2'),(c.T(top),(e-top-.1)*BEAT,'D2')],.38,arc=((0,.5),(.6,1.),(1,.9)),rel=1.4)
     for k,o,v in(('vlnA',0,.54),('vlnA',-12,.46),('vlnS',0,.30)):
         h=D(5)/2;c.m.leg(k,[(c.T(z),d*BEAT,M(x)+o) for z,d,x in((Z[3],D(3),'E5'),(Z[4],D(4),'F#5'),(Z[5],h,'A5'),(Z[5]+h,h,'B5'),(Z[6],D(6),'Bb5'),(Z[7],D(7),'C6'),(top,e-top-.1,'D6'))],v,arc=((0,.55),(.5,.85),(.82,1.15),(1,1.)),xf=.12,rel=2.2)
     for i,x in enumerate(A):z=top+i*.28;c.p('bell',z,[M(x)+12],2,.42);c.p('vib',z,x,1.5,.42);c.p('harp',z,[M(x),M(x)-12],2,.46)

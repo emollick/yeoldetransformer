@@ -183,10 +183,18 @@ if on_('mus'):
 v=np.abs(B['nar']).max(1);on=(maximum_filter1d(v,int(.42*SR))>.018).astype(np.float32);on=uniform_filter1d(uniform_filter1d(on,int(.22*SR)),int(.18*SR))
 duck=lambda d:(10**(-d*on/20))[:,None]
 ride=np.ones(N)                                                                                                                 # two big climbs over the landscape stay under the voice until its last word there
-for id_,P_,end in(('F1',(0,-3.5,-4.,-7.),0.),('F3',(0,-3.,-5.,-6.),-3.5)):                                                        # end: how loud it is afterwards (the second one only leads to a cut)
+for id_,P_,end in(('F1',(0,-4.5,-5.5,-8.5),0.),('F3',(0,-3.,-5.,-6.),-3.5)):                                                        # end: how loud it is afterwards (the second one only leads to a cut)
     f_=ev.S.by[id_];e_=max(z[2] for l in ev.TL['lines'] for z in l['words'] if z[1]<f_['t1']);ride*=db(np.interp(T_,[f_['t0'],f_['t0']+min(3.75,(e_-f_['t0'])/2),e_-2,e_,e_+.3,f_['t1']+.5,f_['t1']+3.],[*P_,end,end,0]))
 ride=ride[:,None].astype(np.float32)
-STEM=dict(nar=B['nar'],mus=B['mus']*duck(5.5)*ride,sfx=B['sfx']*duck(4.5),amb=B['amb']*duck(4.));mix=sum(STEM.values());fo=int(1.2*SR);e=int(a.len*SR);mix[e-fo:e]*=np.linspace(1,0,fo)[:,None]**1.5
+def under(x,gap,most,lo=1500.,hi=6500.,h=48):
+    "where the consonants are (1.5 to 6.5 kHz) everything else gives way as far as the voice needs it: until it is `gap` dB below the voice, by `most` dB at most. Only while somebody speaks, and only the sounds that are too close"
+    s_=butter(2,[lo,hi],'band',fs=SR,output='sos');env=lambda y,k:10*np.log10(maximum_filter1d(uniform_filter1d((y[:len(y)//h*h]**2).mean(1).reshape(-1,h).mean(1),k),k)+1e-12)
+    b=sosfiltfilt(s_,x,axis=0).astype(np.float32);v_=maximum_filter1d(env(sosfiltfilt(s_,B['nar'],axis=0),9),301);z=env(b,5);g_=np.clip(v_-gap-z,-most,0)*np.clip((v_+54)/10,0,1);g_=uniform_filter1d(minimum_filter1d(g_,17),13)
+    return x+b*(10**(np.interp(np.arange(len(x)),np.arange(len(g_))*h+h/2,g_)/20)-1).astype(np.float32)[:,None],g_
+STEM=dict(nar=B['nar'],mus=B['mus']*duck(5.5)*ride,sfx=B['sfx']*duck(4.5),amb=B['amb']*duck(4.))
+if on_('nar'):
+    for k_,gap_,most_ in(('sfx',15.,10.),('amb',15.,8.),('mus',13.,6.)):STEM[k_],g_=under(STEM[k_],gap_,most_);print(k_,'gives way by more than 3 dB for',round(float((g_<-3).sum()*48/SR),1),'s')
+mix=sum(STEM.values());fo=int(1.2*SR);e=int(a.len*SR);mix[e-fo:e]*=np.linspace(1,0,fo)[:,None]**1.5
 L=loud.lufs(mix) if ONLY is None else -16.;g=db(-16-L);mix=mix*g
 # highest points: a limiter that looks 4 ms ahead, measured four times as finely
 from scipy.signal import resample_poly

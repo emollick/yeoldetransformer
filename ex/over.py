@@ -816,7 +816,7 @@ def l11Z1(F,Q):
     if al>0:frames(F,Q,(11,12,13),al);frame(F,Q,14,al,w_=.205,h_=.1833)
 # --- 12: how big
 Term(w('12a','layer')-.15,w('12a',"it's")-.35,'Layer',('attention, and the neurons','that come after it'),('1',''),('96',''),tr=w('12a','one')-.2)
-Lines(b('12a')+.55,[(w('12a','two')-.15,'240,000,000','machines like this one'),(w('12a','wales')-.15,'20,779 km\u00b2','the area of Wales')])
+Lines(a('12b')-.62,[(w('12a','two')-.15,'240,000,000','machines like this one'),(w('12a','wales')-.15,'20,779 km\u00b2','the area of Wales')])
 # --- 13: the whole machine once more, with the names its parts have in a language model, and how many of them there are in GPT-3 (Brown and others, 2020)
 #        part in the room, writing (x, y of the name), the end of the line at the writing, name, what it is, how many
 PLATE=[((1.95,-.05,4.80),(1060,58),(1060+70,164),'tokens','the words it knows','24 here, 50,257 in GPT-3'),

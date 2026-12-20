@@ -6,10 +6,10 @@ from script import LINES
 GAP={'01a':2.6,'01b':1.9,'01c':.88,'02a':1.1,'02b':1.0,'03a':1.0,'03b':.8,'03c':.7,'03d':.8,'04a':.9,'04b':.8,'05a':1.0,'05b':.7,'05c':.9,
  '06a':1.7,'06b':1.0,'06c':.9,'07a':1.0,'07b':.82,'07c':1.1,'07d':.9,'08a':1.1,'08b':.7,'08d':.9,'08e':1.0,'08f':1.2,'09a':1.1,'09b':.6,
  '10a':1.5,'10b':.9,'10c':.9,'10d':1.1,'10e':.9,'10f':.9,'11a':1.4,'11b':1.0,'11c':.8,'11d':.8,'11e':.8,'11h':.9,
- '12a':1.3,'12b':1.0,'13a':2.4,'13b':1.2}
+ '12a':1.3,'12b':3.5,'13a':2.4,'13b':1.2}
 HOLD={'02a':[('except',1,2.5)],'07b':[('the',3,.75),('the',8,1.5)],'07c':[("that's",1,1.25)],'08a':[('for',1,1.)],'08d':[('cheese',1,1.5)],'12a':[('with',1,1.25)]}
 TAIL=22.625
-FIRST={}     # where the first word is really heard, where the recording's own list of times is wrong
+FIRST={'12a_0':.03}     # where the first word is really heard, where the recording's own list of times is wrong
 CUT={'04a_0':.72,'07b_1':.99,'08d_0':.94}      # takes that begin with a cleared throat: heard only from this second on
 LATE={'07b_1':1.03}      # the first word comes later than the list of times says (only the word moves, the line stays where it is)
 def words(k,n):
