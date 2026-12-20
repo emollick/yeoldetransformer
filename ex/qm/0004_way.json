@@ -1,0 +1,1 @@
+{"cmd": ["{PY}", "{SRC}/ex/ship.py", "--try"], "gpu": 0, "t": 120, "prio": 1, "anytime": 1, "free": 0.3}
