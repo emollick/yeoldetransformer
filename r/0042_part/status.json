@@ -1,3 +1,17 @@
 {
- "running": 120
+ "code": 0,
+ "seconds": 147.9,
+ "cmd": [
+  "C:\\cth\\explainer\\py\\Scripts\\python.exe",
+  "C:\\cth\\explainer\\src/ex/comp.py",
+  "C:\\cth\\explainer/fr",
+  "C:\\cth\\explainer\\res\\0042_part/p09g.mp4",
+  "--jobs",
+  "1",
+  "--shots",
+  "09g",
+  "--fast",
+  "--parts",
+  "C:\\cth\\explainer/comp"
+ ]
 }
