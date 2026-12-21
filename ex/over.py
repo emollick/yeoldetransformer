@@ -509,12 +509,14 @@ Term(w('05c','parameters')-.12,a('06a')-.42,'Parameters',('all the numbers in a 
 Term(w('06a','called')-.12,w('06b','great')-.75,'Context window','the text it can use for an answer',('16','tokens'),('2,048','tokens'))
 # --- helpers for the inside of the machine
 SCORE=.0805                                                                     # a rod stands this much higher for a score of 1 (metres)
-def inset(F,X0,Y0,px,mn,v,al,part,col=GOLD,fs=30,gap=36.,nc=CREAM,k=1.):
+def inset(F,X0,Y0,px,mn,v,al,part,col=GOLD,fs=30,gap=36.,nc=CREAM,k=1.,nums=1):
     "a tablet drawn large, with one group of its steps in gold and their numbers under (or over) them: K, V top; Q, R bottom"
     if al<=.004:return
     s=px/.21;put(F,plate(mn,v,px),X0,Y0,al);m=model(mn);top=part in 'KV';n0,n=dict(K=(0,2),V=(2,4),Q=(0,3),R=(3,4))[part];st=.035 if top else .03
     for i in range(n):
-        e=m[part][v][i];x0,x1=X0+(-.105+st*(n0+i))*s,X0+(-.105+st*(n0+i+1))*s;y=Y0-(.10+.025*e)*s if top else Y0+(.10-.025*e)*s;line(F,(x0+2,y),(x1-2,y),5.,col,al*k,.5);q=(i%2)*gap;xm=(x0+x1)/2
+        e=m[part][v][i];x0,x1=X0+(-.105+st*(n0+i))*s,X0+(-.105+st*(n0+i+1))*s;y=Y0-(.10+.025*e)*s if top else Y0+(.10-.025*e)*s;line(F,(x0+2,y),(x1-2,y),5.,col,al*k,.5)
+        if not nums:continue
+        q=(i%2)*gap;xm=(x0+x1)/2
         yy=(Y0-.128*s-14-q) if top else (Y0+.128*s+14+fs*.75+q);line(F,(xm,y-6 if top else y+6),(xm,yy+7 if top else yy-fs*.75-6),1.4,CREAM,.65*al*k,.3);put(F,text(num(e),fs,'i',nc),xm,yy,al*k,.5)
 def note(F,x,y,parts,al,ax=0,size=38,pad=26.,d=.66):
     "a few words over the picture, on a patch of shade"
@@ -551,7 +553,7 @@ def pinv(F,Q,al):
 @lab('07h')
 def l07h(F,Q):
     "how far THE, TEA and HOT are from the three numbers of IS, and how bright their lamps get"
-    pins(F,Q,Q.f(w('07b','the',8)-.05,.3));pinv(F,Q,Q.f(w('07b','best')-.22,.2))
+    pins(F,Q,Q.f(w('07b','the',8)-.05,.3));pinv(F,Q,Q.f(w('07b','best')-.34,.2))
     x,y=1452,560
     for i,(wd,n,h,v) in enumerate((('the',8,1,1),('tea',1,2,9),('hot',1,3,17))):
         t0=w('07b',wd,n)+.10;al=Q.f(t0,.25);d=apart(h,v);a_=math.exp(-2.5*d);yy=y+i*96
@@ -563,16 +565,19 @@ def l07h(F,Q):
 def wheelrim(Q):c=Q.n['B.sw'];return [(c[0]+.0508*math.cos(-1.2+2*math.pi*i/60),c[1]+.0508*math.sin(-1.2+2*math.pi*i/60),c[2]) for i in range(61)]
 @lab('07i')
 def l07i(F,Q):
-    "at the left the word that is under the pins, with the four numbers that go down to the dials and how much they count; at the dials what they add up to; then the wheel that does it"
+    "at the left the word that is under the pins, its four numbers and how much they count. In gold what the voice names: the four coloured wheels that carry the numbers, then the four dials with what they add up to. Then the wheel that does it"
     t=Q.t;y=lambda x,n=1:w('07c',x,n);n=Q.n;h,v,a_,k=rowv(Q);tu=y('and')+.10;up=1-sm((t-tu)/.5);al=Q.f(Q.t0+.05)*up
     if al>0:
-        D_=[Q.p(n[f'B.hst.{i}'][:3]) for i in range(4)]
+        D_=[Q.p(n[f'B.hst.{i}'][:3]) for i in range(4)];tw,td=y('four')-.10,y('added')-.05;gw,gd=al*fade(t,tw,td+.25,.1,.3),al*sm((t-td)/.1)
         for i,p in enumerate(D_):
-            if p:put(F,text(num(Q.x['u'][i]),42,'i',CREAM),p[0]+(108 if i<3 else 96),p[1]-14,al*Q.f(y('four')-.1)*sm((1040-p[1])/40))
+            c=n[f'B.w.{i}'];e_=n[f'B.hs.{i}'];g=[2*math.pi*j/60-1.2 for j in range(61)]
+            trace(F,Q,[place(c,(.053*math.cos(u-c_),.053*math.sin(u-c_),0)) for c_ in(2*math.atan2(c[5],c[6]),) for u in g],(t-tw-.06*i)/.4,gw,foot=0,tip=0,wd=4.);trace(F,Q,[(e_[0]+.0585*math.cos(u+2.8),e_[1]-.116,e_[2]-.0585*math.sin(u+2.8)) for u in g],(t-td-.06*i)/.4,gd,foot=0,tip=0,wd=4.)
+            if p:put(F,text(num(Q.x['u'][i]),42,'i',CREAM),p[0]+(108 if i<3 else 96),p[1]-14,al*sm((t-td-.2)/.3)*sm((1040-p[1])/40))
         ks=[(h_,v_,snap(y('four')+.35,1)+2*BEAT*j) for j,(h_,v_) in enumerate(((0,0),(1,1),(2,9)))];X0,Y0,px=236,474,270.;shade(F,X0-150,Y0-240,X0+150,Y0+250,.72*al,90.)
+        q=al*sm((t-ks[0][2]+.10)/.25);s_=px/.21;yb=Y0-.128*s_-20;bracket(F,X0-.035*s_+3,X0+.105*s_-3,yb,14,q,GOLD);line(F,(X0+.035*s_,yb),(X0+.035*s_,yb-14),1.7,GOLD,q,.4);put(F,text([('the word\u2019s ','oi',CREAM),('four numbers','oi',GOLD)],36,'oi'),84,yb-28,q)
         for j,(h_,v_,e) in enumerate(ks):
             q=al*fade(t,e-.42,(ks[j+1][2]-.42) if j<2 else 1e9,.18,.12);a2=math.exp(-2.5*apart(h_,v_))
-            if q>0:inset(F,X0,Y0,px,'main',v_,q,'V',fs=32,gap=38.,nc=GOLD,k=sm((t-e+.10)/.2));put(F,text([('counts ','oi',CREAM,.80),(num(a2),'i',GOLD)],50,'i'),X0,Y0+232,q*sm((t-e-.05)/.2),.5)
+            if q>0:inset(F,X0,Y0,px,'main',v_,q,'V',k=sm((t-e+.10)/.2),nums=0);put(F,text([('counts ','oi',CREAM,.80),(num(a2),'i',GOLD)],50,'i'),X0,Y0+232,q*sm((t-e-.05)/.2),.5)
     t0=snap(y('and')+2.2,1);al=Q.f(y('the',2)-.15,.25)                          # the camera comes to the wheel that does it; then HOT is under the pins, and the wheel stands far out
     if al>0:
         x_,y_=560,238;b_=Q.f(t0+.08,.2);shade(F,x_-470,y_-26,x_+10,y_+58+92*b_,.5*al,48.);put(F,text('the better the match,',38,'oi',CREAM),x_,y_,al,1);put(F,text([('the further out ','oi',CREAM),('this wheel','oi',GOLD),(' sits','oi',CREAM)],38,'oi'),x_,y_+46,al,1)
