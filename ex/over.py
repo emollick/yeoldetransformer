@@ -503,10 +503,10 @@ Lines(w('05c','when')-.18,[(w('05c','pulley')-.15,'384','pulleys'),(w('05c','eve
 def l05j(F,Q):
     "the red mark on the white ring of a drum: the small setting at the end of a string"
     P=Q.p((-.463,-.075,.85+.27*5+.0235));al=Q.f(Q.t0+.12)
-    if P:x,y=P;ring(F,x,y,34.,3.,GOLD,al);line(F,(x+31,y-14),(x+262,y-118),2.,CREAM,.9*al);A,B=text('a small setting,',44,'oi',CREAM),text('called the bias',44,'oi',CREAM);shade(F,x+268,y-164,x+280+A.wd,y-55,.66*al,60.);put(F,A,x+274,y-122,al);put(F,B,x+274,y-70,al)
+    if P:x,y=P;ring(F,x,y,34.,3.,GOLD,al);line(F,(x+31,y-14),(x+262,y-118),2.,CREAM,.9*al);A,B=text('the bias: a number',44,'oi',CREAM),text('added to the sum',44,'oi',CREAM);shade(F,x+268,y-164,x+280+A.wd,y-55,.66*al,60.);put(F,A,x+274,y-122,al);put(F,B,x+274,y-70,al)
 Term(w('05c','parameters')-.12,a('06a')-.42,'Parameters',('all the numbers in a model','that can be adjusted'),('732',''),('175 billion',''))
 # --- 6: the ring
-Term(w('06a','called')-.12,w('06b','great')-.75,'Context window','the words it can use for an answer',('16','words at most'),('2,048','tokens'))
+Term(w('06a','called')-.12,w('06b','great')-.75,'Context window','the text it can use for an answer',('16','tokens'),('2,048','tokens'))
 # --- helpers for the inside of the machine
 SCORE=.0805                                                                     # a rod stands this much higher for a score of 1 (metres)
 def inset(F,X0,Y0,px,mn,v,al,part,col=GOLD,fs=30,gap=36.,nc=CREAM,k=1.):
@@ -542,10 +542,16 @@ def pins(F,Q,al):
     x0,x1=P[0][0]-16,P[1][0]+16;y=max(p[1] for p in P);c=(CREAM,.95*al,.6)
     for a,b in(((x0,y-34),(x0,y+4)),((x0,y+4),(x1,y+4)),((x1,y+4),(x1,y-34)),((T_[0]-30,T_[1]),(x0,y-14))):line(F,a,b,2.4,*c)
     S_=text('what kind of word',38,'oi',CREAM);x=T_[0]-42-S_.wd;box(F,x-12,T_[1]-24,T_[0]-30,T_[1]+24,(.02,.02,.02),.78*al,6.);put(F,S_,x,T_[1]+11,al)
+def pinv(F,Q,al):
+    "the four coloured pins read the numbers that go down to the dials: the coloured wheels of the next picture"
+    P=[Q.p((*n[:2],n[2]+.004)) for n in(Q.n[f'A.fu.{i}'] for i in(3,4,5,6))]
+    if al<=0 or not all(P):return
+    x0,x1=P[0][0]-16,P[3][0]+16;y=max(p[1] for p in P)+14;c=(CREAM,.95*al,.6);S_=text('four numbers for the dials',38,'oi',CREAM);x=(x0+x1)/2;box(F,x-S_.wd/2-12,y+12,x+S_.wd/2+12,y+60,(.02,.02,.02),.78*al,6.);put(F,S_,x,y+47,al,.5)
+    for a,b in(((x0,y-30),(x0,y)),((x0,y),(x1,y)),((x1,y),(x1,y-30)),((x,y),(x,y+12))):line(F,a,b,2.4,*c)
 @lab('07h')
 def l07h(F,Q):
     "how far THE, TEA and HOT are from the three numbers of IS, and how bright their lamps get"
-    pins(F,Q,Q.f(w('07b','the',8)-.05,.3))
+    pins(F,Q,Q.f(w('07b','the',8)-.05,.3));pinv(F,Q,Q.f(w('07b','best')-.22,.2))
     x,y=1452,560
     for i,(wd,n,h,v) in enumerate((('the',8,1,1),('tea',1,2,9),('hot',1,3,17))):
         t0=w('07b',wd,n)+.10;al=Q.f(t0,.25);d=apart(h,v);a_=math.exp(-2.5*d);yy=y+i*96
@@ -554,7 +560,7 @@ def l07h(F,Q):
         put(F,text(VOC[v],44,'ob',CREAM),x,yy,al);put(F,text([(num(d),'i',CREAM),('  apart','oi',CREAM,.84)],42,'i'),x+122,yy,al*sm((Q.t-t0-.12)/.25))
         g=al*sm((Q.t-t0-.3)/.3);cx,cy=x+366,yy-14;c=[min(1.,.16+1.35*a_)*q for q in (1.,.90,.68)]
         if g>0:shape(F,cx-70,cy-70,cx+70,cy+70,lambda xx,yy_:np.hypot(xx-cx,yy_-cy)-15,2.,(1.,.80,.45),.95*g*a_,70.);dot(F,cx,cy,17.,c,g);ring(F,cx,cy,17.,1.6,BRASS,.8*g,0)
-W0=None
+def wheelrim(Q):c=Q.n['B.sw'];return [(c[0]+.0508*math.cos(-1.2+2*math.pi*i/60),c[1]+.0508*math.sin(-1.2+2*math.pi*i/60),c[2]) for i in range(61)]
 @lab('07i')
 def l07i(F,Q):
     "at the left the word that is under the pins, with the four numbers that go down to the dials and how much they count; at the dials what they add up to; then the wheel that does it"
@@ -567,15 +573,24 @@ def l07i(F,Q):
         for j,(h_,v_,e) in enumerate(ks):
             q=al*fade(t,e-.42,(ks[j+1][2]-.42) if j<2 else 1e9,.18,.12);a2=math.exp(-2.5*apart(h_,v_))
             if q>0:inset(F,X0,Y0,px,'main',v_,q,'V',fs=32,gap=38.,nc=GOLD,k=sm((t-e+.10)/.2));put(F,text([('counts ','oi',CREAM,.80),(num(a2),'i',GOLD)],50,'i'),X0,Y0+232,q*sm((t-e-.05)/.2),.5)
-    t0=snap(y('and')+2.2,1);al=Q.f(t0+.08,.2)                                   # HOT is under the pins: the wheel stands far out
+    t0=snap(y('and')+2.2,1);al=Q.f(y('the',2)-.15,.25)                          # the camera comes to the wheel that does it; then HOT is under the pins, and the wheel stands far out
     if al>0:
-        x_,y_=560,262;shade(F,x_-440,y_-70,x_+10,y_+90,.6*al,80.);put(F,text([('HOT','ob',CREAM)],52,'ob'),x_,y_,al,1);put(F,text([('counts ','oi',CREAM,.74),(num(math.exp(-2.5*apart(3,17))),'i',GOLD)],62,'i'),x_,y_+74,al,1)
+        x_,y_=560,238;b_=Q.f(t0+.08,.2);shade(F,x_-470,y_-26,x_+10,y_+58+92*b_,.5*al,48.);put(F,text('the better the match,',38,'oi',CREAM),x_,y_,al,1);put(F,text([('the further out ','oi',CREAM),('this wheel','oi',GOLD),(' sits','oi',CREAM)],38,'oi'),x_,y_+46,al,1)
+        put(F,text([('HOT','ob',CREAM,.86),('   counts ','oi',CREAM,.80),(num(math.exp(-2.5*apart(3,17))),'i',GOLD)],56,'i'),x_,y_+134,b_,1);t1=y('more')+.02;trace(F,Q,wheelrim(Q),(t-t1)/.5,Q.f(t1,.1),foot=0,tip=0,wd=4.6)
 Term(w('07c','called')-.10,w('07c','here')+.35,'Attention',('how much each word counts','for the next one'),('1','wheel'),('9,216',''),lh='here',lb='GPT-3 would need')
+@lab('07k')
+def l07k(F,Q):
+    "the rims of the four grey discs in gold, and what makes them turn further"
+    t0=Q.t0+.12;al=Q.f(t0,.25)
+    for i in range(4):
+        d=Q.n[f'B.disc.{i}'];trace(F,Q,[(d[0]+DISC*math.cos(2.4-2*math.pi*j/72),d[1]-.006,d[2]+DISC*math.sin(2.4-2*math.pi*j/72)) for j in range(73)],(Q.t-t0-.55-.08*i)/.5,al,foot=0,tip=0,wd=4.6)
+    x,y=84,600;shade(F,x-6,y-44,x+470,y+66,.70*al,70.);put(F,text('the better the match,',40,'oi',CREAM),x,y,al);put(F,text([('the further ','oi',CREAM),('these discs','oi',GOLD),(' turn','oi',CREAM)],40,'oi'),x,y+50,al)
+DISC=.128
 @lab('07l')
 def l07l(F,Q):
-    "the rim of the little wheel in gold while it is named"
-    c=Q.n['B.sw'];t0=w('07d','this')-.10;R=[(c[0]+.0508*math.cos(-1.2+2*math.pi*i/60),c[1]+.0508*math.sin(-1.2+2*math.pi*i/60),c[2]) for i in range(61)]
-    trace(F,Q,R,(Q.t-t0)/.55,Q.f(t0,.1,.3,w('07d','lift')-.02),foot=0,tip=0,wd=6.)
+    "the rim of the little wheel in gold while it is named, and what it does"
+    t0=w('07d','this')-.10;al=Q.f(t0,.1,.3,w('07d','lift')-.02);trace(F,Q,wheelrim(Q),(Q.t-t0)/.55,al,foot=0,tip=0,wd=6.)
+    al=Q.f(t0+.15,.25,.3,w('07d','lift')-.02);x,y=1336,300;shade(F,x-6,y-44,x+280,y+66,.62*al,70.);put(F,text([('this wheel','oi',GOLD),(' turns','oi',CREAM)],42,'oi'),x,y,al);put(F,text('the four discs',42,'oi',CREAM),x,y+52,al)
 # --- 8: every word gets a score
 def dialnums(F,Q,al,off=(108,108,108,96),size=42):
     "what the four dials show"
@@ -879,10 +894,10 @@ Term(w('12a','layer')-.15,w('12a',"they're")-.35,'Layer',('attention, and the ne
 Lines(a('12b')-.62,[(w('12a','two')-.15,'240,000,000','machines like this one'),(w('12a','wales')-.15,'20,779 km\u00b2','the area of Wales')])
 # --- 13: the whole machine once more, with the names its parts have in a language model, and how many of them there are in GPT-3 (Brown and others, 2020)
 #        part in the room, writing (x, y of the name), the end of the line at the writing, name, what it is, how many
-PLATE=[((1.95,-.05,4.80),(1060,58),(1060+70,164),'tokens','the words it knows','24 here, 50,257 in GPT-3'),
-       ((3.05,-.05,4.69),(1480,58),(1480+70,164),'embeddings','the numbers of each word','13 here, 12,288 in GPT-3'),
+PLATE=[((1.95,-.05,4.80),(1060,58),(1060+70,164),'tokens','the pieces of text it knows','24 here, 50,257 in GPT-3'),
+       ((3.05,-.05,4.69),(1480,58),(1480+70,164),'embeddings','the numbers for each token','13 here, 12,288 in GPT-3'),
        ((-.05+.22*4,-.05,.85+.27*4),(1010,926),(1010+70,890),'parameters','every number in the model','732 here, 175 billion in GPT-3'),
-       ((-5.3,-.70,1.20),(70,926),(70+70,890),'context window','the words in the ring','16 here, 2,048 tokens in GPT-3'),
+       ((-5.3,-.70,1.20),(70,926),(70+70,890),'context window','the tokens in the ring','16 here, 2,048 in GPT-3'),
        ((-3.365,-.15,2.183),(230,58),(230+70,164),'attention','how much each word counts','1 wheel here, 9,216 in GPT-3'),
        ((-.52,-.02,.888+.27*9),(646,58),(646+70,164),'neurons','they stop small sums','12 here, 4.7 million in GPT-3'),
        ((-.05+.22*21,-.05,3.98),(1480,926),(1480+70,890),'scores','the highest wins','24 here, 50,257 in GPT-3'),
