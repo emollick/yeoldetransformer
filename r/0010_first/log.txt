@@ -1,9 +1,0 @@
-00:00.563  blend            | Read blend: "C:\cth\explainer\scene\base2.blend"
-twins 795 objects 9238 gpu True ready 2.4 s
-cup 60 steam 6
-00:16.563  render           | Saved: 'C:\cth\explainer\res\0010_first\06d_172.20.jpg'
-P 06d 172.2 6.4 6.87 63
-00:24.219  render           | Saved: 'C:\cth\explainer\res\0010_first\03b_066.00.jpg'
-P 03b 66.0 4.46 2.84 6
-DONE 23 s
-Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
