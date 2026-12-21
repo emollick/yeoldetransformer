@@ -1,3 +1,14 @@
 {
- "running": 46339
+ "code": 0,
+ "seconds": 46414.2,
+ "cmd": [
+  "C:\\cth\\explainer\\py\\Scripts\\python.exe",
+  "C:\\cth\\explainer\\src/ex/pack.py",
+  "C:\\cth\\explainer/fr",
+  "C:\\cth\\explainer\\res\\0022_pack",
+  "--hours",
+  "30",
+  "--spp",
+  "48"
+ ]
 }
