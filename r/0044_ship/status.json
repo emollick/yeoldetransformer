@@ -1,0 +1,9 @@
+{
+ "code": 0,
+ "seconds": 24.5,
+ "cmd": [
+  "C:\\cth\\explainer\\py\\Scripts\\python.exe",
+  "C:\\cth\\explainer\\src/ex/ship.py",
+  "C:\\cth\\explainer/film/is-the-tea-hot.mp4"
+ ]
+}
