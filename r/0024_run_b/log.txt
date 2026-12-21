@@ -1,0 +1,5 @@
+00:00.437  blend            | Read blend: "C:\cth\explainer\scene\base2.blend"
+twins 795 objects 9238 gpu True ready 2.9 s
+cup 60 steam 6
+DONE 45 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
