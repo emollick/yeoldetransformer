@@ -1,0 +1,1 @@
+{"cmd": ["{PY}", "{SRC}/ex/comp.py", "{B}/fr", "{OUT}/p09g.mp4", "--jobs", "1", "--shots", "09g", "--fast", "--parts", "{B}/comp"], "gpu": 0, "t": 3600, "prio": 1, "beat": 60}
