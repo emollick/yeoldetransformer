@@ -78,17 +78,7 @@ F F1 48 8.05 8.1
 08:30.453  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00059.t.jpg'
 08:38.360  render           | Saved: 'C:\cth\explainer\f
 .....
-cbf\00424.t.jpg'
-57:05.594  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00425.t.jpg'
-57:13.453  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00426.t.jpg'
-57:20.891  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00427.t.jpg'
-57:28.688  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00428.t.jpg'
-57:36.250  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00429.t.jpg'
-57:44.282  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00430.t.jpg'
-57:51.891  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00431.t.jpg'
-57:59.797  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00432.t.jpg'
-F F1 432 7.9 7.98
-58:07.578  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00433.t.jpg'
+78  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00433.t.jpg'
 58:15.391  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00434.t.jpg'
 58:23.297  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00435.t.jpg'
 58:30.750  render           | Saved: 'C:\cth\explainer\fr\F1_6a270cbf\00436.t.jpg'
@@ -379,3 +369,13 @@ F F3 120 8.99 8.74
 F F3 132 8.63 8.73
 01:35:12.657  render           | Saved: 'C:\cth\explainer\fr\F3_6a270cbf\00133.t.jpg'
 01:35:21.250  render           | Saved: 'C:\cth\explainer\fr\F3_6a270cbf\00134.t.jpg'
+01:35:30.203  render           | Saved: 'C:\cth\explainer\fr\F3_6a270cbf\00135.t.jpg'
+01:35:38.516  render           | Saved: 'C:\cth\explainer\fr\F3_6a270cbf\00136.t.jpg'
+01:35:47.469  render           | Saved: 'C:\cth\explainer\fr\F3_6a270cbf\00137.t.jpg'
+01:35:56.250  render           | Saved: 'C:\cth\explainer\fr\F3_6a270cbf\00138.t.jpg'
+01:36:04.813  render           | Saved: 'C:\cth\explainer\fr\F3_6a270cbf\00139.t.jpg'
+01:36:13.766  render           | Saved: 'C:\cth\explainer\fr\F3_6a270cbf\00140.t.jpg'
+01:36:22.266  render           | Saved: 'C:\cth\explainer\fr\F3_6a270cbf\00141.t.jpg'
+SHOT F3 142 pictures 1240 s
+DONE 5779 s
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
