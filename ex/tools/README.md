@@ -15,6 +15,12 @@ Small helpers from the computer where the film was put together. Paths at the to
 - `fr.py FILM OUT COLS WIDTH T1 T2 ...`: a sheet of a film at given seconds
 - `lab.py OUT COLS WIDTH T1 T2 ...`: the labels of `over.py` as it is now, on the test pictures. The quickest way to try a label
 - `ovdiff.py OLD.py`: draws the labels of an old and the new `over.py` through the whole film and prints the shots in which they differ
+- `tick.py T0 T1`: the labels between two times on a grey picture: errors, and jumps from one picture to the next
+- `cleantest.py PART PARTS STEP`: draws the labels of the whole film from a fresh clone of the branch. Run it before every job on the render computer: a file that exists only here (once `ex/tex/sq_2.jpg`) stops a shot there, and `comp.py` says so only when all the other shots are done
+- `watchjobs.sh`: one line for every change in the last jobs on the render computer
 - `final.sh`, `joinN.sh`: fetches the finished picture file and adds the sound
+- `check_full.sh`: all quick checks of the finished film: `samefilm.py`, `jump.py`, `soundsame.py` and four sheets
+- `jump.py FILM`: single pictures that fall out of their row. The clicks of the ring are among its finds, so compare its list with that of the version before
+- `soundsame.py FILM WAV`: is the sound in the film the mix, without a shift?
 - `samefilm.py NEW.mp4 OLD.mp4`: two versions of the film, picture by picture
 - `sound/`: `verb.py` (are the words of a take right?), `pre.py` (what is heard before, between and after the words), `band.py`, `under.py` (where music or machine come close to the voice), `clash.py` (notes a half tone apart), `lvl.py`, `crit.py` (a hearing model as critic)
