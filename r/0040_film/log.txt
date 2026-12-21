@@ -46,3 +46,12 @@
   2882s 45 of 172 06m 107 0
   2883s 46 of 172 09q 106 0
   2891s 47 of 172 10p 113 0
+  3014s 48 of 172 09e 106 0
+  3025s 49 of 172 02f 103 0
+  3037s 50 of 172 07g 105 0
+  3042s 51 of 172 07f 102 0
+  3144s 52 of 172 06n 101 0
+  3159s 53 of 172 05h 100 0
+  3170s 54 of 172 01d 100 0
+[ WARN:0@3170.004] global loadsave.cpp:279 findDecoder imread_('C:\cth\explainer\src\ex/tex/sq_2.jpg'): can't open/read file: check file path/integrity
+NOT MADE TypeError("'NoneType' object is not subscriptable")
