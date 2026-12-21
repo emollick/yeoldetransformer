@@ -553,7 +553,7 @@ def pinv(F,Q,al):
 @lab('07h')
 def l07h(F,Q):
     "how far THE, TEA and HOT are from the three numbers of IS, and how bright their lamps get"
-    pins(F,Q,Q.f(w('07b','the',8)-.05,.3));pinv(F,Q,Q.f(w('07b','best')-.34,.2))
+    pins(F,Q,Q.f(w('07b','the',8)-.05,.3));pinv(F,Q,Q.f(w('07b','match',2)+.20))
     x,y=1452,560
     for i,(wd,n,h,v) in enumerate((('the',8,1,1),('tea',1,2,9),('hot',1,3,17))):
         t0=w('07b',wd,n)+.10;al=Q.f(t0,.25);d=apart(h,v);a_=math.exp(-2.5*d);yy=y+i*96
@@ -562,17 +562,20 @@ def l07h(F,Q):
         put(F,text(VOC[v],44,'ob',CREAM),x,yy,al);put(F,text([(num(d),'i',CREAM),('  apart','oi',CREAM,.84)],42,'i'),x+122,yy,al*sm((Q.t-t0-.12)/.25))
         g=al*sm((Q.t-t0-.3)/.3);cx,cy=x+366,yy-14;c=[min(1.,.16+1.35*a_)*q for q in (1.,.90,.68)]
         if g>0:shape(F,cx-70,cy-70,cx+70,cy+70,lambda xx,yy_:np.hypot(xx-cx,yy_-cy)-15,2.,(1.,.80,.45),.95*g*a_,70.);dot(F,cx,cy,17.,c,g);ring(F,cx,cy,17.,1.6,BRASS,.8*g,0)
+def chain(F,Q,i,a_,g0,g1,g2,wd=4.):
+    "number i of a word on its way: g0 the rim of the coloured wheel, g1 down the shaft to the dial, g2 the rim of the dial (each 0..1: how much of it has been drawn)"
+    c,e=Q.n[f'B.w.{i}'],Q.n[f'B.hs.{i}'];c_=2*math.atan2(c[5],c[6]);G_=[2*math.pi*j/60 for j in range(61)]
+    if g0>0:trace(F,Q,[place(c,(.053*math.cos(u-1.2-c_),.053*math.sin(u-1.2-c_),0)) for u in G_],g0,a_,foot=0,tip=0,wd=wd)
+    if g1>0:trace(F,Q,[tuple(c[:3]),tuple(e[:3]),(e[0],e[1]-.116,e[2])],g1,a_,foot=0,tip=0,wd=wd)
+    if g2>0:trace(F,Q,[(e[0]+.0585*math.cos(u+1.6),e[1]-.116,e[2]-.0585*math.sin(u+1.6)) for u in G_],g2,a_,foot=0,tip=0,wd=wd)
 def wheelrim(Q):c=Q.n['B.sw'];return [(c[0]+.0508*math.cos(-1.2+2*math.pi*i/60),c[1]+.0508*math.sin(-1.2+2*math.pi*i/60),c[2]) for i in range(61)]
 @lab('07i')
 def l07i(F,Q):
-    "at the left the word that is under the pins, its four numbers and how much they count. In gold what the voice names: the four coloured wheels that carry the numbers, then the four dials with what they add up to. Then the wheel that does it"
+    "at the left the word that is under the pins, its four numbers and how much they count. In gold what the voice names: the four coloured wheels that take up the numbers, and the way down to the four dials. Then the wheel that does it"
     t=Q.t;y=lambda x,n=1:w('07c',x,n);n=Q.n;h,v,a_,k=rowv(Q);tu=y('and')+.10;up=1-sm((t-tu)/.5);al=Q.f(Q.t0+.05)*up
     if al>0:
-        D_=[Q.p(n[f'B.hst.{i}'][:3]) for i in range(4)];tw,td=y('four')-.10,y('added')-.05;gw,gd=al*fade(t,tw,td+.25,.1,.3),al*sm((t-td)/.1)
-        for i,p in enumerate(D_):
-            c=n[f'B.w.{i}'];e_=n[f'B.hs.{i}'];g=[2*math.pi*j/60-1.2 for j in range(61)]
-            trace(F,Q,[place(c,(.053*math.cos(u-c_),.053*math.sin(u-c_),0)) for c_ in(2*math.atan2(c[5],c[6]),) for u in g],(t-tw-.06*i)/.4,gw,foot=0,tip=0,wd=4.);trace(F,Q,[(e_[0]+.0585*math.cos(u+2.8),e_[1]-.116,e_[2]-.0585*math.sin(u+2.8)) for u in g],(t-td-.06*i)/.4,gd,foot=0,tip=0,wd=4.)
-            if p:put(F,text(num(Q.x['u'][i]),42,'i',CREAM),p[0]+(108 if i<3 else 96),p[1]-14,al*sm((t-td-.2)/.3)*sm((1040-p[1])/40))
+        tw,ts=y('four')-.10,y('added')-.10
+        for i in range(4):chain(F,Q,i,al,(t-tw-.06*i)/.4,(t-ts-.06*i)/.5,(t-ts-.45-.06*i)/.4)
         ks=[(h_,v_,snap(y('four')+.35,1)+2*BEAT*j) for j,(h_,v_) in enumerate(((0,0),(1,1),(2,9)))];X0,Y0,px=236,474,270.;shade(F,X0-150,Y0-240,X0+150,Y0+250,.72*al,90.)
         q=al*sm((t-ks[0][2]+.10)/.25);s_=px/.21;yb=Y0-.128*s_-20;bracket(F,X0-.035*s_+3,X0+.105*s_-3,yb,14,q,GOLD);line(F,(X0+.035*s_,yb),(X0+.035*s_,yb-14),1.7,GOLD,q,.4);put(F,text([('the word\u2019s ','oi',CREAM),('four numbers','oi',GOLD)],36,'oi'),84,yb-28,q)
         for j,(h_,v_,e) in enumerate(ks):
@@ -585,10 +588,12 @@ def l07i(F,Q):
 Term(w('07c','called')-.10,w('07c','here')+.35,'Attention',('how much each word counts','for the next one'),('1','wheel'),('9,216',''),lh='here',lb='GPT-3 would need')
 @lab('07k')
 def l07k(F,Q):
-    "the rims of the four grey discs in gold, and what makes them turn further"
+    "the rims of the four grey discs in gold, and what makes them turn further; then the way from the coloured wheels down to the dials"
     t0=Q.t0+.12;al=Q.f(t0,.25)
     for i in range(4):
         d=Q.n[f'B.disc.{i}'];trace(F,Q,[(d[0]+DISC*math.cos(2.4-2*math.pi*j/72),d[1]-.006,d[2]+DISC*math.sin(2.4-2*math.pi*j/72)) for j in range(73)],(Q.t-t0-.55-.08*i)/.5,al,foot=0,tip=0,wd=4.6)
+    ts=w('07d','get')-.10
+    for i in range(4):chain(F,Q,i,al,0,(Q.t-ts-.05*i)/.4,(Q.t-ts-.35-.05*i)/.3)
     x,y=84,600;shade(F,x-6,y-44,x+470,y+66,.70*al,70.);put(F,text('the better the match,',40,'oi',CREAM),x,y,al);put(F,text([('the further ','oi',CREAM),('these discs','oi',GOLD),(' turn','oi',CREAM)],40,'oi'),x,y+50,al)
 DISC=.128
 @lab('07l')
