@@ -1,3 +1,16 @@
 {
- "running": 5119
+ "code": 1,
+ "seconds": 5318.9,
+ "cmd": [
+  "C:\\cth\\explainer\\py\\Scripts\\python.exe",
+  "C:\\cth\\explainer\\src/ex/comp.py",
+  "C:\\cth\\explainer/fr",
+  "C:\\cth\\explainer/film/is-the-tea-hot.mp4",
+  "--jobs",
+  "4",
+  "--kb",
+  "5300",
+  "--parts",
+  "C:\\cth\\explainer/comp"
+ ]
 }

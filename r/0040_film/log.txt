@@ -55,3 +55,38 @@
   3170s 54 of 172 01d 100 0
 [ WARN:0@3170.004] global loadsave.cpp:279 findDecoder imread_('C:\cth\explainer\src\ex/tex/sq_2.jpg'): can't open/read file: check file path/integrity
 NOT MADE TypeError("'NoneType' object is not subscriptable")
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Program Files\Python314\Lib\concurrent\futures\process.py", line 254, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "C:\cth\explainer\src\ex\comp.py", line 72, in part
+    F=srgb(tone(glow(LIN[(a[...,::-1]*16+.5).astype(np.int32)],g*GLOW.get(q['id'],1.))));O.draw(F,t);k=level(t,over)
+                                                                                         ~~~~~~^^^^^
+  File "C:\cth\explainer\src\ex\over.py", line 946, in draw
+    if q['id'] in LAB:LAB[q['id']](F,Q_(s.S,q,t))
+                      ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\cth\explainer\src\ex\over.py", line 741, in l09g
+    im=cv2.imread(X+'/tex/sq_2.jpg')[...,::-1].astype(np.float32)/255;_sq['p']=cv2.resize(im,(66,66),interpolation=cv2.INTER_AREA);_sq['n']=cv2.resize(im,(4,4),interpolation=cv2.INTER_AREA).reshape(-1).tolist()
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\cth\explainer\src/ex/comp.py", line 144, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "C:\cth\explainer\src/ex/comp.py", line 132, in main
+    if J:make(J)
+         ~~~~^^^
+  File "C:\cth\explainer\src/ex/comp.py", line 119, in make
+    try:x=r.result();print(f'{time.time()-t0:6.0f}s',i+1,'of',len(R),*x,flush=True)
+          ~~~~~~~~^^
+  File "C:\Program Files\Python314\Lib\concurrent\futures\_base.py", line 447, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\Python314\Lib\concurrent\futures\_base.py", line 396, in __get_result
+    raise self._exception
+TypeError: 'NoneType' object is not subscriptable
