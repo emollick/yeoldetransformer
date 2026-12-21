@@ -1,0 +1,1 @@
+{"cmd": ["{PY}", "{SRC}/ex/ship.py", "{B}/film/is-the-tea-hot.mp4"], "gpu": 0, "t": 7200, "prio": 4, "after": "0043_film", "beat": 60}
